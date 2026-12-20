@@ -669,7 +669,7 @@ function needCalc(c){
   const essentials=bills-n('fun')-n('subs');
   const efGap=Math.max(0,n('efMonths')*essentials-n('efHave')), efMonthly=efGap/Math.max(1,n('efBy'));
   const saving=n('retire')+n('invest')+efMonthly;
-  const va=Math.max(0,num(settings.vaDis)), otherPay=n('otherPay')+va;
+  const va=Math.max(0,(+settings.vaRating&&settings.vaAuto)?vaMonthly(settings):num(settings.vaDis)), otherPay=n('otherPay')+va;
   const monthly=bills+saving, gap=Math.max(0,monthly-otherPay);
   const real=c.gross>0&&c.g.miles>0&&!isSample();
   const perMile=real?c.gross/c.g.miles:1.6;            /* gross per business mile */
@@ -690,7 +690,7 @@ function renderNeed(c){
   const rows=[['Bills a month',money(x.bills)],['Saving and investing a month',money(x.saving)],[x.va?'Covered by other pay and VA disability':'Covered by other pay',money(Math.min(x.monthly,x.otherPay))],['Gas and wear a year',money(P.run)],[P.tx>=0?'Tax on the app income a year':'Credits the app income earns you',money(Math.abs(P.tx)),1],['Left for you after tax, a month',money(P.net/12)]];
   $('nStrips').innerHTML=rows.map(r=>`<div class="strip${r[2]?' hot':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
   const share=v=>G>0?v/G*100:0, billsY=Math.min(x.gap,Math.max(0,x.bills-x.otherPay))*12, saveY=x.gap*12-billsY;
-  const split=[['Taxes',share(P.tx),'r'],['Gas and wear',share(P.run),''],['Bills',share(billsY),''],['Saving',share(saveY),'']];
+  const split=[[P.tx>=0?'Taxes':'Tax credits back',Math.abs(share(P.tx)),P.tx>=0?'r':''],['Gas and wear',share(P.run),''],['Bills',share(billsY),''],['Saving',share(saveY),'']];
   $('nSplit').innerHTML=split.map(([l,v,k])=>`<div class="bar"><span>${l}</span><i class="${k}" style="width:${Math.max(0,v)}%"></i><b>$${v.toFixed(0)}</b></div>`).join('');
   const inc=G/12+x.otherPay,checks=[];
   const housing=x.n('rent')/inc*100, car=(x.n('carNote')+x.n('carIns'))/inc*100, sav=x.saving/inc*100;
