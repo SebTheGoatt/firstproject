@@ -79,6 +79,7 @@ tr.total td{font-weight:700;border-top:2px solid var(--ink)}
 .dows span{display:grid;place-items:center;min-width:52px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--field);font-weight:600;cursor:pointer}
 .dows input:checked+span{background:var(--go);border-color:var(--go);color:#fff}.dows input:focus-visible+span{outline:3px solid var(--vio);outline-offset:2px}
 td.short{color:var(--red);font-weight:600}td.okc{color:var(--ok);font-weight:600}
+.yrsw{display:grid;gap:4px;justify-items:start;font-size:14px}.yrsw label{font-weight:600}.yrsw select{width:auto;min-width:15em}
 .welcome{background:var(--panel);border:2px solid var(--vio);border-radius:16px;padding:18px 20px;margin-top:20px;display:grid;gap:8px}
 .welcome[hidden]{display:none}.welcome h2{margin:0}.welcome p,.welcome ol{margin:0;max-width:80ch}.welcome ol{display:grid;gap:6px;padding-inline-start:1.3em}.welcome a{color:var(--ink)}
 .note.warn{border-left-color:var(--red)}
@@ -106,8 +107,8 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
 <body>
 <header>
   <div class="wrap top">
-    <div><h1>Gig driver tax log · 2026</h1><p>Miles, earnings, gas and expenses for Spark, Flex and the other apps, turned into a tax estimate.</p></div>
-    <span id="saveState">Loading your log…</span>
+    <div><h1>Gig driver tax log · <span class="yr">2026</span></h1><p>Miles, earnings, gas and expenses for Spark, Flex and the other apps, turned into a tax estimate.</p></div>
+    <div class="yrsw"><label for="taxYear">Tax year</label><select id="taxYear"><option value="2026">2026 (file by Apr 15, 2027)</option><option value="2027">2027 (this year's driving)</option></select><span id="saveState">Loading your log…</span></div>
   </div>
   <div class="wrap">
 <aside class="welcome" id="welcome" hidden aria-labelledby="wTitle">
@@ -125,7 +126,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
   </div>
   <div class="wrap hero">
     <div class="readout" aria-live="polite">
-      <span class="lbl" id="roLbl">Estimated federal tax still to pay for 2026</span>
+      <span class="lbl" id="roLbl">Estimated federal tax still to pay</span>
       <span class="big" id="roBig">$0</span>
       <span id="roSub">Add your earnings and miles to see your estimate.</span>
       <div class="due" id="roDue"></div>
@@ -225,7 +226,8 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
       <div id="partIV"></div>
     </div>
   </div>
-  <p class="note">This is an estimate built from IRS 2026 figures, not tax advice. Federal only, plus an optional state rate. Use it to set money aside and plan your estimated payments; confirm the final numbers with tax software or a tax pro.</p>
+  <p class="note" id="yrNote" hidden></p>
+  <p class="note">This is an estimate built from IRS <span class="yr">2026</span> figures, not tax advice. Federal only, plus an optional state rate. Use it to set money aside and plan your estimated payments; confirm the final numbers with tax software or a tax pro.</p>
 </section>
 
 <section id="v-setup" hidden>
@@ -235,10 +237,10 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
     <label>Children under 17<small>For the child tax credit</small><input type="number" id="sKids" min="0" max="12" inputmode="numeric"></label>
     <label>W-2 wages this year<small>Yours (and your spouse's if filing jointly)</small><input type="number" id="sW2" min="0" step="1" inputmode="decimal"></label>
     <label>Federal tax withheld<small>From W-2s and military retirement</small><input type="number" id="sWith" min="0" step="1" inputmode="decimal"></label>
-    <label>Estimated payments made for 2026<input type="number" id="sEst" min="0" step="1" inputmode="decimal"></label>
+    <label>Estimated payments made for <span class="yr">2026</span><input type="number" id="sEst" min="0" step="1" inputmode="decimal"></label>
     <label>Last year's total tax<small>Form 1040 line 24 (2025): for the safe harbor</small><input type="number" id="sPrior" min="0" step="1" inputmode="decimal"></label>
     <label class="check full"><input type="checkbox" id="sPriorHigh"> Last year's AGI was over $150,000 ($75,000 if married filing separately)</label>
-    <label>Odometer on Jan 1, 2026<input type="number" id="sOdo0" min="0" step="0.1" inputmode="decimal"></label>
+    <label>Odometer on Jan 1, <span class="yr">2026</span><input type="number" id="sOdo0" min="0" step="0.1" inputmode="decimal"></label>
     <label>Odometer now (or Dec 31)<input type="number" id="sOdo1" min="0" step="0.1" inputmode="decimal"></label>
     <label>Commuting miles<small>Home to first pickup, if your home isn't your main place of business</small><input type="number" id="sCommute" min="0" step="0.1" inputmode="decimal"></label>
     <label>Car method<select id="sMethod"><option value="standard">Standard mileage rate</option><option value="actual">Actual expenses</option><option value="auto">Whichever is higher</option></select></label>
@@ -272,7 +274,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
   <h2 id="wHead">Weekly earnings</h2>
   <div class="strips wstats" id="wStats"></div>
   <div class="row" style="margin:16px 0 6px;justify-content:space-between">
-    <label>Show<select id="wRange"><option value="16">Last 16 weeks</option><option value="52">All of 2026</option></select></label>
+    <label>Show<select id="wRange"><option value="16">Last 16 weeks</option><option value="52">All of the year</option></select></label>
     <span class="hint">Dashed lines: your pace target and what you need each week</span>
   </div>
   <svg id="wChart" role="img" aria-label="Weekly earnings by app" style="width:100%;height:300px;display:block"></svg>
@@ -509,12 +511,14 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
   </div>
 </section>
 </main>
-<footer><div class="wrap">Estimates only, for planning: not tax, legal or accounting advice. Figures: IRS tax year 2026. Your log is private to your Claude account.</div></footer>
+<footer><div class="wrap">Estimates only, for planning: not tax, legal or accounting advice. Figures: IRS tax years 2026 and 2027. Your log is private to your Claude account.</div></footer>
 
 <script>
 {
-const YEAR='2026';
-const RATE=d=>d<'2026-07-01'?0.725:0.76;
+let YEAR='2026';const YEARS=['2026','2027'];const YR1=()=>String(+YEAR+1);
+const TY=()=>YEAR==='2027'?Y27:Y26;
+/* 2027: the IRS hadn't announced the rate on Dec 20, 2026 (usually late December); 76¢ stands in until it does. */
+const RATE=d=>d<'2026-07-01'?0.725:0.76;const RATE27_FINAL=false;
 const BR={single:[[12400,.10],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[640600,.35],[Infinity,.37]],
  mfj:[[24800,.10],[100800,.12],[211400,.22],[403550,.24],[512450,.32],[768700,.35],[Infinity,.37]],
  hoh:[[17700,.10],[67450,.12],[105700,.22],[201750,.24],[256200,.32],[640600,.35],[Infinity,.37]]};
@@ -526,7 +530,10 @@ const Y26={yr:2026,br:BR,std:STD,ss:184500,ctc:2200,ref:1700,eic:EIC26};
 /* 2027: IRS IR-2026-133 / Rev. Proc. 2026-35 and SSA. Head-of-household brackets and the 0–2 child EITC amounts weren't in the release: 2026 values stand in. */
 const Y27={yr:2027,br:{...BR27,hoh:BR.hoh},std:{single:16600,mfj:33200,hoh:24925},ss:192300,ctc:2300,ref:1800,eic:[EIC26[0],EIC26[1],EIC26[2],[0.45,8496,0.2106]]};
 const SS_BASE=184500;
-const DUE=[['Q1','2026-04-15','Jan–Mar income'],['Q2','2026-06-15','Apr–May income'],['Q3','2026-09-15','Jun–Aug income'],['Q4','2027-01-15','Sep–Dec income']];
+/* estimated-tax due dates; a weekend or federal holiday moves the date to the next business day */
+const DUES={'2026':[['Q1','2026-04-15','Jan–Mar income'],['Q2','2026-06-15','Apr–May income'],['Q3','2026-09-15','Jun–Aug income'],['Q4','2027-01-15','Sep–Dec income']],
+ '2027':[['Q1','2027-04-15','Jan–Mar income'],['Q2','2027-06-15','Apr–May income'],['Q3','2027-09-15','Jun–Aug income'],['Q4','2028-01-18','Sep–Dec income (Jan 15 is a Saturday)']]};
+const due=()=>DUES[YEAR];
 const CATS={park:['Parking & tolls','both'],phone:['Phone & data plan','pct'],sup:['Supplies: bags, mounts, chargers','pct'],rep:['Repairs & maintenance','car'],tire:['Tires','car'],oil:['Oil changes','car'],ins:['Car insurance','car'],reg:['Registration & inspection','car'],wash:['Car washes','car'],health:['Health insurance premiums','health'],fees:['App, instant-pay & bank fees','pct'],equip:['Equipment: dash cam, cart, phone','pct'],prep:['Tax prep & tracking apps','pct'],loan:['Car loan interest & car property tax','bus'],oth:['Other business costs','pct']};
 const CAT_HINT={both:'Deductible under either car method, on top of the mileage rate.',pct:'Only the business share counts. Set the % you use it for the apps.',car:'Counts only under the actual-expense method (times your business-use %). The standard mileage rate already covers it.',health:'Self-employed health insurance is deducted on Schedule 1 if you weren\'t eligible for an employer plan.',bus:'The business-use share (from your odometer readings) is deductible even with the standard mileage rate.'};
 const DEFAULT_SET={status:'single',kids:0,w2:0,with:0,est:0,prior:0,priorHigh:false,odo0:'',odo1:'',commute:0,method:'standard',state:0,tips:true,home:0,vaRating:0,vaSpouse:false,vaKids:0,vaSchool:0,vaParents:0,vaAA:false,vaAuto:true,odc:0,careKids:0,care:0,healthYr:0,spousePlan:false,milRet:0,vaDis:0,apps:'Walmart Spark, Amazon Flex, DoorDash, Uber Eats, Instacart, Shipt, Roadie, Grubhub, Other'};
@@ -539,6 +546,10 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmtDate=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
 
+const PERYEAR=['est','prior','priorHigh','odo0','odo1'];
+/* settings with this tax year's own payments and odometer; 2026 keeps them at the top level (older logs) */
+function SY(){if(YEAR==='2026')return settings;const y=settings['y'+YEAR]||{};const o={...settings};for(const k of PERYEAR)o[k]=y[k]??(k==='priorHigh'?false:k.startsWith('odo')?'':0);return o}
+function setSY(k,v){if(YEAR==='2026'||!PERYEAR.includes(k))settings[k]=v;else settings['y'+YEAR]={...(settings['y'+YEAR]||{}),[k]:v}}
 let entries=[],settings={...DEFAULT_SET},col=null,mode='local',lastDeleted=null;
 const LS='gigtax.v1';
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'{}');entries=Array.isArray(d.entries)?d.entries:[];settings={...DEFAULT_SET,...(d.settings||{})}}catch(e){}}
@@ -561,11 +572,11 @@ const SAMPLE=[
   {id:'sw'+w+'b',t:'trip',date:d,app:'Amazon Flex',mi:Math.round(126+30*q),note:'Week total from daily log'},
   {id:'sw'+w+'c',t:'earn',date:d,app:'Walmart Spark',pay:Math.round(238+55*v),tips:Math.round(74+18*v),hrs:+(12.5+2.5*v).toFixed(1),note:'Weekly payout'},
   {id:'sw'+w+'d',t:'earn',date:d,app:'Amazon Flex',pay:Math.round(204+46*q),tips:0,hrs:+(9+2*q).toFixed(1),note:'Block pay'}]}).flat()];
-const live=()=>entries.length?entries:SAMPLE;
+const live=()=>entries.length?entries:(YEAR==='2026'?SAMPLE:SAMPLE.map(e=>({...e,date:YEAR+e.date.slice(4)})));
 const isSample=()=>!entries.length;
 
 /* ---------- the math ---------- */
-function bracketTax(ti,st,Y=Y26){const T=Y.br[st];let t=0,prev=0,marg=T[0][1];for(const [top,r] of T){if(ti>prev){t+=(Math.min(ti,top)-prev)*r;marg=r}prev=top}return {t,marg}}
+function bracketTax(ti,st,Y=TY()){const T=Y.br[st];let t=0,prev=0,marg=T[0][1];for(const [top,r] of T){if(ti>prev){t+=(Math.min(ti,top)-prev)*r;marg=r}prev=top}return {t,marg}}
 function sum(list){
   const g={bus:0,pay:0,tips:0,miles:0,mileDed:0,h1:0,h2:0,fuel:0,gal:0,car:0,park:0,other:0,health:0,apps:{}};
   const A=n=>g.apps[n]||(g.apps[n]={earn:0,mi:0});
@@ -576,7 +587,7 @@ function sum(list){
     else if(e.t==='exp'){const k=(CATS[e.cat]||CATS.oth)[1];
       if(k==='both')g.park+=e.amt; else if(k==='bus')g.bus+=e.amt; else if(k==='car')g.car+=e.amt; else if(k==='health')g.health+=e.amt; else g.other+=e.amt*(e.pct??100)/100}}
   return g}
-function tax(s,x,Y=Y26){
+function tax(s,x,Y=TY()){
   const st=s.status, w2=num(s.w2);
   const nese=Math.max(0,x.profit)*0.9235, seOn=nese>=400;
   const ss=seOn?0.124*Math.min(nese,Math.max(0,Y.ss-w2)):0, med=seOn?0.029*nese:0;
@@ -614,7 +625,7 @@ function tax(s,x,Y=Y26){
   const state=num(s.state)/100*Math.max(0,x.profit);
   return {nese,seOn,ss,med,addl,se,half,healthDed,agi,mil,tipsDed,std:Y.std[st],qbiDed,ti,inc,marg,care,ctcN,actc,eic,fed,state}}
 function compute(){
-  const s=settings,g=sum(live());
+  const s=SY(),g=sum(live());
   const span=num(s.odo1)-num(s.odo0);
   const busPct=(s.odo0!==''&&s.odo1!==''&&span>0&&span>=g.miles)?g.miles/span:null;
   const busAmt=busPct==null?0:g.bus*busPct;
@@ -635,8 +646,8 @@ function compute(){
 
 /* ---------- rendering ---------- */
 function renderTop(c){
-  const bal=c.R.fed-c.paid, next=DUE.find(d=>d[1]>=today());
-  $('roLbl').textContent=(isSample()?'Sample driver · ':'')+(bal>=0?'Estimated federal tax still to pay for 2026':'Estimated federal refund for 2026');
+  const bal=c.R.fed-c.paid, next=due().find(d=>d[1]>=today());
+  $('roLbl').textContent=(isSample()?'Sample driver · ':'')+(bal>=0?'Estimated federal tax still to pay for '+YEAR:'Estimated federal refund for '+YEAR);
   $('roBig').textContent=money(Math.abs(bal));
   $('roSub').textContent=c.gross>0?`Set aside about ${money(c.gross?c.gigTax/c.gross*100:0)} of every $100 you earn on the apps.`:'Add your earnings and miles to see your estimate.';
   const need=Math.max(0,c.req-c.paid);
@@ -644,7 +655,7 @@ function renderTop(c){
   const rows=[['Earned on the apps',money(c.gross)],['Business miles',c.g.miles.toLocaleString('en-US',{maximumFractionDigits:1})],['Car deduction ('+(c.used==='standard'?'mileage rate':'actual')+')',money(c.car)],['Net profit (Schedule C)',money(c.profit)],['Self-employment tax',money(c.R.se+c.R.addl),1],['Income tax after credits',money(c.R.inc-c.R.care-c.R.ctcN-c.R.actc-c.R.eic)],['Gas: real cost per mile',c.cpm?money(c.cpm,1)+' vs '+money(RATE(today()),1)+' deducted':'Log 2 fill-ups with odometer']];
   $('strips').innerHTML=rows.map(r=>`<div class="strip${r[2]?' hot':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
   $('sampleNote').hidden=!isSample();
-  $('taxHead').textContent=isSample()?'Your 2026 tax estimate (sample year shown)':'Your 2026 tax estimate';
+  $('taxHead').textContent=`Your ${YEAR} tax estimate`+(isSample()?' (sample year shown)':'');
 }
 function renderTax(c){
   const R=c.R,L=[
@@ -678,10 +689,10 @@ function renderTax(c){
   $('method').innerHTML=`<div class="bar"><span>Standard rate</span><i style="width:${c.std/mx*100}%"></i><b>${money(c.std)}</b></div>`+
    (c.act==null?`<p class="hint">Add your January 1 and current odometer readings in My setup to compare the actual-expense method (business use = business miles ÷ all miles).</p>`:
    `<div class="bar"><span>Actual costs</span><i class="r" style="width:${c.act/mx*100}%"></i><b>${money(c.act)}</b></div><p class="hint">Business use ${(c.busPct*100).toFixed(1)}% of ${c.span.toLocaleString()} miles. Actual here = (gas ${money(c.g.fuel)} + car costs ${money(c.g.car)}) × business use + parking, tolls${c.busAmt?', loan interest':''}; depreciation is left out, so the true actual figure can be higher.</p>`)+
-   `<p class="hint">Mileage: ${c.g.h1.toLocaleString('en-US',{maximumFractionDigits:1})} mi at 72.5¢ (Jan–Jun) + ${c.g.h2.toLocaleString('en-US',{maximumFractionDigits:1})} mi at 76¢ (Jul–Dec).${c.mpg?` Your car: ${c.mpg.toFixed(1)} mpg at ${money(c.ppg,1)} a gallon.`:''}</p>`;
-  const t=today(),nxt=DUE.findIndex(d=>d[1]>=t);
-  $('quarters').innerHTML=DUE.map((d,i)=>`<li class="${d[1]<t?'past':i===nxt?'next':''}"><b>${esc(fmtDate(d[1]))}</b><span>${d[0]} · ${d[2]}</span><span>${esc(money(c.req/4))}</span></li>`).join('');
-  $('safe').textContent=`Safe-harbor target for 2026: ${money(c.req)} paid in by the due dates (${num(settings.prior)>0?'the smaller of 90% of this year\'s tax or '+(settings.priorHigh?'110%':'100%')+' of last year\'s':'90% of this year\'s tax; add last year\'s tax in My setup for the other test'}). Paid so far: ${money(c.paid)}. Income that came in late in the year can lower the penalty with the annualized method on Form 2210.`;
+   `<p class="hint">Mileage: ${YEAR==='2026'?`${c.g.h1.toLocaleString('en-US',{maximumFractionDigits:1})} mi at 72.5¢ (Jan–Jun) + ${c.g.h2.toLocaleString('en-US',{maximumFractionDigits:1})} mi at 76¢ (Jul–Dec).`:`${c.g.miles.toLocaleString('en-US',{maximumFractionDigits:1})} mi at 76¢${RATE27_FINAL?'':' (stand-in until the IRS sets the 2027 rate)'}.`}${c.mpg?` Your car: ${c.mpg.toFixed(1)} mpg at ${money(c.ppg,1)} a gallon.`:''}</p>`;
+  const t=today(),nxt=due().findIndex(d=>d[1]>=t);
+  $('quarters').innerHTML=due().map((d,i)=>`<li class="${d[1]<t?'past':i===nxt?'next':''}"><b>${esc(fmtDate(d[1]))}</b><span>${d[0]} · ${d[2]}</span><span>${esc(money(c.req/4))}</span></li>`).join('');
+  $('safe').textContent=`Safe-harbor target for ${YEAR}: ${money(c.req)} paid in by the due dates (${num(SY().prior)>0?'the smaller of 90% of this year\'s tax or '+(SY().priorHigh?'110%':'100%')+' of last year\'s':'90% of this year\'s tax; add last year\'s tax in My setup for the other test'}). Paid so far: ${money(c.paid)}. Income that came in late in the year can lower the penalty with the annualized method on Form 2210.`;
   const apps=Object.entries(c.g.apps).sort((a,b)=>b[1].earn-a[1].earn);
   $('appT').tBodies[0].innerHTML=apps.map(([n,a])=>`<tr><td>${esc(n)}</td><td class="n">${money(a.earn)}</td><td class="n">${a.mi.toLocaleString('en-US',{maximumFractionDigits:1})}</td><td class="n">${a.mi?money(a.earn/a.mi,1):'–'}</td></tr>`).join('')||'<tr><td colspan="4" class="hint">Nothing logged yet.</td></tr>';
   const com=num(settings.commute), other=c.span>0?Math.max(0,c.span-c.g.miles-com):null;
@@ -735,7 +746,7 @@ function renderNeed(c){
   const x=needCalc(c),{G,P}=x;
   $('nBig').textContent=money(G);
   $('nSub').textContent=`${money(G/12)} a month · ${money(G/x.wk)} a week · ${money(G/x.wk/x.days)} a day on ${x.days} days`;
-  const soFar=c.gross&&!isSample()?` You've grossed ${money(c.gross)} so far in 2026: ${Math.round(c.gross/G*100)}% of the year's target.`:'';
+  const soFar=c.gross&&!isSample()?` You've grossed ${money(c.gross)} so far in ${YEAR}: ${Math.round(c.gross/G*100)}% of the year's target.`:'';
   $('nDue').innerHTML=`About <b>${Math.round(x.hours)} hours</b> and <b>${Math.round(P.mi/x.wk).toLocaleString()} miles</b> a week at ${esc(money(x.n('hourly'),1))} an hour.`+esc(soFar);
   const rows=[['Bills a month',money(x.bills)],['Saving and investing a month',money(x.saving)],[x.va?'Covered by other pay and VA disability':'Covered by other pay',money(Math.min(x.monthly,x.otherPay))],['Gas and wear a year',money(P.run)],[P.tx>=0?'Tax on the app income a year':'Credits the app income earns you',money(Math.abs(P.tx)),1],['Left for you after tax, a month',money(P.net/12)]];
   $('nStrips').innerHTML=rows.map(r=>`<div class="strip${r[2]?' hot':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
@@ -929,10 +940,15 @@ $('carF').addEventListener('change',e=>{const id=e.target.id,cur=C();
   else if(id==='cVer')settings.car={...cur,row:e.target.value};
   saveSettings()});
 $('carN').addEventListener('input',e=>{const f=e.target.id.replace('cn_','');if(!(f in CDEF))return;settings.car={...C(),[f]:e.target.value};saveSettings()});
-function render(){const c=compute();showWelcome();renderTop(c);renderTax(c);renderLog();renderNeed(c);renderWeeks(c);renderHard(c);renderCar(c)}
+function applyYear(){const y=YEARS.includes(String(settings.year))?String(settings.year):(today()>='2027-01-01'?'2027':'2026');if(y!==YEAR){YEAR=y;fillSetup()}
+  for(const el of document.querySelectorAll('.yr'))el.textContent=YEAR;const sel=$('taxYear');if(document.activeElement!==sel)sel.value=YEAR;
+  $('yrNote').hidden=YEAR!=='2027';$('yrNote').innerHTML=YEAR==='2027'?`<b>2027 estimate.</b> Brackets, standard deduction ($16,600 single, $33,200 married), the $2,300 child tax credit and the $192,300 Social Security wage base are the announced 2027 figures. ${RATE27_FINAL?'':'The IRS hasn\'t announced the 2027 mileage rate yet (it usually comes in late December): 76¢ a mile is used until it does. '}Head-of-household brackets and the Earned Income Credit for 0–2 children still use 2026 figures until the full tables are out. Quarterly payments for 2027: Apr 15, Jun 15 and Sep 15, 2027 and Jan 18, 2028.`:'';
+  if(!VD&&settings.car&&settings.car.row!=null&&settings.car.row!=='')loadVehicles()}
+function render(){applyYear();const c=compute();showWelcome();renderTop(c);renderTax(c);renderLog();renderNeed(c);renderWeeks(c);renderHard(c);renderCar(c)}
 
 /* ---------- storage ---------- */
 function showWelcome(){$('welcome').hidden=!!settings.welcomed||entries.length>0}
+$('taxYear').addEventListener('change',e=>{settings.year=e.target.value;const f=document.activeElement;if(f&&f!==e.target&&f.closest('#setupF'))f.blur();applyYear();fillSetup();saveSettings()});
 $('wDone').addEventListener('click',()=>{settings.welcomed=true;saveSettings();showWelcome()});
 function setState(){showWelcome(); $('saveState').textContent=mode==='db'?'Saved to your Claude account':'Saved in this browser only'}
 async function putEntry(e){entries.push(e);saveLocal();render();if(col)try{await col(e.id).set(e)}catch(err){flash('Saved here, but not synced yet: '+(err.message||'try again'))}}
@@ -965,8 +981,8 @@ async function connect(){
 /* ---------- forms ---------- */
 function fillApps(){const apps=String(settings.apps||'').split(',').map(s=>s.trim()).filter(Boolean);for(const s of document.querySelectorAll('select.apps')){const v=s.value;s.innerHTML=apps.map(a=>`<option>${esc(a)}</option>`).join('');if(apps.includes(v))s.value=v}}
 const SETF={sStatus:'status',sKids:'kids',sW2:'w2',sWith:'with',sEst:'est',sPrior:'prior',sPriorHigh:'priorHigh',sOdo0:'odo0',sOdo1:'odo1',sCommute:'commute',sMethod:'method',sState:'state',sTips:'tips',sHome:'home',sOdc:'odc',sCareKids:'careKids',sCare:'care',sHealthYr:'healthYr',sSpousePlan:'spousePlan',sMilRet:'milRet',sVaDis:'vaDis',sVaRating:'vaRating',sVaSpouse:'vaSpouse',sVaKids:'vaKids',sVaSchool:'vaSchool',sVaParents:'vaParents',sVaAA:'vaAA',sVaAuto:'vaAuto',sApps:'apps'};
-function fillSetup(){fillBudget();queueMicrotask(()=>{try{vaApply()}catch(e){}});for(const [id,k] of Object.entries(SETF)){const el=$(id);if(document.activeElement===el)continue;if(el.type==='checkbox')el.checked=!!settings[k];else el.value=settings[k]??''}}
-$('setupF').addEventListener('input',e=>{const k=SETF[e.target.id];if(!k)return;settings[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='apps')fillApps();
+function fillSetup(){fillBudget();queueMicrotask(()=>{try{vaApply()}catch(e){}});const S=SY();for(const [id,k] of Object.entries(SETF)){const el=$(id);if(document.activeElement===el)continue;if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k]??''}}
+$('setupF').addEventListener('input',e=>{const k=SETF[e.target.id];if(!k)return;setSY(k,e.target.type==='checkbox'?e.target.checked:e.target.value);if(k==='apps')fillApps();
   if(k==='vaDis')settings.vaAuto=false;vaApply();saveSettings()});
 /* VA disability compensation, monthly, effective Dec 1, 2026 (va.gov). Columns: alone, spouse, spouse+1 parent, spouse+2 parents, 1 parent, 2 parents,
    child, child+spouse, child+spouse+1p, child+spouse+2p, child+1p, child+2p, each added child under 18, each added child 18-23 in school, spouse Aid & Attendance */
@@ -997,7 +1013,7 @@ $('tStart').addEventListener('input',odoMiles);$('tEnd').addEventListener('input
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of document.querySelectorAll('.seg button'))x.classList.toggle('on',x===b);for(const f of document.querySelectorAll('#v-add form'))f.hidden=f.dataset.t!==b.dataset.f});
 
 function onSave(form,build,msg){form.addEventListener('submit',e=>{e.preventDefault();const r=build();if(typeof r==='string'){$(msg).textContent=r;return}
-  r.id=uid();r.at=new Date().toISOString();putEntry(r);$(msg).textContent='Saved. '+(r.date.startsWith(YEAR)?'':'Note: only 2026 entries count in this estimate.');
+  r.id=uid();r.at=new Date().toISOString();putEntry(r);$(msg).textContent='Saved. '+(r.date.startsWith(YEAR)?'':`Note: this entry is dated ${r.date.slice(0,4)}; switch the tax year at the top to see it.`);
   const keepDate=form.querySelector('input[type=date]').value;form.reset();form.querySelector('input[type=date]').value=keepDate;fillApps();if(form.id==='f-exp')catUI()})}
 onSave($('f-trip'),()=>{const mi=num($('tMiles').value);if(mi<=0)return 'Enter the miles, or both odometer readings.';const s=$('tStart').value,en=$('tEnd').value;
   return {t:'trip',date:$('tDate').value,app:$('tApp').value,mi:+mi.toFixed(1),start:s?num(s):null,end:en?num(en):null,note:$('tNote').value.trim()}},'tMsg');
@@ -1019,7 +1035,7 @@ function allCsv(){const rows=[['Date','Type','App or kind','Miles','Pay','Tips',
 $('copyCsv').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(mileCsv());$('lMsg').textContent='Copied. Paste it into a spreadsheet or a note.'}catch(e){$('lMsg').textContent='Copy was blocked here; use Download instead.'}});
 (async()=>{try{const dl=await window.claude?.use?.('downloads');if(!dl)return;$('dlCsv').hidden=false;$('dlAll').hidden=false;
   const go=async(name,data)=>{try{await dl.save({filename:name,data});$('lMsg').textContent='Saved '+name+'.'}catch(e){$('lMsg').textContent='Download was cancelled.'}};
-  $('dlCsv').addEventListener('click',()=>go('mileage-log-2026.csv',mileCsv()));$('dlAll').addEventListener('click',()=>go('gig-tax-log-2026.csv',allCsv()))}catch(e){}})();
+  $('dlCsv').addEventListener('click',()=>go(`mileage-log-${YEAR}.csv`,mileCsv()));$('dlAll').addEventListener('click',()=>go(`gig-tax-log-${YEAR}.csv`,allCsv()))}catch(e){}})();
 
 /* ---------- views ---------- */
 const VIEWS=['add','log','weeks','tax','need','car','setup','guide'];
