@@ -6,56 +6,55 @@
 <title>Gig driver tax log</title>
 <meta name="claude:search" content="A personal tax log and estimator for 1099 delivery drivers on apps like Walmart Spark, Amazon Flex and DoorDash. Log business miles, earnings and tips, gas fill-ups and expenses; it works out the 2026 IRS mileage deduction, self-employment tax, income tax with family credits, the quarterly estimated payment, and how much you need to gross to cover your bills and savings. Steel-grey control-panel look with one large black readout. Also a mileage tracker, Schedule C helper, budget calculator and gig tax calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22282d);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#46505a,#a7b0b8);--line:light-dark(#b8c0c7,#39414a);--red:#e8251a;--field:light-dark(#ffffff,#101315);--black:#0b0d0f}
+/* Palette: Radix Colors (github.com/radix-ui/colors, MIT): violet, crimson, teal, amber scales */
+:root{color-scheme:light dark;--bg:light-dark(#fdfcfe,#14121f);--panel:light-dark(#f4f0fe,#1b1525);--band:light-dark(#ebe4ff,#1b1525);--ink:light-dark(#2f265f,#e2ddfe);--mute:light-dark(#5d5679,#b4abd6);--line:light-dark(#d4cafe,#473876);--red:light-dark(#cb1d63,#ff92ad);--hot:#e93d82;--vio:light-dark(#6e56cf,#baa7ff);--go:#6e56cf;--ok:light-dark(#12a594,#0bd8b6);--field:light-dark(#ffffff,#14121f);--black:#2f265f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1,h2,h3,.big{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
 h1{font-size:clamp(26px,4vw,34px)}h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:12px}h3{font-size:19px;margin:22px 0 8px}
 a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
 pre,.scroll{overflow-x:auto}
-header{background:var(--panel);border-bottom:1px solid var(--line)}
+header{background:var(--band);border-bottom:1px solid var(--line)}
 .top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between;padding-top:18px;padding-bottom:14px}
 .top p{margin:0;color:var(--mute);font-size:14px}
 #saveState{font-size:13px;color:var(--mute)}
 .hero{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:14px;padding-bottom:18px}
-.readout{background:var(--black);color:#fff;padding:22px;border-radius:6px;display:flex;flex-direction:column;gap:10px}
-.readout .lbl{font-size:14px;color:#c9d0d6}
+.readout{background:linear-gradient(140deg,#2f265f,#5b45b8);color:#fff;padding:24px;border-radius:16px;box-shadow:0 10px 30px -12px #6e56cf80;display:flex;flex-direction:column;gap:10px}
+.readout .lbl{font-size:14px;color:#d9d0ff}
 .readout .big{font-size:clamp(44px,7vw,72px);letter-spacing:-.01em}
-.readout .due{border-top:1px solid #333a40;padding-top:12px;font-size:15px}
-.readout .due b{color:#ff5a4f}
+.readout .due{border-top:1px solid #ffffff33;padding-top:12px;font-size:15px}
+.readout .due b{color:#ffc2dc}
 .strips{display:grid;gap:6px;align-content:start}
-.strip{display:flex;justify-content:space-between;gap:12px;align-items:baseline;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 14px}
-.strip span{color:var(--mute);font-size:14px}.strip b{font-family:"Inter Tight",sans-serif;font-size:21px;font-variant-numeric:tabular-nums;text-align:end}
+.strip{display:flex;justify-content:space-between;gap:12px;align-items:baseline;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 16px}
+.strip span{color:var(--mute);font-size:14px}.strip b{font-family:"Plus Jakarta Sans",sans-serif;font-size:21px;font-variant-numeric:tabular-nums;text-align:end}
 .strip.hot{border-color:var(--red)}.strip.hot b{color:var(--red)}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;text-decoration:none;padding:13px 14px;font-weight:600;font-size:15px;color:var(--mute);border-bottom:3px solid transparent}
-nav a[aria-current=page]{color:var(--ink);border-color:var(--red)}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--vio)}
 main section{padding:24px 0 56px}
 main section[hidden]{display:none}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .seg button{flex:1 1 120px}
-button,.btn{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button.on,button.go{background:var(--black);color:#fff;border-color:var(--black)}
-:root[data-theme=dark] button.on,:root[data-theme=dark] button.go{background:#eef1f3;color:#0b0d0f}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.on,:root:not([data-theme=light]) button.go{background:#eef1f3;color:#0b0d0f}}
+button,.btn{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.on,button.go{background:var(--go);color:#fff;border-color:var(--go)}
 button.link{background:none;border:0;min-height:36px;padding:0 6px;color:var(--red);text-decoration:underline}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px 14px;background:var(--panel);padding:18px;border-radius:6px}
+:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px 14px;background:var(--panel);padding:18px;border-radius:14px}
 form[hidden]{display:none}
 label{display:grid;gap:4px;font-size:14px;font-weight:600}
 label small,.hint{font-weight:400;color:var(--mute);font-size:13px}
-input,select,textarea{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink);width:100%}
+input,select,textarea{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);width:100%}
 input[type=checkbox]{width:22px;min-height:22px;height:22px}
 .check{display:flex;gap:10px;align-items:center;font-weight:500}
 .full{grid-column:1/-1}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .msg{font-size:14px;color:var(--mute);min-height:20px}
-.note{background:var(--panel);border-left:4px solid var(--red);padding:12px 14px;border-radius:4px;font-size:15px;margin:12px 0}
+.note{background:var(--panel);border-left:4px solid var(--vio);padding:12px 14px;border-radius:10px;font-size:15px;margin:12px 0}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mute);font-weight:600}
@@ -63,22 +62,19 @@ td.n,th.n{text-align:end;white-space:nowrap}
 tr.total td{font-weight:700;border-top:2px solid var(--ink)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:28px}
 .bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
-.bar i{display:block;height:26px;background:var(--black);border-radius:3px}
-:root[data-theme=dark] .bar i{background:#eef1f3}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar i{background:#eef1f3}}
-.bar i.r{background:var(--red)}
+.bar i{display:block;height:24px;background:var(--vio);border-radius:999px}
+.bar i.r{background:var(--hot)}
 .bar b{text-align:end}
 .wstats{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .paces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
-.pace{display:grid;gap:8px;align-content:start;text-align:start;padding:16px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
-.pace h3{margin:0;font-size:21px}.pace .big{font-size:34px}.pace.sel{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.pace{display:grid;gap:8px;align-content:start;text-align:start;padding:16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.pace h3{margin:0;font-size:21px}.pace .big{font-size:34px}.pace.sel{border-color:var(--vio);background:var(--panel);box-shadow:inset 0 0 0 1px var(--vio)}
 .pace dl{display:grid;grid-template-columns:auto auto;gap:3px 10px;margin:0;font-size:14px}.pace dt{color:var(--mute)}.pace dd{margin:0;text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
-.meter{height:10px;background:var(--panel);border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;background:var(--black)}.meter i.ok{background:#1f7a3a}
-:root[data-theme=dark] .meter i{background:#eef1f3}:root[data-theme=dark] .meter i.ok{background:#4cc274}
+.meter{height:10px;background:var(--panel);border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;background:var(--vio)}.meter i.ok{background:var(--ok)}
 .sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px}
 #wChart text{font:12px Inter,sans-serif;fill:var(--mute)}
 .steps{list-style:none;padding:0;margin:0;display:grid;gap:6px}
-.steps li{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:4px}
+.steps li{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .steps li.past{color:var(--mute)}.steps li.next{border-color:var(--red);border-width:2px}
 .guide p,.guide li{max-width:70ch}
 .guide li{margin-bottom:6px}
@@ -707,7 +703,7 @@ function renderNeed(c){
   $('nSample').textContent=settings.budget?'':'Starting numbers are samples: type over them with yours. They save as you type.';
 }
 /* ---------- weekly tracker ---------- */
-const COLORS=['#0b0d0f','#e8251a','#7d8a96','#b98a1a','#2f6f8f','#9aa5ae'];
+const COLORS=['#6e56cf','#e93d82','#12a594','#ffb224','#3e63dd','#8e8c99'];
 const ink=()=>getComputedStyle(document.body).color;
 function weekOf(d){const [y,m,dd]=d.split('-').map(Number),t=new Date(y,m-1,dd);t.setDate(t.getDate()-((t.getDay()+6)%7));return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
 function weekly(){const W={},apps={};
@@ -730,7 +726,7 @@ function renderWeeks(c){
   $('wHead').textContent=isSample()?'Weekly earnings (sample year shown)':'Weekly earnings';
   $('wStats').innerHTML=[['This week',money(thisW?.earn||0)],['Average, last 8 weeks',money(avg)],['Best week',best?money(best.earn)+' · '+fmtDate(best.k).replace(/, \d{4}/,''):'–'],['Per hour worked',H?money(HE/H,1):'Add hours to earnings'],['Need each week',money(needWeek),1]].map(r=>`<div class="strip${r[2]?' hot':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
   const col=a=>COLORS[order.indexOf(a)%COLORS.length];
-  $('wApps').innerHTML=order.map(a=>{const v=apps[a],t=Object.values(apps).reduce((p,q)=>p+q,0);return `<div class="bar"><span><i class="sw" style="background:${col(a)}"></i>${esc(a)}</span><i style="width:${v/apps[order[0]]*100}%;background:${col(a)}"></i><b>${money(v)} · ${Math.round(v/t*100)}%</b></div>`}).join('')||'<p class="hint">No earnings logged yet.</p>';
+  $('wApps').innerHTML=order.map(a=>{const v=apps[a],t=Object.values(apps).reduce((p,q)=>p+q,0);return `<div class="bar"><span><em class="sw" style="background:${col(a)}"></em>${esc(a)}</span><i style="width:${v/apps[order[0]]*100}%;background:${col(a)}"></i><b>${money(v)} · ${Math.round(v/t*100)}%</b></div>`}).join('')||'<p class="hint">No earnings logged yet.</p>';
   $('wT').tBodies[0].innerHTML=[...weeks].reverse().map(w=>`<tr><td>${esc(fmtDate(w.k))}</td><td class="n">${money(w.earn)}</td><td class="n">${w.hrs?w.hrs.toFixed(1):'–'}</td><td class="n">${w.hrs?money(w.hrsEarn/w.hrs,1):'–'}</td><td class="n">${Math.round(w.mi).toLocaleString()}</td><td class="n">${w.mi?money(w.earn/w.mi,1):'–'}</td></tr>`).join('')||'<tr><td colspan="6" class="hint">No weeks yet.</td></tr>';
   drawWeeks(weeks,order,col,P.week,needWeek,pace[1]);
   $('paces').innerHTML=PACES.map(p=>{const q=paceCalc(c,p[2]),pct=Math.min(100,q.cover*100),on=p===pace;return `<button type="button" class="pace${on?' sel':''}" data-pace="${p[0]}" aria-pressed="${on}">
@@ -761,9 +757,9 @@ function drawWeeks(weeks,order,col,paceWeek,needWeek,paceName){
   list.forEach((w,i)=>{let base=0;const x=padL+i*bw+bw*0.15;
     for(const a of order){const v=w.by[a]||0;if(!v)continue;g+=`<rect x="${x}" y="${y(base+v)}" width="${bw*0.7}" height="${y(base)-y(base+v)}" fill="${col(a)}"><title>${esc(a)}: ${money(v)} (week of ${esc(fmtDate(w.k))})</title></rect>`;base+=v}
     const step=Math.ceil(list.length/(W<500?5:9));if(i%step===0){const [yy,m,d]=w.k.split('-');g+=`<text x="${x+bw*0.35}" y="${H-8}" text-anchor="middle">${+m}/${+d}</text>`}});
-  const line=(v,lab,dy)=>`<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e8251a" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-4}" y="${y(v)+dy}" text-anchor="end" style="fill:#e8251a;font-weight:600">${esc(lab)}</text>`;
-  const close=Math.abs(y(paceWeek)-y(needWeek))<16;
-  g+=line(paceWeek,`${paceName} pace ${money(paceWeek)}`,-6)+line(needWeek,`Need ${money(needWeek)}`,close?14:-6);
+  const line=(v,lab,dy)=>`<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e93d82" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-4}" y="${y(v)+dy}" text-anchor="end" style="fill:var(--red);font-weight:600">${esc(lab)}</text>`;
+  const close=Math.abs(y(paceWeek)-y(needWeek))<18;
+  g+=close?line(Math.max(paceWeek,needWeek),`${paceName} pace ${money(paceWeek)} · need ${money(needWeek)}`,-6)+(Math.abs(paceWeek-needWeek)>0.5?line(Math.min(paceWeek,needWeek),'',0):''):line(paceWeek,`${paceName} pace ${money(paceWeek)}`,-6)+line(needWeek,`Need ${money(needWeek)}`,-6);
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;svg.style.color=ink();
 }
 $('wRange').addEventListener('change',()=>render());
