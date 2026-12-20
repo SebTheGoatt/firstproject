@@ -68,6 +68,15 @@ tr.total td{font-weight:700;border-top:2px solid var(--ink)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar i{background:#eef1f3}}
 .bar i.r{background:var(--red)}
 .bar b{text-align:end}
+.wstats{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.paces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.pace{display:grid;gap:8px;align-content:start;text-align:start;padding:16px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.pace h3{margin:0;font-size:21px}.pace .big{font-size:34px}.pace.sel{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.pace dl{display:grid;grid-template-columns:auto auto;gap:3px 10px;margin:0;font-size:14px}.pace dt{color:var(--mute)}.pace dd{margin:0;text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
+.meter{height:10px;background:var(--panel);border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;background:var(--black)}.meter i.ok{background:#1f7a3a}
+:root[data-theme=dark] .meter i{background:#eef1f3}:root[data-theme=dark] .meter i.ok{background:#4cc274}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px}
+#wChart text{font:12px Inter,sans-serif;fill:var(--mute)}
 .steps{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .steps li{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:4px}
 .steps li.past{color:var(--mute)}.steps li.next{border-color:var(--red);border-width:2px}
@@ -99,7 +108,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
 </header>
 
 <nav aria-label="Sections"><div class="wrap">
-  <a href="#add">Add entry</a><a href="#log">Log</a><a href="#tax">Tax estimate</a><a href="#need">What I need</a><a href="#setup">My setup</a><a href="#guide">Tax guide</a>
+  <a href="#add">Add entry</a><a href="#log">Log</a><a href="#weeks">Weekly</a><a href="#tax">Tax estimate</a><a href="#need">What I need</a><a href="#car">My car</a><a href="#setup">My setup</a><a href="#guide">Tax guide</a>
 </div></nav>
 
 <main class="wrap">
@@ -127,6 +136,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
     <label>App<select id="eApp" class="apps"></select></label>
     <label>Pay (base + incentives)<input type="number" id="ePay" inputmode="decimal" step="0.01" min="0" required></label>
     <label>Customer tips<input type="number" id="eTips" inputmode="decimal" step="0.01" min="0" value="0"></label>
+    <label>Hours worked<small>Optional: from first pickup to last drop</small><input type="number" id="eHrs" inputmode="decimal" step="0.1" min="0"></label>
     <label class="full">Note<input type="text" id="eNote" maxlength="140" placeholder="e.g. Weekly payout, 4 blocks"></label>
     <div class="full row"><button class="go">Save earnings</button><span class="msg" id="eMsg"></span></div>
   </form>
@@ -149,7 +159,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
     <div class="full row"><button class="go">Save expense</button><span class="msg" id="xMsg"></span></div>
   </form>
 
-  <div class="note" id="sampleNote" hidden>You're looking at a sample year (Jan–Oct monthly totals plus one detailed November week) so you can see how it works. It disappears as soon as you save your first entry; nothing of it is saved.</div>
+  <div class="note" id="sampleNote" hidden>You're looking at a sample year (weekly payouts from January to mid-November plus one detailed week) so you can see how it works. It disappears as soon as you save your first entry; nothing of it is saved.</div>
 </section>
 
 <section id="v-log" hidden>
@@ -217,10 +227,104 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
     <label class="check full"><input type="checkbox" id="sSpousePlan"> I or my spouse could have joined an employer's subsidized health plan this year (blocks the self-employed health deduction)</label>
     <h3 class="full">Veteran</h3>
     <label>Military retirement pay, this year<small>Taxable; leave out any part waived for VA pay</small><input type="number" id="sMilRet" min="0" step="1" inputmode="decimal"></label>
-    <label>VA disability compensation, a month<small>Tax-free: not counted as income, but counted as take-home in What I need</small><input type="number" id="sVaDis" min="0" step="1" inputmode="decimal"></label>
+    <label>VA disability rating<select id="sVaRating"><option value="0">None</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option><option value="100">100%</option></select></label>
+    <label class="check"><input type="checkbox" id="sVaSpouse"> Married (spouse on your VA award)</label>
+    <label>Children under 18 on your award<input type="number" id="sVaKids" min="0" max="12" inputmode="numeric"></label>
+    <label>Children 18–23 in school<input type="number" id="sVaSchool" min="0" max="12" inputmode="numeric"></label>
+    <label>Dependent parents<select id="sVaParents"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></label>
+    <label class="check"><input type="checkbox" id="sVaAA"> Spouse receives Aid and Attendance</label>
+    <p class="hint full" id="vaOut"></p>
+    <label>VA disability compensation, a month<small>Tax-free: not counted as income, but counted as take-home in What I need</small><input type="number" id="sVaDis" min="0" step="0.01" inputmode="decimal"></label>
+    <label class="check"><input type="checkbox" id="sVaAuto"> Fill this in from my rating and dependents</label>
     <p class="hint full">Put tax withheld from military retirement in "Federal tax withheld" above.</p>
   </form>
   <p class="msg" id="sMsg"></p>
+</section>
+
+<section id="v-weeks" hidden>
+  <h2 id="wHead">Weekly earnings</h2>
+  <div class="strips wstats" id="wStats"></div>
+  <div class="row" style="margin:16px 0 6px;justify-content:space-between">
+    <label>Show<select id="wRange"><option value="16">Last 16 weeks</option><option value="52">All of 2026</option></select></label>
+    <span class="hint">Dashed lines: your pace target and what you need each week</span>
+  </div>
+  <svg id="wChart" role="img" aria-label="Weekly earnings by app" style="width:100%;height:300px;display:block"></svg>
+  <div class="cols" style="margin-top:22px">
+    <div><h3>Each app this year</h3><div id="wApps"></div></div>
+    <div><h3>Week by week</h3><div class="scroll" style="max-height:420px;overflow-y:auto"><table class="stack" id="wT"><thead><tr><th>Week of</th><th class="n">Earned</th><th class="n">Hours</th><th class="n">Per hour</th><th class="n">Miles</th><th class="n">Per mile</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+
+  <h2 style="margin-top:40px">Pick your pace</h2>
+  <p class="hint" style="max-width:72ch;margin-top:-4px">Four ways people drive, from extra cash to paying every bill with it. Each card runs a full year at that pace with your own pay per hour, miles per dollar and gas cost, under the 2027 tax rules, and checks it against What I need. Tap one to set it as your weekly target.</p>
+  <div class="paces" id="paces"></div>
+  <p class="hint" id="paceNote"></p>
+
+  <h2 style="margin-top:40px">What real drivers report</h2>
+  <div class="cols">
+    <div><ul class="guide" id="realData"></ul></div>
+    <div>
+      <h3>What changes in 2027</h3>
+      <ul class="guide">
+        <li><b>Standard deduction:</b> $16,600 single, $33,200 married filing jointly, $24,925 head of household.</li>
+        <li><b>Brackets:</b> the 10% bracket ends at $12,800 single ($25,600 joint); 12% ends at $52,025 ($104,050); 22% at $109,125 ($218,250).</li>
+        <li><b>Child tax credit:</b> $2,300 a child, with up to $1,800 paid even if you owe no income tax.</li>
+        <li><b>Earned Income Credit:</b> up to $8,496 with three or more children.</li>
+        <li><b>Self-employment tax:</b> Social Security part now stops at $192,300 of combined earnings.</li>
+        <li><b>Mileage:</b> the IRS hadn't announced the 2027 rate when this was built; it usually comes in mid-to-late December. Until it does, plan with 76¢ and keep logging every mile; the app will apply the new rate once it's out.</li>
+        <li><b>Estimated payments for 2027:</b> April 15, June 15, September 15, 2027 and January 18, 2028.</li>
+      </ul>
+      <p class="hint">Sources: IRS IR-2026-133 (Nov 5, 2026) and Rev. Proc. 2026-35; SSA wage base announcement (Oct 14, 2026).</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-car" hidden>
+  <h2>My car: what to set aside each week</h2>
+  <p class="hint" style="max-width:72ch;margin-top:-4px">Pick your car from the EPA's list of every car, SUV, van and pickup since 2005. The app uses its official fuel economy with your gas price and miles to tell you what to put away every week for gas, upkeep, a car emergency fund and your next car.</p>
+  <div class="hero" style="padding:0;margin:14px 0 22px">
+    <div class="readout" aria-live="polite">
+      <span class="lbl" id="cLbl">Set aside for your car each week</span>
+      <span class="big" id="cBig">$0</span>
+      <span id="cSub">Choose your car below.</span>
+      <div class="due" id="cDue"></div>
+    </div>
+    <div class="strips" id="cStrips"></div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>Your car</h3>
+      <form id="carF" onsubmit="return false">
+        <label>Year<select id="cYear"></select></label>
+        <label>Make<select id="cMake"></select></label>
+        <label>Model<select id="cModel"></select></label>
+        <label>Version<select id="cVer"></select></label>
+        <p class="hint full" id="cLoad">Loading the EPA vehicle list…</p>
+      </form>
+      <h3>Your numbers</h3>
+      <form id="carN" onsubmit="return false">
+        <label>Gas price a gallon<small id="cGasHint">Texas averaged $2.95 in early December 2026 (EIA)</small><input type="number" id="cn_gas" step="0.01" min="0" inputmode="decimal"></label>
+        <label>Electricity per kWh (¢)<small>For EVs and plug-ins; AAA uses 16.7¢</small><input type="number" id="cn_kwh" step="0.1" min="0" inputmode="decimal"></label>
+        <label>Upkeep per mile (¢)<small id="cUpHint">Maintenance, repairs and tires</small><input type="number" id="cn_up" step="0.1" min="0" inputmode="decimal"></label>
+        <label>Miles a week<small id="cMiHint"></small><input type="number" id="cn_mi" step="1" min="0" inputmode="decimal"></label>
+        <label>Insurance deductible<input type="number" id="cn_ded" step="50" min="0" inputmode="decimal"></label>
+        <label>One big repair to be ready for<small>Transmission work, brakes and rotors, AC</small><input type="number" id="cn_rep" step="50" min="0" inputmode="decimal"></label>
+        <label>Car emergency fund saved<input type="number" id="cn_have" step="50" min="0" inputmode="decimal"></label>
+        <label>Build it within, weeks<input type="number" id="cn_wk" step="1" min="1" inputmode="numeric"></label>
+        <label>Your car is worth now<input type="number" id="cn_val" step="100" min="0" inputmode="decimal"></label>
+        <label>Budget for your next car<input type="number" id="cn_next" step="500" min="0" inputmode="decimal"></label>
+        <label>Miles left in this car<small>Before you'd replace it</small><input type="number" id="cn_left" step="1000" min="1" inputmode="numeric"></label>
+      </form>
+    </div>
+    <div>
+      <h3>Gas a year at your miles, compared</h3>
+      <div id="cCmp"></div>
+      <p class="hint" id="cCmpNote"></p>
+      <h3>What the IRS mileage rate covers</h3>
+      <div id="cIrs"></div>
+      <ul class="guide" id="cTips"></ul>
+    </div>
+  </div>
+  <p class="hint">Fuel economy: U.S. DOE/EPA fueleconomy.gov vehicle data (public domain), combined city/highway rating; fueleconomy.gov was down for maintenance when this was built, so a public copy of the same file dated Nov 24, 2026 was used and checked against known ratings. Upkeep: AAA Your Driving Costs 2025 (11.04¢ a mile average for a new car's first 5 years and 75,000 miles; per-type figures as reported by cars.zone from AAA). Gas prices: EIA, weeks of Dec 7–14, 2026. Your real MPG from logged fill-ups replaces the EPA figure when you have it.</p>
 </section>
 
 <section id="v-need" hidden>
@@ -369,11 +473,17 @@ const BR={single:[[12400,.10],[50400,.12],[105700,.22],[201775,.24],[256225,.32]
  mfj:[[24800,.10],[100800,.12],[211400,.22],[403550,.24],[512450,.32],[768700,.35],[Infinity,.37]],
  hoh:[[17700,.10],[67450,.12],[105700,.22],[201750,.24],[256200,.32],[640600,.35],[Infinity,.37]]};
 const STD={single:16100,mfj:32200,hoh:24150};
+const BR27={single:[[12800,.10],[52025,.12],[109125,.22],[208325,.24],[264550,.32],[661375,.35],[Infinity,.37]],
+ mfj:[[25600,.10],[104050,.12],[218250,.22],[416650,.24],[529100,.32],[793650,.35],[Infinity,.37]],hoh:null};
+const EIC26=[[0.0765,664,0.0765],[0.34,4427,0.1598],[0.40,7316,0.2106],[0.45,8231,0.2106]];
+const Y26={yr:2026,br:BR,std:STD,ss:184500,ctc:2200,ref:1700,eic:EIC26};
+/* 2027: IRS IR-2026-133 / Rev. Proc. 2026-35 and SSA. Head-of-household brackets and the 0–2 child EITC amounts weren't in the release: 2026 values stand in. */
+const Y27={yr:2027,br:{...BR27,hoh:BR.hoh},std:{single:16600,mfj:33200,hoh:24925},ss:192300,ctc:2300,ref:1800,eic:[EIC26[0],EIC26[1],EIC26[2],[0.45,8496,0.2106]]};
 const SS_BASE=184500;
 const DUE=[['Q1','2026-04-15','Jan–Mar income'],['Q2','2026-06-15','Apr–May income'],['Q3','2026-09-15','Jun–Aug income'],['Q4','2027-01-15','Sep–Dec income']];
 const CATS={park:['Parking & tolls','both'],phone:['Phone & data plan','pct'],sup:['Supplies: bags, mounts, chargers','pct'],rep:['Repairs & maintenance','car'],tire:['Tires','car'],oil:['Oil changes','car'],ins:['Car insurance','car'],reg:['Registration & inspection','car'],wash:['Car washes','car'],health:['Health insurance premiums','health'],fees:['App, instant-pay & bank fees','pct'],equip:['Equipment: dash cam, cart, phone','pct'],prep:['Tax prep & tracking apps','pct'],loan:['Car loan interest & car property tax','bus'],oth:['Other business costs','pct']};
 const CAT_HINT={both:'Deductible under either car method, on top of the mileage rate.',pct:'Only the business share counts. Set the % you use it for the apps.',car:'Counts only under the actual-expense method (times your business-use %). The standard mileage rate already covers it.',health:'Self-employed health insurance is deducted on Schedule 1 if you weren\'t eligible for an employer plan.',bus:'The business-use share (from your odometer readings) is deductible even with the standard mileage rate.'};
-const DEFAULT_SET={status:'single',kids:0,w2:0,with:0,est:0,prior:0,priorHigh:false,odo0:'',odo1:'',commute:0,method:'standard',state:0,tips:true,home:0,odc:0,careKids:0,care:0,healthYr:0,spousePlan:false,milRet:0,vaDis:0,apps:'Walmart Spark, Amazon Flex, DoorDash, Uber Eats, Instacart, Shipt, Roadie, Grubhub, Other'};
+const DEFAULT_SET={status:'single',kids:0,w2:0,with:0,est:0,prior:0,priorHigh:false,odo0:'',odo1:'',commute:0,method:'standard',state:0,tips:true,home:0,vaRating:0,vaSpouse:false,vaKids:0,vaSchool:0,vaParents:0,vaAA:false,vaAuto:true,odc:0,careKids:0,care:0,healthYr:0,spousePlan:false,milRet:0,vaDis:0,apps:'Walmart Spark, Amazon Flex, DoorDash, Uber Eats, Instacart, Shipt, Roadie, Grubhub, Other'};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -393,23 +503,23 @@ const SAMPLE=[
  {id:'s1',t:'trip',date:'2026-11-16',app:'Walmart Spark',mi:42.6,note:'Walmart store, 3 batched orders, 7 drops'},
  {id:'s2',t:'trip',date:'2026-11-17',app:'Amazon Flex',mi:61.2,note:'Delivery station, 4-hour block, 38 packages'},
  {id:'s3',t:'trip',date:'2026-11-18',app:'DoorDash',mi:28.4,note:'Dinner shift, 9 orders'},
- {id:'s4',t:'earn',date:'2026-11-20',app:'Walmart Spark',pay:118.5,tips:41,note:'Weekly payout'},
- {id:'s5',t:'earn',date:'2026-11-20',app:'Amazon Flex',pay:112,tips:0,note:'Block pay'},
- {id:'s6',t:'earn',date:'2026-11-20',app:'DoorDash',pay:54.25,tips:47.5,note:'Weekly payout'},
+ {id:'s4',t:'earn',date:'2026-11-20',app:'Walmart Spark',pay:118.5,tips:41,hrs:6.5,note:'Weekly payout'},
+ {id:'s5',t:'earn',date:'2026-11-20',app:'Amazon Flex',pay:112,tips:0,hrs:4.5,note:'Block pay'},
+ {id:'s6',t:'earn',date:'2026-11-20',app:'DoorDash',pay:54.25,tips:47.5,hrs:5,note:'Weekly payout'},
  {id:'s7',t:'gas',date:'2026-11-17',gal:11.42,amt:31.37,odo:48210},
  {id:'s8',t:'gas',date:'2026-11-21',gal:10.96,amt:30.03,odo:48529},
  {id:'s9',t:'exp',date:'2026-11-01',cat:'phone',amt:65,pct:60,note:'Monthly plan'},
  {id:'s10',t:'exp',date:'2026-11-18',cat:'park',amt:6,pct:100,note:'Toll road'},
- ...Array.from({length:10},(_,i)=>{const m=String(i+1).padStart(2,'0'),d=`2026-${m}-28`;return [
-  {id:'sm'+m+'a',t:'trip',date:d,app:'Walmart Spark',mi:760+i*12,note:'Month total from daily log'},
-  {id:'sm'+m+'b',t:'trip',date:d,app:'Amazon Flex',mi:540+i*8,note:'Month total from daily log'},
-  {id:'sm'+m+'c',t:'earn',date:d,app:'Walmart Spark',pay:1040+i*15,tips:330,note:'Month of payouts'},
-  {id:'sm'+m+'d',t:'earn',date:d,app:'Amazon Flex',pay:880+i*10,tips:0,note:'Month of payouts'}]}).flat()];
+ ...Array.from({length:45},(_,w)=>{const dt=new Date(2026,0,9+7*w),d=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'),v=Math.sin(w*1.7),q=Math.cos(w*0.9);return [
+  {id:'sw'+w+'a',t:'trip',date:d,app:'Walmart Spark',mi:Math.round(172+40*v),note:'Week total from daily log'},
+  {id:'sw'+w+'b',t:'trip',date:d,app:'Amazon Flex',mi:Math.round(126+30*q),note:'Week total from daily log'},
+  {id:'sw'+w+'c',t:'earn',date:d,app:'Walmart Spark',pay:Math.round(238+55*v),tips:Math.round(74+18*v),hrs:+(12.5+2.5*v).toFixed(1),note:'Weekly payout'},
+  {id:'sw'+w+'d',t:'earn',date:d,app:'Amazon Flex',pay:Math.round(204+46*q),tips:0,hrs:+(9+2*q).toFixed(1),note:'Block pay'}]}).flat()];
 const live=()=>entries.length?entries:SAMPLE;
 const isSample=()=>!entries.length;
 
 /* ---------- the math ---------- */
-function bracketTax(ti,st){let t=0,prev=0,marg=BR[st][0][1];for(const [top,r] of BR[st]){if(ti>prev){t+=(Math.min(ti,top)-prev)*r;marg=r}prev=top}return {t,marg}}
+function bracketTax(ti,st,Y=Y26){const T=Y.br[st];let t=0,prev=0,marg=T[0][1];for(const [top,r] of T){if(ti>prev){t+=(Math.min(ti,top)-prev)*r;marg=r}prev=top}return {t,marg}}
 function sum(list){
   const g={bus:0,pay:0,tips:0,miles:0,mileDed:0,h1:0,h2:0,fuel:0,gal:0,car:0,park:0,other:0,health:0,apps:{}};
   const A=n=>g.apps[n]||(g.apps[n]={earn:0,mi:0});
@@ -420,10 +530,10 @@ function sum(list){
     else if(e.t==='exp'){const k=(CATS[e.cat]||CATS.oth)[1];
       if(k==='both')g.park+=e.amt; else if(k==='bus')g.bus+=e.amt; else if(k==='car')g.car+=e.amt; else if(k==='health')g.health+=e.amt; else g.other+=e.amt*(e.pct??100)/100}}
   return g}
-function tax(s,x){
+function tax(s,x,Y=Y26){
   const st=s.status, w2=num(s.w2);
   const nese=Math.max(0,x.profit)*0.9235, seOn=nese>=400;
-  const ss=seOn?0.124*Math.min(nese,Math.max(0,SS_BASE-w2)):0, med=seOn?0.029*nese:0;
+  const ss=seOn?0.124*Math.min(nese,Math.max(0,Y.ss-w2)):0, med=seOn?0.029*nese:0;
   const addl=seOn?0.009*Math.max(0,nese-Math.max(0,(st==='mfj'?250000:200000)-w2)):0;
   const se=ss+med, half=se/2;
   const healthDed=Math.min(x.health,Math.max(0,x.profit-half));
@@ -431,11 +541,11 @@ function tax(s,x){
   const agi=w2+mil+x.profit-half-healthDed;
   let tipsDed=0;
   if(s.tips&&x.tips>0){tipsDed=Math.min(x.tips,25000,Math.max(0,x.profit));const over=Math.max(0,agi-(st==='mfj'?300000:150000));tipsDed=Math.max(0,tipsDed-Math.floor(over/1000)*100)}
-  const tiPre=Math.max(0,agi-STD[st]-tipsDed);
+  const tiPre=Math.max(0,agi-Y.std[st]-tipsDed);
   const qbi=Math.max(0,x.profit-half-healthDed);
   let qbiDed=0.2*qbi; if(qbi>=1000)qbiDed=Math.max(qbiDed,400); qbiDed=Math.min(qbiDed,0.2*tiPre);
   const ti=Math.max(0,tiPre-qbiDed);
-  const {t:inc,marg}=bracketTax(ti,st);
+  const {t:inc,marg}=bracketTax(ti,st,Y);
   const kids=Math.max(0,Math.floor(num(s.kids)));
   const earned=Math.max(0,w2+x.profit-half);
   /* child and dependent care credit (Form 2441), 2026 rates */
@@ -446,17 +556,17 @@ function tax(s,x){
   const care=Math.min(careExp*cr/100,inc);
   /* child tax credit + $500 credit for other dependents (Schedule 8812) */
   const odcN=Math.max(0,Math.floor(num(s.odc)));
-  let ctc=kids*2200+odcN*500; ctc=Math.max(0,ctc-Math.ceil(Math.max(0,agi-(st==='mfj'?400000:200000))/1000)*50);
+  let ctc=kids*Y.ctc+odcN*500; ctc=Math.max(0,ctc-Math.ceil(Math.max(0,agi-(st==='mfj'?400000:200000))/1000)*50);
   const ctcN=Math.min(ctc,inc-care);
-  const actc=Math.max(0,Math.min(ctc-ctcN,kids*1700,0.15*(earned-2500)));
+  const actc=Math.max(0,Math.min(ctc-ctcN,kids*Y.ref,0.15*(earned-2500)));
   /* earned income credit, 2026 (Rev. Proc. 2025-32) */
-  const ek=Math.min(3,kids), E=[[0.0765,664,0.0765],[0.34,4427,0.1598],[0.40,7316,0.2106],[0.45,8231,0.2106]][ek];
+  const ek=Math.min(3,kids), E=Y.eic[ek];
   const pStart=ek===0?(st==='mfj'?18140:10860):(st==='mfj'?31160:23890);
   const eicIncome=Math.max(agi,earned);
   const eic=earned>0?Math.max(0,Math.min(earned*E[0],E[1])-Math.max(0,eicIncome-pStart)*E[2]):0;
   const fed=inc-care-ctcN+se+addl-actc-eic;
   const state=num(s.state)/100*Math.max(0,x.profit);
-  return {nese,seOn,ss,med,addl,se,half,healthDed,agi,mil,tipsDed,std:STD[st],qbiDed,ti,inc,marg,care,ctcN,actc,eic,fed,state}}
+  return {nese,seOn,ss,med,addl,se,half,healthDed,agi,mil,tipsDed,std:Y.std[st],qbiDed,ti,inc,marg,care,ctcN,actc,eic,fed,state}}
 function compute(){
   const s=settings,g=sum(live());
   const span=num(s.odo1)-num(s.odo0);
@@ -533,7 +643,7 @@ function renderTax(c){
 }
 function desc(e){
   if(e.t==='trip')return [e.app,`${e.mi} mi${e.start!=null&&e.end!=null?` (odo ${e.start}–${e.end})`:''}${e.note?' · '+e.note:''}`,money(e.mi*RATE(e.date),1)];
-  if(e.t==='earn')return [e.app,`Pay ${money(e.pay,1)} + tips ${money(e.tips,1)}${e.note?' · '+e.note:''}`,money(e.pay+e.tips,1)];
+  if(e.t==='earn')return [e.app,`Pay ${money(e.pay,1)} + tips ${money(e.tips,1)}${e.hrs?' · '+e.hrs+' h':''}${e.note?' · '+e.note:''}`,money(e.pay+e.tips,1)];
   if(e.t==='gas')return ['Gas',`${e.gal} gal at ${money(e.gal?e.amt/e.gal:0,1)}${e.odo?' · odo '+e.odo:''}`,money(e.amt,1)];
   const c=CATS[e.cat]||CATS.oth;return [c[0],`${c[1]==='pct'?(e.pct??100)+'% business':''}${e.note?(c[1]==='pct'?' · ':'')+e.note:''}`,money(e.amt,1)]}
 const TYPE={trip:'Miles',earn:'Earnings',gas:'Gas',exp:'Expense'};
@@ -567,7 +677,7 @@ function needCalc(c){
   const monthly=bills+saving, gap=Math.max(0,monthly-otherPay);
   const real=c.gross>0&&c.g.miles>0&&!isSample();
   const perMile=real?c.gross/c.g.miles:1.6;            /* gross per business mile */
-  const gasCpm=c.cpm??0.12, runCpm=gasCpm+n('wear')/100;
+  const cc=carCost(), gasCpm=c.cpm??cc?.fuelCpm??0.12, runCpm=gasCpm+(cc?cc.up:n('wear')/100);
   const tipShare=real&&c.gross?c.g.tips/c.gross:0.1;
   const rate=0.76;
   const R0=tax(settings,{profit:0,tips:0,health:0});
@@ -596,7 +706,129 @@ function renderNeed(c){
   $('nChecks').innerHTML=checks.map(t=>`<li>${t}</li>`).join('');
   $('nSample').textContent=settings.budget?'':'Starting numbers are samples: type over them with yours. They save as you type.';
 }
-function render(){const c=compute();renderTop(c);renderTax(c);renderLog();renderNeed(c)}
+/* ---------- weekly tracker ---------- */
+const COLORS=['#0b0d0f','#e8251a','#7d8a96','#b98a1a','#2f6f8f','#9aa5ae'];
+const ink=()=>getComputedStyle(document.body).color;
+function weekOf(d){const [y,m,dd]=d.split('-').map(Number),t=new Date(y,m-1,dd);t.setDate(t.getDate()-((t.getDay()+6)%7));return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+function weekly(){const W={},apps={};
+  for(const e of live()){if(!e.date.startsWith(YEAR))continue;const k=weekOf(e.date),w=W[k]||(W[k]={k,by:{},earn:0,hrs:0,hrsEarn:0,mi:0});
+    if(e.t==='earn'){const v=e.pay+e.tips;w.by[e.app]=(w.by[e.app]||0)+v;w.earn+=v;apps[e.app]=(apps[e.app]||0)+v;if(e.hrs){w.hrs+=e.hrs;w.hrsEarn+=v}}
+    if(e.t==='trip')w.mi+=e.mi}
+  const order=Object.entries(apps).sort((a,b)=>b[1]-a[1]).map(a=>a[0]);
+  return {weeks:Object.values(W).sort((a,b)=>a.k.localeCompare(b.k)),apps,order}}
+const PACES=[['gig','Gig worker',10,'For fun or extra cash: a few blocks or batches a week.'],['pt','Part-Time',20,'A real second income around a job, school or kids.'],['ft','Full-Time',40,'The apps are the job.'],['wall','Ball to da Wallz',60,'Every bill rides on it. Watch your hours, sleep and car.']];
+function paceCalc(c,hrs){const x=needCalc(c),wk=x.wk,hr=hourlyRate(c),G=hrs*hr*wk,mi=G/x.perMile,run=mi*x.runCpm;
+  const R=tax(settings,{profit:G-mi*0.76,tips:G*(c.gross?c.g.tips/c.gross:0.1),health:0},Y27),R0=tax(settings,{profit:0,tips:0,health:0},Y27);
+  const tx=R.fed-R0.fed+R.state,net=G-run-tx;return {G,mi,run,tx,net,week:G/wk,netWeek:net/wk,cover:x.gap>0?net/(x.gap*12):1,miWeek:mi/wk,hr}}
+function hourlyRate(c){const w=weekly().weeks,h=w.reduce((a,x)=>a+x.hrs,0),e=w.reduce((a,x)=>a+x.hrsEarn,0);return (!isSample()&&h>=10)?e/h:Math.max(1,num(B().hourly))}
+function renderWeeks(c){
+  const {weeks,apps,order}=weekly(),x=needCalc(c),pace=PACES.find(p=>p[0]===settings.pace)||PACES[2],P=paceCalc(c,pace[2]);
+  const withE=weeks.filter(w=>w.earn>0),last8=withE.slice(-8),avg=last8.length?last8.reduce((a,w)=>a+w.earn,0)/last8.length:0;
+  const best=withE.reduce((a,w)=>w.earn>(a?.earn||0)?w:a,null),thisW=weeks.find(w=>w.k===weekOf(today()));
+  const H=weeks.reduce((a,w)=>a+w.hrs,0),HE=weeks.reduce((a,w)=>a+w.hrsEarn,0);
+  const needWeek=x.G/x.wk;
+  $('wHead').textContent=isSample()?'Weekly earnings (sample year shown)':'Weekly earnings';
+  $('wStats').innerHTML=[['This week',money(thisW?.earn||0)],['Average, last 8 weeks',money(avg)],['Best week',best?money(best.earn)+' · '+fmtDate(best.k).replace(/, \d{4}/,''):'–'],['Per hour worked',H?money(HE/H,1):'Add hours to earnings'],['Need each week',money(needWeek),1]].map(r=>`<div class="strip${r[2]?' hot':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
+  const col=a=>COLORS[order.indexOf(a)%COLORS.length];
+  $('wApps').innerHTML=order.map(a=>{const v=apps[a],t=Object.values(apps).reduce((p,q)=>p+q,0);return `<div class="bar"><span><i class="sw" style="background:${col(a)}"></i>${esc(a)}</span><i style="width:${v/apps[order[0]]*100}%;background:${col(a)}"></i><b>${money(v)} · ${Math.round(v/t*100)}%</b></div>`}).join('')||'<p class="hint">No earnings logged yet.</p>';
+  $('wT').tBodies[0].innerHTML=[...weeks].reverse().map(w=>`<tr><td>${esc(fmtDate(w.k))}</td><td class="n">${money(w.earn)}</td><td class="n">${w.hrs?w.hrs.toFixed(1):'–'}</td><td class="n">${w.hrs?money(w.hrsEarn/w.hrs,1):'–'}</td><td class="n">${Math.round(w.mi).toLocaleString()}</td><td class="n">${w.mi?money(w.earn/w.mi,1):'–'}</td></tr>`).join('')||'<tr><td colspan="6" class="hint">No weeks yet.</td></tr>';
+  drawWeeks(weeks,order,col,P.week,needWeek,pace[1]);
+  $('paces').innerHTML=PACES.map(p=>{const q=paceCalc(c,p[2]),pct=Math.min(100,q.cover*100),on=p===pace;return `<button type="button" class="pace${on?' sel':''}" data-pace="${p[0]}" aria-pressed="${on}">
+    <h3>${p[1]}</h3><span class="hint">${p[2]} hours a week · ${esc(p[3])}</span>
+    <span class="big">${money(q.week)}<small style="font-size:15px;font-weight:500"> a week</small></span>
+    <dl><dt>A year (${x.wk} weeks)</dt><dd>${money(q.G)}</dd><dt>Miles a week</dt><dd>${Math.round(q.miWeek).toLocaleString()}</dd><dt>Gas and wear a year</dt><dd>${money(q.run)}</dd><dt>${q.tx>=0?'Tax a year (2027 rules)':'Credits it earns (2027)'}</dt><dd>${money(Math.abs(q.tx))}</dd><dt>Yours after all that, a week</dt><dd>${money(q.netWeek)}</dd></dl>
+    <div class="meter" aria-hidden="true"><i class="${q.cover>=1?'ok':''}" style="width:${pct}%"></i></div>
+    <span style="font-size:14px">${q.cover>=1?'Covers everything in What I need':`Covers ${Math.round(q.cover*100)}% of what you need`}</span></button>`}).join('');
+  $('paceNote').textContent=`Based on ${money(P.hr,1)} an hour (${H>=10&&!isSample()?'your logged hours':'set in What I need'}), ${money(x.perMile,1)} earned per mile and ${money(x.runCpm,1)} a mile for gas and wear. 2027 rules from the IRS release; head-of-household brackets and the 0–2 child Earned Income Credit use 2026 figures until the full 2027 tables are read in.`;
+  $('realData').innerHTML=REAL.map(([t,src,u])=>`<li>${t} <a href="${u}">${esc(src)}</a></li>`).join('');
+}
+const REAL=[
+ ['<b>Amazon Flex</b> averaged $22.60 an hour and <b>Walmart Spark</b> drivers about $371 a week for roughly 15 hours, in Gridwise data reported in 2026 (Walmart pays per trip and gives no hourly figure).','AOL / Gridwise','https://www.aol.com/finance/fees-rising-much-faster-gig-154959701.html'],
+ ['Across delivery apps, <b>hourly earnings were roughly flat</b>: up 3.2% to $14.66 from late 2024 to late 2025.','Gridwise 2026 Gig Mobility Report','https://gridwise.io/analytics/2026-annual-gig-mobility-report'],
+ ['Drivers tracking their own trips in 2026 logged <b>Flex at about $24 an hour, Spark about $20.50 (down ~10% from a year earlier), DoorDash about $15</b>; Flex nets about $20.40 after driving costs.','Solo','https://www.worksolo.com/blog/gig-apps-ranked-by-hourly-pay-in-2026'],
+ ['<b>56% of gig workers say gig work is most of their household income</b>; 45% spend a payout on bills within a day of it landing.','Branch + Stripe survey, Jun–Jul 2026','https://www.prnewswire.com/news-releases/branch--stripe-survey-finds-gig-work-is-becoming-a-pathway-to-primary-income-and-entrepreneurship-302859787.html'],
+ ['<b>More than 80% of gig workers</b> say their income is at least somewhat unpredictable: the reason this app tracks your week and your cushion.','Experian survey, May 2026','https://www.experian.com/blogs/ask-experian/gig-workers-unpredictable-income-survey/'],
+ ['On the other end, Instacart says <b>most of its shoppers work under 10 hours a week</b>: the Gig worker pace.','Instacart, via AOL','https://www.aol.com/looking-delivery-app-jobs-compared-170209174.html'],
+ ['About <b>53 million adults</b> earned gig income in a month, but <b>about 1 in 5 rely on it</b> (Federal Reserve survey, 2024 data).','Axis Intelligence summary','https://axis-intelligence.com/gig-economy-statistics/'],
+ ['Rule of thumb from these numbers: after gas, wear and self-employment tax, take-home often lands at <b>$7–13 an hour</b> on the lower-paying apps. Log your own to know yours.','Wealthvieu estimate','https://wealthvieu.com/personal-finance/side-hustles/delivery-driver-pay/']];
+let ro;
+function drawWeeks(weeks,order,col,paceWeek,needWeek,paceName){
+  const svg=$('wChart'),W=svg.clientWidth||600,H=300,padL=48,padB=26,padT=14;
+  const n=+$('wRange').value,list=weeks.slice(-n);
+  if(!list.length){svg.innerHTML='';return}
+  const max=Math.max(paceWeek,needWeek,...list.map(w=>w.earn))*1.08,bw=(W-padL-8)/list.length,y=v=>padT+(H-padT-padB)*(1-v/max);
+  let g='';for(let i=0;i<=4;i++){const v=max/4*i;g+=`<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${padL-6}" y="${y(v)+4}" text-anchor="end">$${Math.round(v)}</text>`}
+  list.forEach((w,i)=>{let base=0;const x=padL+i*bw+bw*0.15;
+    for(const a of order){const v=w.by[a]||0;if(!v)continue;g+=`<rect x="${x}" y="${y(base+v)}" width="${bw*0.7}" height="${y(base)-y(base+v)}" fill="${col(a)}"><title>${esc(a)}: ${money(v)} (week of ${esc(fmtDate(w.k))})</title></rect>`;base+=v}
+    const step=Math.ceil(list.length/(W<500?5:9));if(i%step===0){const [yy,m,d]=w.k.split('-');g+=`<text x="${x+bw*0.35}" y="${H-8}" text-anchor="middle">${+m}/${+d}</text>`}});
+  const line=(v,lab,dy)=>`<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e8251a" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-4}" y="${y(v)+dy}" text-anchor="end" style="fill:#e8251a;font-weight:600">${esc(lab)}</text>`;
+  const close=Math.abs(y(paceWeek)-y(needWeek))<16;
+  g+=line(paceWeek,`${paceName} pace ${money(paceWeek)}`,-6)+line(needWeek,`Need ${money(needWeek)}`,close?14:-6);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;svg.style.color=ink();
+}
+$('wRange').addEventListener('change',()=>render());
+$('paces').addEventListener('click',e=>{const b=e.target.closest('[data-pace]');if(!b)return;settings.pace=b.dataset.pace;saveSettings()});
+ro=new ResizeObserver(()=>{if(!$('v-weeks').hidden)render()});ro.observe($('wChart'));
+/* ---------- my car ---------- */
+const UPKEEP={'Small Sedan':[9.8,null],'Medium Sedan':[11.91,'cars.zone/AAA'],'Compact SUV':[11.64,'cars.zone/AAA'],'Medium SUV':[11.79,'cars.zone/AAA'],'SUV':[10.79,'cars.zone/AAA'],'Mid-size Pickup':[11.44,'cars.zone/AAA'],'Half-ton Pickup':[11.36,'cars.zone/AAA']};
+const CDEF={gas:2.95,kwh:16.7,up:'',mi:'',ded:1000,rep:1500,have:0,wk:26,val:6000,next:15000,left:100000};
+const FUELN={R:'Regular gas',P:'Premium gas',D:'Diesel',H:'Hybrid',PH:'Plug-in hybrid (gas use shown)',E:'Electric',N:'Natural gas'};
+let VD=null,vdLoading=null;
+function loadVehicles(){if(vdLoading)return vdLoading;vdLoading=fetch('vehicles.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{VD=d;fillYears();render()}).catch(e=>{$('cLoad').textContent='The vehicle list could not load here. You can still type your MPG-based costs below.';});return vdLoading}
+const C=()=>({...CDEF,...(settings.car||{})});
+function classGroup(c){return /Pickup/.test(c)?(/Small/.test(c)?'Mid-size Pickup':'Half-ton Pickup'):/Small Sport/.test(c)?'Compact SUV':/Standard Sport/.test(c)?'Medium SUV':/Sport Utility/.test(c)?'SUV':/Midsize Cars|Large Cars|Station/.test(c)?'Medium Sedan':/Compact|Subcompact|Minicompact|Two Seat/.test(c)?'Small Sedan':/Minivan|Vans/.test(c)?'Van':'Other'}
+function rowsOf(){return VD?VD.rows:[]}
+const rowDesc=r=>VD.descs[r[r.length-1]];
+function opt(sel,list,val){sel.innerHTML=list.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');if(val!=null&&list.some(x=>String(x[0])===String(val)))sel.value=val}
+function fillYears(){const c=C(),ys=[...new Set(rowsOf().map(r=>r[0]))].sort((a,b)=>b-a);opt($('cYear'),[['','Year'],...ys.map(y=>[y,y])],c.year);fillMakes();$('cLoad').textContent=`${VD.rows.length.toLocaleString()} EPA-rated vehicles, ${ys[ys.length-1]}–${ys[0]}.`}
+function fillMakes(){const c=C(),y=+$('cYear').value,ms=[...new Set(rowsOf().filter(r=>r[0]===y).map(r=>r[1]))].map(i=>[i,VD.makes[i]]).sort((a,b)=>a[1].localeCompare(b[1]));opt($('cMake'),[['','Make'],...ms],c.make);fillModels()}
+function fillModels(){const c=C(),y=+$('cYear').value,m=$('cMake').value===''?-1:+$('cMake').value,mo=[...new Set(rowsOf().filter(r=>r[0]===y&&r[1]===m).map(r=>r[2]))].map(i=>[i,VD.models[i]]).sort((a,b)=>a[1].localeCompare(b[1]));opt($('cModel'),[['','Model'],...mo],c.model);fillVers()}
+function fillVers(){const c=C(),y=+$('cYear').value,m=$('cMake').value===''?-1:+$('cMake').value,mo=$('cModel').value===''?-1:+$('cModel').value;
+  const vs=rowsOf().map((r,i)=>[i,r]).filter(([i,r])=>r[0]===y&&r[1]===m&&r[2]===mo).map(([i,r])=>[i,`${r[3]} ${r[5]==='E'?'MPGe':'MPG'} · ${rowDesc(r)} · ${FUELN[r[5]]}`]);
+  opt($('cVer'),vs.length?vs:[['','Version']],c.row)}
+function carSel(){const c=C();if(!VD||c.row==null||c.row==='')return null;const r=VD.rows[+c.row];return r||null}
+function carCost(){const c=C(),r=carSel();if(!r)return null;const ev=r[5]==='E';
+  const fuelCpm=ev?(r[6]||33.7*100/r[3])/100*num(c.kwh)/100:num(c.gas)/r[3];
+  const grp=classGroup(VD.classes[r[4]]),def=UPKEEP[grp]?.[0]??11.04;
+  const up=(c.up===''||c.up==null?def:num(c.up))/100;
+  return {r,ev,fuelCpm,up,grp,def,name:`${r[0]} ${VD.makes[r[1]]} ${VD.models[r[2]]}`,mpg:r[3]}}
+function renderCar(c){
+  if(!VD){if(!$('v-car').hidden)loadVehicles();}
+  const k=C();for(const f of Object.keys(CDEF)){const el=$('cn_'+f);if(el&&document.activeElement!==el)el.value=k[f]??''}
+  const cc=carCost(),x=needCalc(c),pace=PACES.find(p=>p[0]===settings.pace)||PACES[2],P=paceCalc(c,pace[2]);
+  const wkMi=k.mi!==''&&k.mi!=null?num(k.mi):Math.round(P.miWeek);
+  $('cMiHint').textContent=`Blank = your ${pace[1]} pace, about ${Math.round(P.miWeek)} miles a week`;$('cn_mi').placeholder=Math.round(P.miWeek);
+  if(!cc){$('cBig').textContent='$0';$('cSub').textContent='Choose your car below.';$('cStrips').innerHTML='';$('cDue').textContent='';$('cCmp').innerHTML='';$('cIrs').innerHTML='';$('cTips').innerHTML='';return}
+  const realMpg=c.mpg&&!isSample()?c.mpg:null, fuelCpm=realMpg&&!cc.ev?num(k.gas)/realMpg:cc.fuelCpm;
+  const gasW=wkMi*fuelCpm, upW=wkMi*cc.up, efGoal=num(k.ded)+num(k.rep), efW=Math.max(0,efGoal-num(k.have))/Math.max(1,num(k.wk));
+  const nextCpm=Math.max(0,num(k.next)-num(k.val))/Math.max(1,num(k.left)), nextW=wkMi*nextCpm, tot=gasW+upW+efW+nextW;
+  $('cLbl').textContent=`Set aside for your ${cc.name} each week`;$('cBig').textContent=money(tot);
+  $('cSub').textContent=`${money(tot*52/12)} a month at ${wkMi.toLocaleString()} miles a week · ${money(fuelCpm+cc.up+nextCpm,1)} a mile to run and replace`;
+  $('cDue').innerHTML=`Car emergency fund goal: <b>${money(efGoal)}</b> (deductible + one big repair). ${num(k.have)>=efGoal?'You have it.':`${money(efGoal-num(k.have))} to go.`}`;
+  $('cStrips').innerHTML=[[cc.ev?'Charging':'Gas',money(gasW)+' a week'],['Upkeep: oil, tires, repairs',money(upW)+' a week'],['Car emergency fund',money(efW)+' a week',efW>0],['Next-car fund',money(nextW)+' a week'],[cc.ev?'Rated efficiency':'Fuel economy',(realMpg&&!cc.ev?realMpg.toFixed(1)+' MPG (your fill-ups) · EPA '+cc.mpg:cc.mpg+(cc.ev?' MPGe (EPA)':' MPG (EPA)'))],['Upkeep rate used',(cc.up*100).toFixed(2)+'¢ a mile ('+cc.grp+')']].map(r=>`<div class="strip${r[2]?' hot':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
+  $('cn_up').placeholder=cc.def;$('cUpHint').textContent=`Blank = default for a ${cc.grp.toLowerCase()}: ${cc.def}¢ (AAA, new car). Older, high-mileage cars cost more: raise it.`;
+  /* comparison against popular gig cars, same gas price and miles */
+  const yrMi=wkMi*52,pick=(mk,mo,pref)=>{const ms=VD.makes.indexOf(mk);const rs=VD.rows.filter(r=>r[1]===ms&&VD.models[r[2]].startsWith(mo)&&r[0]<=2026).sort((a,b)=>b[0]-a[0]||b[3]-a[3]);return rs[0]};
+  const refs=[['Toyota','Prius'],['Toyota','Camry'],['Honda','Civic 4Dr'],['Toyota','RAV4 Hybrid'],['Honda','Odyssey'],['Ford','F150 Pickup 2WD'],['Chevrolet','Silverado 2WD'],['Tesla','Model 3']].map(([a,b])=>pick(a,b)).filter(Boolean);
+  const cost=r=>r[5]==='E'?yrMi*(r[6]||3370/r[3])/100*num(k.kwh)/100:yrMi*num(k.gas)/r[3];
+  const list=[[cc.name+' (yours)',yrMi*fuelCpm,1],...refs.map(r=>[`${r[0]} ${VD.makes[r[1]]} ${VD.models[r[2]]} · ${r[3]} ${r[5]==='E'?'MPGe':'MPG'}`,cost(r)])].sort((a,b)=>a[1]-b[1]);
+  const mx=Math.max(...list.map(l=>l[1]),1);
+  $('cCmp').innerHTML=list.map(([l,v,me])=>`<div class="bar" style="grid-template-columns:minmax(0,13em) minmax(0,1fr) 5.5em"><span${me?' style="font-weight:700"':''}>${esc(l)}</span><i class="${me?'r':''}" style="width:${v/mx*100}%"></i><b>${money(v)}</b></div>`).join('');
+  const best=list[0];$('cCmpNote').textContent=`At ${yrMi.toLocaleString()} miles a year and ${money(num(k.gas),1)} a gallon. ${best[2]?'Your car is the cheapest to fuel here.':`The ${best[0].split(' ·')[0]} would spend ${money(yrMi*fuelCpm-best[1])} less on fuel a year: worth knowing when it's time to replace yours.`} Most recent model year of each, best-rated version.`;
+  const irs=0.76,yours=fuelCpm+cc.up+nextCpm;
+  $('cIrs').innerHTML=`<div class="bar"><span>IRS deducts</span><i style="width:100%"></i><b>${money(irs,1)}/mi</b></div><div class="bar"><span>Your real cost</span><i class="r" style="width:${Math.min(100,yours/irs*100)}%"></i><b>${money(yours,1)}/mi</b></div>`;
+  $('cTips').innerHTML=[`At your miles, a year of driving takes about <b>${Math.round(yrMi/Math.max(1,num(k.left))*100)}%</b> of this car's remaining life: the next-car fund is what keeps a breakdown from ending your income.`,
+   `Gas and upkeep are already inside the IRS mileage rate, so don't log them as expenses too; log the miles. The rate is usually far above your real cost per mile, which is where most drivers' tax savings come from.`,
+   `Keep the car emergency fund in its own savings account. It's separate from the household emergency fund in What I need: a $1,500 repair with no cushion is how drivers end up on high-interest loans.`].map(t=>`<li>${t}</li>`).join('');
+}
+$('carF').addEventListener('change',e=>{const id=e.target.id,cur=C();
+  if(id==='cYear'){settings.car={...cur,year:e.target.value,make:'',model:'',row:''};fillMakes()}
+  else if(id==='cMake'){settings.car={...cur,make:e.target.value,model:'',row:''};fillModels()}
+  else if(id==='cModel'){settings.car={...cur,model:e.target.value,row:''};fillVers();settings.car.row=$('cVer').value}
+  else if(id==='cVer')settings.car={...cur,row:e.target.value};
+  saveSettings()});
+$('carN').addEventListener('input',e=>{const f=e.target.id.replace('cn_','');if(!(f in CDEF))return;settings.car={...C(),[f]:e.target.value};saveSettings()});
+function render(){const c=compute();renderTop(c);renderTax(c);renderLog();renderNeed(c);renderWeeks(c);renderCar(c)}
 
 /* ---------- storage ---------- */
 function setState(){ $('saveState').textContent=mode==='db'?'Saved to your Claude account':'Saved in this browser only'}
@@ -629,9 +861,28 @@ async function connect(){
 
 /* ---------- forms ---------- */
 function fillApps(){const apps=String(settings.apps||'').split(',').map(s=>s.trim()).filter(Boolean);for(const s of document.querySelectorAll('select.apps')){const v=s.value;s.innerHTML=apps.map(a=>`<option>${esc(a)}</option>`).join('');if(apps.includes(v))s.value=v}}
-const SETF={sStatus:'status',sKids:'kids',sW2:'w2',sWith:'with',sEst:'est',sPrior:'prior',sPriorHigh:'priorHigh',sOdo0:'odo0',sOdo1:'odo1',sCommute:'commute',sMethod:'method',sState:'state',sTips:'tips',sHome:'home',sOdc:'odc',sCareKids:'careKids',sCare:'care',sHealthYr:'healthYr',sSpousePlan:'spousePlan',sMilRet:'milRet',sVaDis:'vaDis',sApps:'apps'};
-function fillSetup(){fillBudget();for(const [id,k] of Object.entries(SETF)){const el=$(id);if(document.activeElement===el)continue;if(el.type==='checkbox')el.checked=!!settings[k];else el.value=settings[k]??''}}
-$('setupF').addEventListener('input',e=>{const k=SETF[e.target.id];if(!k)return;settings[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='apps')fillApps();saveSettings()});
+const SETF={sStatus:'status',sKids:'kids',sW2:'w2',sWith:'with',sEst:'est',sPrior:'prior',sPriorHigh:'priorHigh',sOdo0:'odo0',sOdo1:'odo1',sCommute:'commute',sMethod:'method',sState:'state',sTips:'tips',sHome:'home',sOdc:'odc',sCareKids:'careKids',sCare:'care',sHealthYr:'healthYr',sSpousePlan:'spousePlan',sMilRet:'milRet',sVaDis:'vaDis',sVaRating:'vaRating',sVaSpouse:'vaSpouse',sVaKids:'vaKids',sVaSchool:'vaSchool',sVaParents:'vaParents',sVaAA:'vaAA',sVaAuto:'vaAuto',sApps:'apps'};
+function fillSetup(){fillBudget();queueMicrotask(()=>{try{vaApply()}catch(e){}});for(const [id,k] of Object.entries(SETF)){const el=$(id);if(document.activeElement===el)continue;if(el.type==='checkbox')el.checked=!!settings[k];else el.value=settings[k]??''}}
+$('setupF').addEventListener('input',e=>{const k=SETF[e.target.id];if(!k)return;settings[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='apps')fillApps();
+  if(k==='vaDis')settings.vaAuto=false;vaApply();saveSettings()});
+/* VA disability compensation, monthly, effective Dec 1, 2026 (va.gov). Columns: alone, spouse, spouse+1 parent, spouse+2 parents, 1 parent, 2 parents,
+   child, child+spouse, child+spouse+1p, child+spouse+2p, child+1p, child+2p, each added child under 18, each added child 18-23 in school, spouse Aid & Attendance */
+const VA={10:186.92,20:369.50,
+ 30:[572.36,640.36,694.36,748.36,626.36,680.36,617.36,690.36,744.36,798.36,671.36,725.36,33,109,62],
+ 40:[824.49,915.49,988.49,1061.49,897.49,970.49,884.49,981.49,1054.49,1127.49,957.49,1030.49,45,146,83],
+ 50:[1173.68,1286.68,1377.68,1468.68,1264.68,1355.68,1249.68,1370.68,1461.68,1552.68,1340.68,1431.68,56,182,105],
+ 60:[1486.68,1622.68,1731.68,1840.68,1595.68,1704.68,1577.68,1722.68,1831.68,1940.68,1686.68,1795.68,67,219,125],
+ 70:[1873.55,2032.55,2159.55,2286.55,2000.55,2127.55,1979.55,2148.55,2275.55,2402.55,2106.55,2233.55,79,255,146],
+ 80:[2177.83,2359.83,2505.83,2651.83,2323.83,2469.83,2298.83,2492.83,2638.83,2784.83,2444.83,2590.83,90,292,166],
+ 90:[2447.34,2651.34,2815.34,2979.34,2611.34,2775.34,2583.34,2801.34,2965.34,3129.34,2747.34,2911.34,101,328,188],
+ 100:[4080.37,4307.87,4490.45,4673.03,4262.95,4445.53,4232.51,4474.47,4657.05,4839.63,4415.09,4597.67,113.04,365.14,208.66]};
+function vaMonthly(s){const r=+s.vaRating;if(!r)return 0;const t=VA[r];if(typeof t==='number')return t;
+  const sp=!!s.vaSpouse,p=Math.min(2,+s.vaParents||0),k=Math.max(0,Math.floor(num(s.vaKids))),sc=Math.max(0,Math.floor(num(s.vaSchool))),ch=k+sc>0;
+  const i=!ch?(sp?[1,2,3][p]:[0,4,5][p]):(sp?[7,8,9][p]:[6,10,11][p]);
+  let m=t[i];if(ch){const k2=k>0?k-1:0,s2=k>0?sc:sc-1;m+=k2*t[12]+s2*t[13]}if(sp&&s.vaAA)m+=t[14];return Math.round(m*100)/100}
+function vaApply(){const m=vaMonthly(settings),r=+settings.vaRating;
+  if(r&&settings.vaAuto){settings.vaDis=m;const el=$('sVaDis');if(el&&document.activeElement!==el)el.value=m}
+  $('vaOut').textContent=r?`VA pays ${money(m,1)} a month (${money(m*12)} a year, tax-free) at ${r}%${r<30?'; dependents add nothing below 30%':''}. Rates effective Dec 1, 2026, first paid Dec 31, 2026.`:''}
 
 $('xCat').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');
 function catUI(){const k=CATS[$('xCat').value][1];$('xPctL').hidden=k!=='pct';$('xHint').textContent=CAT_HINT[k];if($('xCat').value==='phone'&&$('xPct').value==='100')$('xPct').value=50}
@@ -647,7 +898,7 @@ function onSave(form,build,msg){form.addEventListener('submit',e=>{e.preventDefa
   const keepDate=form.querySelector('input[type=date]').value;form.reset();form.querySelector('input[type=date]').value=keepDate;fillApps();if(form.id==='f-exp')catUI()})}
 onSave($('f-trip'),()=>{const mi=num($('tMiles').value);if(mi<=0)return 'Enter the miles, or both odometer readings.';const s=$('tStart').value,en=$('tEnd').value;
   return {t:'trip',date:$('tDate').value,app:$('tApp').value,mi:+mi.toFixed(1),start:s?num(s):null,end:en?num(en):null,note:$('tNote').value.trim()}},'tMsg');
-onSave($('f-earn'),()=>({t:'earn',date:$('eDate').value,app:$('eApp').value,pay:num($('ePay').value),tips:num($('eTips').value),note:$('eNote').value.trim()}),'eMsg');
+onSave($('f-earn'),()=>({t:'earn',date:$('eDate').value,app:$('eApp').value,pay:num($('ePay').value),tips:num($('eTips').value),hrs:$('eHrs').value?num($('eHrs').value):null,note:$('eNote').value.trim()}),'eMsg');
 onSave($('f-gas'),()=>({t:'gas',date:$('gDate').value,gal:num($('gGal').value),amt:num($('gAmt').value),odo:$('gOdo').value?num($('gOdo').value):null}),'gMsg');
 onSave($('f-exp'),()=>({t:'exp',date:$('xDate').value,cat:$('xCat').value,amt:num($('xAmt').value),pct:Math.min(100,Math.max(0,num($('xPct').value||100))),note:$('xNote').value.trim()}),'xMsg');
 
@@ -659,8 +910,8 @@ const csvCell=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"
 function mileCsv(){const rows=[['Date','App','Odometer start','Odometer end','Business miles','IRS rate','Deduction','Business purpose']];
   for(const e of live().filter(e=>e.t==='trip').sort((a,b)=>a.date.localeCompare(b.date)))rows.push([e.date,e.app,e.start??'',e.end??'',e.mi,RATE(e.date),(e.mi*RATE(e.date)).toFixed(2),e.note]);
   return rows.map(r=>r.map(csvCell).join(',')).join('\n')}
-function allCsv(){const rows=[['Date','Type','App or kind','Miles','Pay','Tips','Gallons','Amount','Business %','Odometer','Note']];
-  for(const e of [...live()].sort((a,b)=>a.date.localeCompare(b.date)))rows.push([e.date,TYPE[e.t],e.app||(e.t==='exp'?(CATS[e.cat]||CATS.oth)[0]:'Gas'),e.mi??'',e.pay??'',e.tips??'',e.gal??'',e.amt??'',e.t==='exp'?(e.pct??100):'',e.odo??e.end??'',e.note??'']);
+function allCsv(){const rows=[['Date','Type','App or kind','Miles','Pay','Tips','Hours','Gallons','Amount','Business %','Odometer','Note']];
+  for(const e of [...live()].sort((a,b)=>a.date.localeCompare(b.date)))rows.push([e.date,TYPE[e.t],e.app||(e.t==='exp'?(CATS[e.cat]||CATS.oth)[0]:'Gas'),e.mi??'',e.pay??'',e.tips??'',e.hrs??'',e.gal??'',e.amt??'',e.t==='exp'?(e.pct??100):'',e.odo??e.end??'',e.note??'']);
   return rows.map(r=>r.map(csvCell).join(',')).join('\n')}
 $('copyCsv').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(mileCsv());$('lMsg').textContent='Copied. Paste it into a spreadsheet or a note.'}catch(e){$('lMsg').textContent='Copy was blocked here; use Download instead.'}});
 (async()=>{try{const dl=await window.claude?.use?.('downloads');if(!dl)return;$('dlCsv').hidden=false;$('dlAll').hidden=false;
@@ -668,11 +919,11 @@ $('copyCsv').addEventListener('click',async()=>{try{await navigator.clipboard.wr
   $('dlCsv').addEventListener('click',()=>go('mileage-log-2026.csv',mileCsv()));$('dlAll').addEventListener('click',()=>go('gig-tax-log-2026.csv',allCsv()))}catch(e){}})();
 
 /* ---------- views ---------- */
-const VIEWS=['add','log','tax','need','setup','guide'];
+const VIEWS=['add','log','weeks','tax','need','car','setup','guide'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'add';for(const x of VIEWS)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current');for(const a of document.querySelectorAll('nav a'))if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page')}
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{route();if(location.hash==='#car'){loadVehicles();render()}});
 
-loadLocal();fillSetup();fillApps();catUI();route();render();setState();connect();
+loadLocal();fillSetup();fillApps();catUI();route();render();setState();connect();if(settings.car?.row!=null&&settings.car.row!==''||location.hash==='#car')loadVehicles();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#v-add input,#v-add textarea,#v-add select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
