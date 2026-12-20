@@ -65,6 +65,16 @@ tr.total td{font-weight:700;border-top:2px solid var(--ink)}
 .bar i{display:block;height:24px;background:var(--vio);border-radius:999px}
 .bar i.r{background:var(--hot)}
 .bar b{text-align:end}
+.hm{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:18px}
+.hm.sel{border-color:var(--vio);box-shadow:inset 0 0 0 1px var(--vio)}
+.hm-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 14px}
+.env{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.env div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;gap:2px}
+.env span{font-size:13px;color:var(--mute)}.env b{font-family:"Plus Jakarta Sans",sans-serif;font-size:22px;font-variant-numeric:tabular-nums}
+.env .me{border-color:var(--vio)}.env .me b{color:var(--vio)}
+.dayline{display:flex;height:22px;border-radius:999px;overflow:hidden;background:var(--bg)}
+.dayline i{display:block;height:100%}
+.note.warn{border-left-color:var(--red)}
 .wstats{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .paces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
 .pace{display:grid;gap:8px;align-content:start;text-align:start;padding:16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
@@ -254,6 +264,23 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
   <p class="hint" style="max-width:72ch;margin-top:-4px">Four ways people drive, from extra cash to paying every bill with it. Each card runs a full year at that pace with your own pay per hour, miles per dollar and gas cost, under the 2027 tax rules, and checks it against What I need. Tap one to set it as your weekly target.</p>
   <div class="paces" id="paces"></div>
   <p class="hint" id="paceNote"></p>
+
+  <h2 style="margin-top:40px">Hard Minimum</h2>
+  <p class="hint" style="max-width:72ch;margin-top:-4px">Its own calculation, apart from the four paces. Start from the dollars: "I need to make $200 a day." It works out the hours that takes at your pay per hour, the miles, the gas, the wear on your car and the taxes, and what you actually keep.</p>
+  <div class="hm" id="hm">
+    <div class="hm-in">
+      <label>My minimum a day<small>Dollars</small><input type="number" id="hm_amt" inputmode="decimal" min="1" step="1" placeholder="200"></label>
+      <label>That number is<small>Before or after costs</small><select id="hm_mode"><option value="gross">What the apps pay me</option><option value="gas">What's left after gas</option><option value="keep">What I keep after gas, wear and taxes</option></select></label>
+      <label>Days a week I drive<small>1 to 7</small><input type="number" id="hm_days" inputmode="numeric" min="1" max="7" step="1" placeholder="5"></label>
+    </div>
+    <div class="cols" style="gap:18px">
+      <div class="readout" style="margin:0;align-self:start"><span class="lbl">Hours a day it takes</span><span class="big" id="hmBig">–</span><span class="lbl" id="hmSub"></span><div class="due" id="hmDue"></div></div>
+      <div class="strips" id="hmStrips"></div>
+    </div>
+    <div><h3 style="margin:0 0 8px">Where each day's pay goes</h3><div class="dayline" id="hmLine" aria-hidden="true"></div><div class="env" id="hmEnv" style="margin-top:10px"></div></div>
+    <div id="hmWarn"></div>
+    <div class="row"><button type="button" class="go" id="hmUse">Use as my weekly target</button><span class="hint" id="hmUseNote"></span></div>
+  </div>
 
   <h2 style="margin-top:40px">What real drivers report</h2>
   <div class="cols">
@@ -716,9 +743,46 @@ const PACES=[['gig','Gig worker',10,'For fun or extra cash: a few blocks or batc
 function paceCalc(c,hrs){const x=needCalc(c),wk=x.wk,hr=hourlyRate(c),G=hrs*hr*wk,mi=G/x.perMile,run=mi*x.runCpm;
   const R=tax(settings,{profit:G-mi*0.76,tips:G*(c.gross?c.g.tips/c.gross:0.1),health:0},Y27),R0=tax(settings,{profit:0,tips:0,health:0},Y27);
   const tx=R.fed-R0.fed+R.state,net=G-run-tx;return {G,mi,run,tx,net,week:G/wk,netWeek:net/wk,cover:x.gap>0?net/(x.gap*12):1,miWeek:mi/wk,hr}}
+function gigYear(c,G){const x=needCalc(c),mi=G/x.perMile,run=mi*x.runCpm,gas=mi*x.gasCpm;
+  const R=tax(settings,{profit:G-mi*0.76,tips:G*(c.gross?c.g.tips/c.gross:0.1),health:0},Y27),R0=tax(settings,{profit:0,tips:0,health:0},Y27);
+  const tx=R.fed-R0.fed+R.state;return {mi,run,gas,wear:run-gas,tx,net:G-run-tx}}
+function hardIn(){const h=settings.hardMin||{};return {amt:Math.max(1,num(h.amt||200)),mode:['gross','gas','keep'].includes(h.mode)?h.mode:'gross',d:Math.min(7,Math.max(1,Math.round(num(h.days||5))))}}
+function hardCalc(c){const {amt,mode,d}=hardIn(),x=needCalc(c),wk=x.wk,D=d*wk,hr=hourlyRate(c);
+  const per=G=>{const y=gigYear(c,G);return mode==='gross'?G/D:mode==='gas'?(G-y.gas)/D:(G-y.run-Math.max(0,y.tx))/D};
+  let G=amt*D;if(mode!=='gross'){let lo=0,hi=5e6;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(per(m)<amt)lo=m;else hi=m}G=hi}
+  const y=gigYear(c,G),day=v=>v/D,hrsDay=G/D/hr;
+  return {amt,mode,d,D,wk,hr,G,y,dayG:day(G),miDay:day(y.mi),gasDay:day(y.gas),wearDay:day(y.wear),taxDay:day(y.tx),keepDay:day(y.net),
+    pocketDay:day(G-y.run-Math.max(0,y.tx)),hrsDay,hrsWeek:hrsDay*d,keepHr:day(y.net)/hrsDay,cover:x.gap>0?y.net/(x.gap*12):1,x}}
+function curPace(c){if(settings.pace==='hard'){const h=hardCalc(c);return ['hard','Hard Minimum',h.hrsWeek,'']}return PACES.find(p=>p[0]===settings.pace)||PACES[2]}
+function renderHard(c){
+  const h=hardCalc(c),s=settings.hardMin||{};
+  for(const [id,k] of [['hm_amt','amt'],['hm_mode','mode'],['hm_days','days']]){const el=$(id);if(document.activeElement!==el)el.value=k==='mode'?h.mode:(s[k]??'')}
+  const hm=n=>{const H=Math.floor(n),M=Math.round((n-H)*60);return M===60?`${H+1}h`:`${H}h${M?' '+String(M).padStart(2,'0')+'m':''}`};
+  const what={gross:'from the apps',gas:'after gas',keep:'in your pocket after gas, wear and taxes'}[h.mode];
+  $('hmBig').textContent=hm(h.hrsDay);
+  $('hmSub').textContent=`to make ${money(h.amt)} a day ${what}, ${h.d} day${h.d>1?'s':''} a week`;
+  $('hmDue').innerHTML=`About <b>${Math.round(h.miDay)} miles</b> a day at ${esc(money(h.hr,1))} an hour · <b>${Math.round(h.hrsWeek)} hours</b> a week`;
+  const credit=h.taxDay<0;
+  $('hmStrips').innerHTML=[['Apps pay you a day',money(h.dayG)],['Gas a day',money(h.gasDay)],['Wear on the car a day',money(h.wearDay)],[credit?'Tax credits it earns, a day':'Taxes a day (2027 rules)',money(Math.abs(h.taxDay))],['In your pocket a day',money(h.pocketDay),1],['In your pocket a week',money(h.pocketDay*h.d)],[credit?'Kept a year, with credits at filing':'Kept a year',money(h.y.net)],['Kept per hour online',money(h.keepHr,1)]].map(r=>`<div class="strip${r[2]?' hot':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
+  const T=Math.max(1,h.dayG),seg=[['Gas',h.gasDay,'#ffb224'],['Car fund',h.wearDay,'#12a594'],['Taxes',Math.max(0,h.taxDay),'#e93d82'],['Yours',h.pocketDay,'#6e56cf']];
+  $('hmLine').innerHTML=seg.map(([l,v,c])=>`<i style="width:${Math.max(0,v/T*100)}%;background:${c}" title="${l}"></i>`).join('');
+  $('hmEnv').innerHTML=[['Gas, a day',h.gasDay,'#ffb224'],['Car fund, a day',h.wearDay,'#12a594'],[credit?'Tax set-aside':'Tax set-aside, a day',Math.max(0,h.taxDay),'#e93d82'],['Yours, a day',h.pocketDay,'#6e56cf',1]].map(([l,v,c,me])=>`<div class="${me?'me':''}"><span><em class="sw" style="background:${c}"></em>${esc(l)}</span><b>${money(v)}</b></div>`).join('');
+  const w=[];
+  if(h.hrsDay>12)w.push(['warn',`<b>${hm(h.hrsDay)} a day is past what a body and a car can keep up.</b> Some apps make you go offline after about 12 hours, and tired driving is how wrecks happen. Add a day, lower the number, or find better-paying blocks.`]);
+  else if(h.hrsDay>10)w.push(['warn',`<b>Long days.</b> ${hm(h.hrsDay)} on the road, ${h.d} days a week, wears down you and the car fast. Plan real breaks and one full day off.`]);
+  if(credit)w.push(['',`At this income your credits (child tax credit, Earned Income Credit) outweigh the self-employment tax, so there's no tax to set aside, and about ${money(Math.abs(h.y.tx))} comes back when you file (${money(Math.abs(h.taxDay))} for each day you drove). Count on it only once it lands. Check it again each quarter as your pay changes.`]);
+  w.push(['',h.cover>=1?`This minimum covers everything in What I need, with ${money(h.y.net-h.x.gap*12)} a year to spare.`:`This minimum covers <b>${Math.round(h.cover*100)}%</b> of What I need. To cover all of it you'd keep about ${money(h.x.gap*12/h.D)} a day on these ${h.d} days.`]);
+  w.push(['',`Pay is your ${weekly().weeks.reduce((a,x)=>a+x.hrs,0)>=10&&!isSample()?'logged average':'hourly rate from What I need'}; miles come from ${money(h.x.perMile,1)} earned per mile; wear uses ${h.x.runCpm-h.x.gasCpm>0?money(h.x.runCpm-h.x.gasCpm,2):'$0'} a mile${carCost()?' for your car':''}. Hours count time online, not just driving.`]);
+  $('hmWarn').innerHTML=w.map(([k,t])=>`<p class="note ${k}">${t}</p>`).join('');
+  const on=settings.pace==='hard';$('hm').classList.toggle('sel',on);
+  $('hmUse').textContent=on?'Your weekly target':'Use as my weekly target';$('hmUse').setAttribute('aria-pressed',on);
+  $('hmUseNote').textContent=on?`The chart and My car now use ${Math.round(h.hrsWeek)} hours a week. Tap a pace card above to switch back.`:'Sets the chart line and the car budget to this minimum.';
+}
+$('hm').addEventListener('input',e=>{const k={hm_amt:'amt',hm_mode:'mode',hm_days:'days'}[e.target.id];if(!k)return;settings.hardMin={...(settings.hardMin||{}),[k]:e.target.value};saveSettings()});
+$('hmUse').addEventListener('click',()=>{settings.pace='hard';saveSettings()});
 function hourlyRate(c){const w=weekly().weeks,h=w.reduce((a,x)=>a+x.hrs,0),e=w.reduce((a,x)=>a+x.hrsEarn,0);return (!isSample()&&h>=10)?e/h:Math.max(1,num(B().hourly))}
 function renderWeeks(c){
-  const {weeks,apps,order}=weekly(),x=needCalc(c),pace=PACES.find(p=>p[0]===settings.pace)||PACES[2],P=paceCalc(c,pace[2]);
+  const {weeks,apps,order}=weekly(),x=needCalc(c),pace=curPace(c),P=paceCalc(c,pace[2]);
   const withE=weeks.filter(w=>w.earn>0),last8=withE.slice(-8),avg=last8.length?last8.reduce((a,w)=>a+w.earn,0)/last8.length:0;
   const best=withE.reduce((a,w)=>w.earn>(a?.earn||0)?w:a,null),thisW=weeks.find(w=>w.k===weekOf(today()));
   const H=weeks.reduce((a,w)=>a+w.hrs,0),HE=weeks.reduce((a,w)=>a+w.hrsEarn,0);
@@ -791,7 +855,7 @@ function carCost(){const c=C(),r=carSel();if(!r)return null;const ev=r[5]==='E';
 function renderCar(c){
   if(!VD){if(!$('v-car').hidden)loadVehicles();}
   const k=C();for(const f of Object.keys(CDEF)){const el=$('cn_'+f);if(el&&document.activeElement!==el)el.value=k[f]??''}
-  const cc=carCost(),x=needCalc(c),pace=PACES.find(p=>p[0]===settings.pace)||PACES[2],P=paceCalc(c,pace[2]);
+  const cc=carCost(),x=needCalc(c),pace=curPace(c),P=paceCalc(c,pace[2]);
   const wkMi=k.mi!==''&&k.mi!=null?num(k.mi):Math.round(P.miWeek);
   $('cMiHint').textContent=`Blank = your ${pace[1]} pace, about ${Math.round(P.miWeek)} miles a week`;$('cn_mi').placeholder=Math.round(P.miWeek);
   if(!cc){$('cBig').textContent='$0';$('cSub').textContent='Choose your car below.';$('cStrips').innerHTML='';$('cDue').textContent='';$('cCmp').innerHTML='';$('cIrs').innerHTML='';$('cTips').innerHTML='';return}
@@ -824,7 +888,7 @@ $('carF').addEventListener('change',e=>{const id=e.target.id,cur=C();
   else if(id==='cVer')settings.car={...cur,row:e.target.value};
   saveSettings()});
 $('carN').addEventListener('input',e=>{const f=e.target.id.replace('cn_','');if(!(f in CDEF))return;settings.car={...C(),[f]:e.target.value};saveSettings()});
-function render(){const c=compute();renderTop(c);renderTax(c);renderLog();renderNeed(c);renderWeeks(c);renderCar(c)}
+function render(){const c=compute();renderTop(c);renderTax(c);renderLog();renderNeed(c);renderWeeks(c);renderHard(c);renderCar(c)}
 
 /* ---------- storage ---------- */
 function setState(){ $('saveState').textContent=mode==='db'?'Saved to your Claude account':'Saved in this browser only'}
