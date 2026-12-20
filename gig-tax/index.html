@@ -74,6 +74,11 @@ tr.total td{font-weight:700;border-top:2px solid var(--ink)}
 .env .me{border-color:var(--vio)}.env .me b{color:var(--vio)}
 .dayline{display:flex;height:22px;border-radius:999px;overflow:hidden;background:var(--bg)}
 .dayline i{display:block;height:100%}
+.dow{border:0;padding:0;margin:0;display:grid;gap:4px;min-width:0}.dow legend{font-size:14px;font-weight:600;padding:0;display:grid;gap:4px;margin-bottom:4px}
+.dows{display:flex;flex-wrap:wrap;gap:6px}.dows label{display:block}.dows input{position:absolute;opacity:0;width:1px;height:1px}
+.dows span{display:grid;place-items:center;min-width:52px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--field);font-weight:600;cursor:pointer}
+.dows input:checked+span{background:var(--go);border-color:var(--go);color:#fff}.dows input:focus-visible+span{outline:3px solid var(--vio);outline-offset:2px}
+td.short{color:var(--red);font-weight:600}td.okc{color:var(--ok);font-weight:600}
 .note.warn{border-left-color:var(--red)}
 .wstats{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .paces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
@@ -271,13 +276,15 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
     <div class="hm-in">
       <label>My minimum a day<small>Dollars</small><input type="number" id="hm_amt" inputmode="decimal" min="1" step="1" placeholder="200"></label>
       <label>That number is<small>Before or after costs</small><select id="hm_mode"><option value="gross">What the apps pay me</option><option value="gas">What's left after gas</option><option value="keep">What I keep after gas, wear and taxes</option></select></label>
-      <label>Days a week I drive<small>1 to 7</small><input type="number" id="hm_days" inputmode="numeric" min="1" max="7" step="1" placeholder="5"></label>
+      <fieldset class="dow"><legend>Days I drive<small>Tap to turn a day on or off</small></legend><div class="dows" id="hmDow"><label><input type="checkbox" data-dow="1"><span>Mon</span></label><label><input type="checkbox" data-dow="2"><span>Tue</span></label><label><input type="checkbox" data-dow="3"><span>Wed</span></label><label><input type="checkbox" data-dow="4"><span>Thu</span></label><label><input type="checkbox" data-dow="5"><span>Fri</span></label><label><input type="checkbox" data-dow="6"><span>Sat</span></label><label><input type="checkbox" data-dow="0"><span>Sun</span></label></div></fieldset>
     </div>
     <div class="cols" style="gap:18px">
       <div class="readout" style="margin:0;align-self:start"><span class="lbl">Hours a day it takes</span><span class="big" id="hmBig">–</span><span class="lbl" id="hmSub"></span><div class="due" id="hmDue"></div></div>
       <div class="strips" id="hmStrips"></div>
     </div>
     <div><h3 style="margin:0 0 8px">Where each day's pay goes</h3><div class="dayline" id="hmLine" aria-hidden="true"></div><div class="env" id="hmEnv" style="margin-top:10px"></div></div>
+    <div><h3 style="margin:0 0 4px" id="hmMonHead">Month by month</h3><p class="hint" id="hmMonNote" style="margin:0 0 10px;max-width:80ch"></p>
+      <div class="scroll"><table class="stack" id="hmMon"><thead><tr><th>Month</th><th class="n">Days you drive</th><th class="n">Apps pay</th><th class="n">Gas and wear</th><th class="n">Tax set-aside</th><th class="n">In your pocket</th><th class="n">vs. a typical month</th><th>Your monthly need</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div></div>
     <div id="hmWarn"></div>
     <div class="row"><button type="button" class="go" id="hmUse">Use as my weekly target</button><span class="hint" id="hmUseNote"></span></div>
   </div>
@@ -746,17 +753,23 @@ function paceCalc(c,hrs){const x=needCalc(c),wk=x.wk,hr=hourlyRate(c),G=hrs*hr*w
 function gigYear(c,G){const x=needCalc(c),mi=G/x.perMile,run=mi*x.runCpm,gas=mi*x.gasCpm;
   const R=tax(settings,{profit:G-mi*0.76,tips:G*(c.gross?c.g.tips/c.gross:0.1),health:0},Y27),R0=tax(settings,{profit:0,tips:0,health:0},Y27);
   const tx=R.fed-R0.fed+R.state;return {mi,run,gas,wear:run-gas,tx,net:G-run-tx}}
-function hardIn(){const h=settings.hardMin||{};return {amt:Math.max(1,num(h.amt||200)),mode:['gross','gas','keep'].includes(h.mode)?h.mode:'gross',d:Math.min(7,Math.max(1,Math.round(num(h.days||5))))}}
-function hardCalc(c){const {amt,mode,d}=hardIn(),x=needCalc(c),wk=x.wk,D=d*wk,hr=hourlyRate(c);
+function hardIn(){const h=settings.hardMin||{};let dow=Array.isArray(h.dow)?h.dow.filter(v=>v>=0&&v<=6):null;
+  if(!dow||!dow.length){const n=Math.min(7,Math.max(1,Math.round(num(h.days||5))));dow=[1,2,3,4,5,6,0].slice(0,n)}
+  return {amt:Math.max(1,num(h.amt||200)),mode:['gross','gas','keep'].includes(h.mode)?h.mode:'gross',d:dow.length,dow}}
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function hmYear(){const t=new Date();return t.getMonth()===11?t.getFullYear()+1:t.getFullYear()}
+function driveDays(y,m,dow){const n=new Date(y,m+1,0).getDate();let k=0;for(let d=1;d<=n;d++)if(dow.includes(new Date(y,m,d).getDay()))k++;return {k,n}}
+function hardCalc(c){const {amt,mode,d,dow}=hardIn(),x=needCalc(c),wk=x.wk,D=d*wk,hr=hourlyRate(c);
   const per=G=>{const y=gigYear(c,G);return mode==='gross'?G/D:mode==='gas'?(G-y.gas)/D:(G-y.run-Math.max(0,y.tx))/D};
   let G=amt*D;if(mode!=='gross'){let lo=0,hi=5e6;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(per(m)<amt)lo=m;else hi=m}G=hi}
   const y=gigYear(c,G),day=v=>v/D,hrsDay=G/D/hr;
-  return {amt,mode,d,D,wk,hr,G,y,dayG:day(G),miDay:day(y.mi),gasDay:day(y.gas),wearDay:day(y.wear),taxDay:day(y.tx),keepDay:day(y.net),
+  return {amt,mode,d,dow,D,wk,hr,G,y,dayG:day(G),miDay:day(y.mi),gasDay:day(y.gas),wearDay:day(y.wear),taxDay:day(y.tx),keepDay:day(y.net),
     pocketDay:day(G-y.run-Math.max(0,y.tx)),hrsDay,hrsWeek:hrsDay*d,keepHr:day(y.net)/hrsDay,cover:x.gap>0?y.net/(x.gap*12):1,x}}
 function curPace(c){if(settings.pace==='hard'){const h=hardCalc(c);return ['hard','Hard Minimum',h.hrsWeek,'']}return PACES.find(p=>p[0]===settings.pace)||PACES[2]}
 function renderHard(c){
   const h=hardCalc(c),s=settings.hardMin||{};
-  for(const [id,k] of [['hm_amt','amt'],['hm_mode','mode'],['hm_days','days']]){const el=$(id);if(document.activeElement!==el)el.value=k==='mode'?h.mode:(s[k]??'')}
+  for(const el of document.querySelectorAll('#hmDow input'))el.checked=h.dow.includes(+el.dataset.dow);
+  for(const [id,k] of [['hm_amt','amt'],['hm_mode','mode']]){const el=$(id);if(document.activeElement!==el)el.value=k==='mode'?h.mode:(s[k]??'')}
   const hm=n=>{const H=Math.floor(n),M=Math.round((n-H)*60);return M===60?`${H+1}h`:`${H}h${M?' '+String(M).padStart(2,'0')+'m':''}`};
   const what={gross:'from the apps',gas:'after gas',keep:'in your pocket after gas, wear and taxes'}[h.mode];
   $('hmBig').textContent=hm(h.hrsDay);
@@ -773,12 +786,24 @@ function renderHard(c){
   if(credit)w.push(['',`At this income your credits (child tax credit, Earned Income Credit) outweigh the self-employment tax, so there's no tax to set aside, and about ${money(Math.abs(h.y.tx))} comes back when you file (${money(Math.abs(h.taxDay))} for each day you drove). Count on it only once it lands. Check it again each quarter as your pay changes.`]);
   w.push(['',h.cover>=1?`This minimum covers everything in What I need, with ${money(h.y.net-h.x.gap*12)} a year to spare.`:`This minimum covers <b>${Math.round(h.cover*100)}%</b> of What I need. To cover all of it you'd keep about ${money(h.x.gap*12/h.D)} a day on these ${h.d} days.`]);
   w.push(['',`Pay is your ${weekly().weeks.reduce((a,x)=>a+x.hrs,0)>=10&&!isSample()?'logged average':'hourly rate from What I need'}; miles come from ${money(h.x.perMile,1)} earned per mile; wear uses ${h.x.runCpm-h.x.gasCpm>0?money(h.x.runCpm-h.x.gasCpm,2):'$0'} a mile${carCost()?' for your car':''}. Hours count time online, not just driving.`]);
+  const Y=hmYear(),need=h.x.gap,rows=MONTHS.map((m,i)=>({m,...driveDays(Y,i,h.dow)}));
+  const yrDays=rows.reduce((a,r)=>a+r.k,0),avgPocket=h.pocketDay*yrDays/12,all7=h.d===7;
+  $('hmMonHead').textContent=`Month by month, ${Y}`;
+  $('hmMonNote').innerHTML=`Months aren't all 30 days: ${Y} has seven 31-day months and a 28-day February${Y%4===0?' (29 this year)':''}. `+(all7?`Driving every day, ${esc(money(h.amt))} a day is <b>${esc(money(h.amt*28))} in February and ${esc(money(h.amt*31))} in a 31-day month</b>, not ${esc(money(h.amt*30))} every month: ${yrDays} days in the year, not 360.`:`On your ${h.d} day${h.d>1?'s':''} a week, a month holds <b>${Math.min(...rows.map(r=>r.k))} to ${Math.max(...rows.map(r=>r.k))} driving days</b>, depending on how the weekdays fall.`)+` Holidays and days off aren't taken out, so plan for the ones you'll skip. "Your monthly need" is from What I need, after your other pay and VA; a tax refund isn't counted in it.`;
+  const cell=v=>`<td class="n">${money(v)}</td>`;
+  $('hmMon').tBodies[0].innerHTML=rows.map(r=>{const pk=h.pocketDay*r.k,diff=pk-avgPocket,gap=pk-need;
+    return `<tr><td>${r.m}</td><td class="n">${r.k} <span class="hint">of ${r.n}</span></td>${cell(h.dayG*r.k)}${cell((h.gasDay+h.wearDay)*r.k)}${cell(Math.max(0,h.taxDay)*r.k)}<td class="n"><b>${money(pk)}</b></td><td class="n">${Math.abs(diff)<0.5?'–':(diff>0?'+':'−')+money(Math.abs(diff))}</td><td class="${need<=0||gap>=0?'okc':'short'}">${need<=0?'Covered':gap>=0?`Covers it, ${money(gap)} over`:`Short ${money(-gap)}`}</td></tr>`}).join('');
+  $('hmMon').tFoot.innerHTML=`<tr class="total"><td>${Y}</td><td class="n">${yrDays}</td>${cell(h.dayG*yrDays)}${cell((h.gasDay+h.wearDay)*yrDays)}${cell(Math.max(0,h.taxDay)*yrDays)}<td class="n">${money(h.pocketDay*yrDays)}</td><td class="n">avg ${money(avgPocket)}</td><td>${need>0?`Need ${money(need)} a month`:''}</td></tr>`;
+  const shortM=rows.filter(r=>need>0&&h.pocketDay*r.k<need);
+  if(shortM.length&&shortM.length<12)w.splice(w.length-1,0,['warn',`<b>${shortM.map(r=>r.m).join(', ')}</b> come${shortM.length>1?'':'s'} up short of your monthly need even though the year as a whole ${h.cover>=1?'covers it':'gets close'}. Bank the extra from the long months so the short ones are covered.`]);
+  if(h.taxDay<0)w.splice(w.length-1,0,['',`The table's daily rates use your full year: tax and credits depend on the whole year's income, so a month's share is an estimate.`]);
   $('hmWarn').innerHTML=w.map(([k,t])=>`<p class="note ${k}">${t}</p>`).join('');
   const on=settings.pace==='hard';$('hm').classList.toggle('sel',on);
   $('hmUse').textContent=on?'Your weekly target':'Use as my weekly target';$('hmUse').setAttribute('aria-pressed',on);
   $('hmUseNote').textContent=on?`The chart and My car now use ${Math.round(h.hrsWeek)} hours a week. Tap a pace card above to switch back.`:'Sets the chart line and the car budget to this minimum.';
 }
-$('hm').addEventListener('input',e=>{const k={hm_amt:'amt',hm_mode:'mode',hm_days:'days'}[e.target.id];if(!k)return;settings.hardMin={...(settings.hardMin||{}),[k]:e.target.value};saveSettings()});
+$('hm').addEventListener('input',e=>{if(e.target.dataset.dow!=null){const dow=[...document.querySelectorAll('#hmDow input')].filter(i=>i.checked).map(i=>+i.dataset.dow);if(!dow.length){e.target.checked=true;return}settings.hardMin={...(settings.hardMin||{}),dow,days:dow.length};saveSettings();return}
+  const k={hm_amt:'amt',hm_mode:'mode'}[e.target.id];if(!k)return;settings.hardMin={...(settings.hardMin||{}),[k]:e.target.value};saveSettings()});
 $('hmUse').addEventListener('click',()=>{settings.pace='hard';saveSettings()});
 function hourlyRate(c){const w=weekly().weeks,h=w.reduce((a,x)=>a+x.hrs,0),e=w.reduce((a,x)=>a+x.hrsEarn,0);return (!isSample()&&h>=10)?e/h:Math.max(1,num(B().hourly))}
 function renderWeeks(c){
