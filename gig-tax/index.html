@@ -79,6 +79,8 @@ tr.total td{font-weight:700;border-top:2px solid var(--ink)}
 .dows span{display:grid;place-items:center;min-width:52px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--field);font-weight:600;cursor:pointer}
 .dows input:checked+span{background:var(--go);border-color:var(--go);color:#fff}.dows input:focus-visible+span{outline:3px solid var(--vio);outline-offset:2px}
 td.short{color:var(--red);font-weight:600}td.okc{color:var(--ok);font-weight:600}
+.welcome{background:var(--panel);border:2px solid var(--vio);border-radius:16px;padding:18px 20px;margin-top:20px;display:grid;gap:8px}
+.welcome[hidden]{display:none}.welcome h2{margin:0}.welcome p,.welcome ol{margin:0;max-width:80ch}.welcome ol{display:grid;gap:6px;padding-inline-start:1.3em}.welcome a{color:var(--ink)}
 .note.warn{border-left-color:var(--red)}
 .wstats{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .paces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
@@ -106,6 +108,20 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
   <div class="wrap top">
     <div><h1>Gig driver tax log · 2026</h1><p>Miles, earnings, gas and expenses for Spark, Flex and the other apps, turned into a tax estimate.</p></div>
     <span id="saveState">Loading your log…</span>
+  </div>
+  <div class="wrap">
+<aside class="welcome" id="welcome" hidden aria-labelledby="wTitle">
+  <h2 id="wTitle">Welcome, driver. Here's how to start</h2>
+  <p>This app turns your miles, pay and gas into a tax estimate and tells you what a day on the apps has to bring in. Four steps, about ten minutes:</p>
+  <ol>
+    <li><a href="#setup"><b>My setup</b></a>: how you file, your kids, your state rate and the apps you drive for. Veterans: add your VA disability rating and dependents.</li>
+    <li><a href="#need"><b>What I need</b></a>: type over the example bills with yours. Set saving to what you really want; zero is fine.</li>
+    <li><a href="#add"><b>Add entry</b></a> after every shift: <b>Earnings</b> with the hours you were online, and <b>Miles driven</b> (take an odometer photo when you start and when you stop). Miles are your biggest write-off and the apps don't track them for you.</li>
+    <li><a href="#weeks"><b>Weekly → Hard Minimum</b></a>: type the money you want a day and see the hours, miles, car wear and taxes it takes, month by month.</li>
+  </ol>
+  <p class="hint">Your log is private. It saves to your own Claude account (or only on this device if it can't), and nobody else can see it, including whoever shared this app with you. Until you add entries, the charts show a sample year. These are estimates to plan with, not tax advice.</p>
+  <div class="row"><button type="button" class="go" id="wDone">Got it</button><a href="#guide" class="hint">Read the tax guide first</a></div>
+</aside>
   </div>
   <div class="wrap hero">
     <div class="readout" aria-live="polite">
@@ -620,7 +636,7 @@ function compute(){
 /* ---------- rendering ---------- */
 function renderTop(c){
   const bal=c.R.fed-c.paid, next=DUE.find(d=>d[1]>=today());
-  $('roLbl').textContent=bal>=0?'Estimated federal tax still to pay for 2026':'Estimated federal refund for 2026';
+  $('roLbl').textContent=(isSample()?'Sample driver · ':'')+(bal>=0?'Estimated federal tax still to pay for 2026':'Estimated federal refund for 2026');
   $('roBig').textContent=money(Math.abs(bal));
   $('roSub').textContent=c.gross>0?`Set aside about ${money(c.gross?c.gigTax/c.gross*100:0)} of every $100 you earn on the apps.`:'Add your earnings and miles to see your estimate.';
   const need=Math.max(0,c.req-c.paid);
@@ -913,10 +929,12 @@ $('carF').addEventListener('change',e=>{const id=e.target.id,cur=C();
   else if(id==='cVer')settings.car={...cur,row:e.target.value};
   saveSettings()});
 $('carN').addEventListener('input',e=>{const f=e.target.id.replace('cn_','');if(!(f in CDEF))return;settings.car={...C(),[f]:e.target.value};saveSettings()});
-function render(){const c=compute();renderTop(c);renderTax(c);renderLog();renderNeed(c);renderWeeks(c);renderHard(c);renderCar(c)}
+function render(){const c=compute();showWelcome();renderTop(c);renderTax(c);renderLog();renderNeed(c);renderWeeks(c);renderHard(c);renderCar(c)}
 
 /* ---------- storage ---------- */
-function setState(){ $('saveState').textContent=mode==='db'?'Saved to your Claude account':'Saved in this browser only'}
+function showWelcome(){$('welcome').hidden=!!settings.welcomed||entries.length>0}
+$('wDone').addEventListener('click',()=>{settings.welcomed=true;saveSettings();showWelcome()});
+function setState(){showWelcome(); $('saveState').textContent=mode==='db'?'Saved to your Claude account':'Saved in this browser only'}
 async function putEntry(e){entries.push(e);saveLocal();render();if(col)try{await col(e.id).set(e)}catch(err){flash('Saved here, but not synced yet: '+(err.message||'try again'))}}
 async function delEntry(id){const i=entries.findIndex(e=>e.id===id);if(i<0)return;lastDeleted=entries[i];entries.splice(i,1);saveLocal();render();$('undo').hidden=false;if(col)try{await col(id).delete()}catch(err){}}
 let setTimer;function saveSettings(){saveLocal();render();clearTimeout(setTimer);setTimer=setTimeout(async()=>{if(col)try{await col('settings').set({id:'settings',kind:'settings',...settings});$('sMsg').textContent='Saved.'}catch(e){$('sMsg').textContent='Saved here, not synced yet.'}else $('sMsg').textContent='Saved in this browser.'},700)}
