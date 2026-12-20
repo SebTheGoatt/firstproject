@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gig driver tax log</title>
-<meta name="claude:search" content="A personal tax log and estimator for 1099 delivery drivers on apps like Walmart Spark, Amazon Flex and DoorDash. Log business miles, earnings and tips, gas fill-ups and expenses; it works out the 2026 IRS mileage deduction, self-employment tax, income tax and the quarterly estimated payment. Steel-grey control-panel look with one large black readout. Also a mileage tracker, Schedule C helper and gig tax calculator.">
+<meta name="claude:search" content="A personal tax log and estimator for 1099 delivery drivers on apps like Walmart Spark, Amazon Flex and DoorDash. Log business miles, earnings and tips, gas fill-ups and expenses; it works out the 2026 IRS mileage deduction, self-employment tax, income tax with family credits, the quarterly estimated payment, and how much you need to gross to cover your bills and savings. Steel-grey control-panel look with one large black readout. Also a mileage tracker, Schedule C helper, budget calculator and gig tax calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -99,7 +99,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
 </header>
 
 <nav aria-label="Sections"><div class="wrap">
-  <a href="#add">Add entry</a><a href="#log">Log</a><a href="#tax">Tax estimate</a><a href="#setup">My setup</a><a href="#guide">Tax guide</a>
+  <a href="#add">Add entry</a><a href="#log">Log</a><a href="#tax">Tax estimate</a><a href="#need">What I need</a><a href="#setup">My setup</a><a href="#guide">Tax guide</a>
 </div></nav>
 
 <main class="wrap">
@@ -197,7 +197,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
     <label>Filing status<select id="sStatus"><option value="single">Single</option><option value="mfj">Married filing jointly</option><option value="hoh">Head of household</option></select></label>
     <label>Children under 17<small>For the child tax credit</small><input type="number" id="sKids" min="0" max="12" inputmode="numeric"></label>
     <label>W-2 wages this year<small>Yours (and your spouse's if filing jointly)</small><input type="number" id="sW2" min="0" step="1" inputmode="decimal"></label>
-    <label>Federal tax withheld from W-2s<input type="number" id="sWith" min="0" step="1" inputmode="decimal"></label>
+    <label>Federal tax withheld<small>From W-2s and military retirement</small><input type="number" id="sWith" min="0" step="1" inputmode="decimal"></label>
     <label>Estimated payments made for 2026<input type="number" id="sEst" min="0" step="1" inputmode="decimal"></label>
     <label>Last year's total tax<small>Form 1040 line 24 (2025): for the safe harbor</small><input type="number" id="sPrior" min="0" step="1" inputmode="decimal"></label>
     <label class="check full"><input type="checkbox" id="sPriorHigh"> Last year's AGI was over $150,000 ($75,000 if married filing separately)</label>
@@ -209,8 +209,50 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
     <label>Home office sq ft<small>Only a space used regularly and only for the business (max 300)</small><input type="number" id="sHome" min="0" max="300" step="1" inputmode="numeric"></label>
     <label class="check full"><input type="checkbox" id="sTips"> My tips count for the "no tax on tips" deduction (goods delivery is on the Treasury list)</label>
     <label class="full">My apps<small>Comma separated</small><input type="text" id="sApps"></label>
+    <h3 class="full">Family</h3>
+    <label>Other dependents<small>Kids 17+, a parent you support: $500 credit each</small><input type="number" id="sOdc" min="0" max="12" inputmode="numeric"></label>
+    <label>Children under 13 in paid care<input type="number" id="sCareKids" min="0" max="12" inputmode="numeric"></label>
+    <label>Child care paid so you can work, this year<small>Daycare, after-school, summer day camp</small><input type="number" id="sCare" min="0" step="1" inputmode="decimal"></label>
+    <label>Health insurance you pay for the family, this year<small>Your share after any marketplace credit; add monthly bills in the log instead if you prefer</small><input type="number" id="sHealthYr" min="0" step="1" inputmode="decimal"></label>
+    <label class="check full"><input type="checkbox" id="sSpousePlan"> I or my spouse could have joined an employer's subsidized health plan this year (blocks the self-employed health deduction)</label>
+    <h3 class="full">Veteran</h3>
+    <label>Military retirement pay, this year<small>Taxable; leave out any part waived for VA pay</small><input type="number" id="sMilRet" min="0" step="1" inputmode="decimal"></label>
+    <label>VA disability compensation, a month<small>Tax-free: not counted as income, but counted as take-home in What I need</small><input type="number" id="sVaDis" min="0" step="1" inputmode="decimal"></label>
+    <p class="hint full">Put tax withheld from military retirement in "Federal tax withheld" above.</p>
   </form>
   <p class="msg" id="sMsg"></p>
+</section>
+
+<section id="v-need" hidden>
+  <h2>How much do you actually need?</h2>
+  <p class="hint" style="max-width:70ch;margin-top:-4px">Put in what life costs each month and what you want to save. The calculator works backward through gas, wear on the car, self-employment tax and income tax to what you need to gross on the apps. It uses your filing status, children and W-2 wages from My setup, and your own miles per dollar and gas cost from the log.</p>
+  <div class="hero" style="padding:0;margin:18px 0 26px">
+    <div class="readout" aria-live="polite">
+      <span class="lbl">To cover it all, gross on the apps each year</span>
+      <span class="big" id="nBig">$0</span>
+      <span id="nSub"></span>
+      <div class="due" id="nDue"></div>
+    </div>
+    <div class="strips" id="nStrips"></div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>Monthly bills</h3>
+      <form id="needBills" onsubmit="return false"></form>
+      <h3>Saving and investing</h3>
+      <form id="needSave" onsubmit="return false"></form>
+    </div>
+    <div>
+      <h3>How you work</h3>
+      <form id="needWork" onsubmit="return false"></form>
+      <h3>Where every $100 you gross goes</h3>
+      <div id="nSplit"></div>
+      <h3>Checks a planner would run</h3>
+      <ul id="nChecks" class="guide"></ul>
+      <p class="hint" id="nSample"></p>
+    </div>
+  </div>
+  <p class="note">The math: monthly needs ÷ (1 − gas and wear per dollar − tax per dollar), solved exactly with your 2026 tax brackets, since tax grows faster than income. Car payment and insurance count as bills here; only gas and wear count as the cost of driving. Retirement money is treated as after-tax, which is cautious: a solo 401(k) or IRA contribution would lower your income tax.</p>
 </section>
 
 <section id="v-guide" class="guide" hidden>
@@ -287,6 +329,34 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
   <p class="hint">Sources: IRS Notice 2026-10 and Announcement 2026-11 (mileage), Rev. Proc. 2025-32 (2026 brackets and standard deduction), SSA 2026 wage base, Treasury final regulations on qualified tips (April 2026), Publication 463 and 535, Form 1040-ES instructions.</p>
   </div>
   </div>
+  <h2 style="margin-top:34px">Veterans and families</h2>
+  <div class="cols">
+  <div>
+  <h3>For veterans</h3>
+  <ul>
+    <li><b>VA disability compensation is tax-free.</b> Don't report it as income. It also doesn't count as earned income for the Earned Income Credit, and it doesn't raise your taxable income or push you into a higher bracket.</li>
+    <li><b>Military retirement pay is taxable</b> federally, except the part you waive to receive VA pay (or receive as Combat-Related Special Compensation, which is tax-free). Texas has no income tax; many other states exempt military retirement.</li>
+    <li><b>GI Bill money, including the housing allowance, is tax-free.</b> The catch: you can't claim the American Opportunity or Lifetime Learning credit for tuition the GI Bill already paid. Costs you paid yourself can still count.</li>
+    <li><b>Disability severance pay:</b> if you received it at separation and the VA later rated the condition, or it was combat-related, the tax withheld may be refundable. The DoD sent letters to many veterans; the IRS accepts a special claim on Form 1040-X.</li>
+    <li><b>VA health care and the marketplace:</b> if you're enrolled in VA health care, you can't get a marketplace premium credit for yourself, but your spouse and children may still qualify for one on their own coverage. Premiums you pay for them can go in the self-employed health insurance deduction.</li>
+    <li><b>Texas money that isn't income tax:</b> disabled veterans get a property tax exemption on a home ($5,000 to $12,000 off the appraised value for a 10–90% rating, the whole homestead at 100% or unemployability). The Hazlewood Act can cover state college tuition for you, and unused hours can pass to a child (Legacy). The VA home loan has no mortgage insurance, and the funding fee is waived if you get VA disability pay.</li>
+    <li><b>Free tax help:</b> MilTax through Military OneSource for up to a year after separation, and VITA sites for most working families. The VA and your county veterans service officer can check what you're owed.</li>
+  </ul>
+  </div>
+  <div>
+  <h3>For parents</h3>
+  <ul>
+    <li><b>Child tax credit:</b> $2,200 for each child under 17 with a Social Security number, and up to $1,700 of it is paid even if you owe no income tax, once earned income passes $2,500. Gig profit counts as earned income.</li>
+    <li><b>Earned Income Credit (2026):</b> up to $4,427 with one child, $7,316 with two, $8,231 with three or more. It starts shrinking above $23,890 of income ($31,160 married filing jointly). For many gig parents it's the biggest number on the return, and the app now includes it. Logging every mile lowers your profit, which can <i>raise</i> this credit.</li>
+    <li><b>Child and dependent care credit:</b> on up to $3,000 of care for one child under 13 ($6,000 for two or more) paid so you can work. From 2026 it's 50% of that cost at low incomes, sliding to 35% and then 20%. If you're married, both of you need earned income (or one is a full-time student).</li>
+    <li><b>Head of household:</b> a single parent who pays more than half the household costs files this way and gets a bigger standard deduction ($24,150) and wider brackets.</li>
+    <li><b>Family health insurance:</b> premiums for you, your spouse and children (and kids up to age 26) are deductible as self-employed health insurance, up to your profit (Form 7206). Count only what you paid after any marketplace credit. It doesn't apply for months either of you could have joined an employer's subsidized plan.</li>
+    <li><b>Marketplace credits in 2026:</b> the extra pandemic-era help ended after 2025, so there's again no credit above 400% of the poverty line, and there's no longer a cap on paying back advance credits that turn out too high. Gig income swings, so update your marketplace income estimate during the year. The health deduction and retirement contributions lower the income figure the credit is based on.</li>
+    <li><b>HSA:</b> with a high-deductible plan (bronze and catastrophic marketplace plans count from 2026), a family can put in $8,750 for 2026, deducted from income tax, and spend it tax-free on medical bills.</li>
+    <li><b>Trump accounts:</b> every child under 18 can have one from July 2026, up to $5,000 a year of family contributions; the $1,000 government seed is only for children born 2025–2028.</li>
+  </ul>
+  </div>
+  </div>
 </section>
 </main>
 <footer><div class="wrap">Estimates only, for planning: not tax, legal or accounting advice. Figures: IRS tax year 2026. Your log is private to your Claude account.</div></footer>
@@ -303,7 +373,7 @@ const SS_BASE=184500;
 const DUE=[['Q1','2026-04-15','Jan–Mar income'],['Q2','2026-06-15','Apr–May income'],['Q3','2026-09-15','Jun–Aug income'],['Q4','2027-01-15','Sep–Dec income']];
 const CATS={park:['Parking & tolls','both'],phone:['Phone & data plan','pct'],sup:['Supplies: bags, mounts, chargers','pct'],rep:['Repairs & maintenance','car'],tire:['Tires','car'],oil:['Oil changes','car'],ins:['Car insurance','car'],reg:['Registration & inspection','car'],wash:['Car washes','car'],health:['Health insurance premiums','health'],fees:['App, instant-pay & bank fees','pct'],equip:['Equipment: dash cam, cart, phone','pct'],prep:['Tax prep & tracking apps','pct'],loan:['Car loan interest & car property tax','bus'],oth:['Other business costs','pct']};
 const CAT_HINT={both:'Deductible under either car method, on top of the mileage rate.',pct:'Only the business share counts. Set the % you use it for the apps.',car:'Counts only under the actual-expense method (times your business-use %). The standard mileage rate already covers it.',health:'Self-employed health insurance is deducted on Schedule 1 if you weren\'t eligible for an employer plan.',bus:'The business-use share (from your odometer readings) is deductible even with the standard mileage rate.'};
-const DEFAULT_SET={status:'single',kids:0,w2:0,with:0,est:0,prior:0,priorHigh:false,odo0:'',odo1:'',commute:0,method:'standard',state:0,tips:true,home:0,apps:'Walmart Spark, Amazon Flex, DoorDash, Uber Eats, Instacart, Shipt, Roadie, Grubhub, Other'};
+const DEFAULT_SET={status:'single',kids:0,w2:0,with:0,est:0,prior:0,priorHigh:false,odo0:'',odo1:'',commute:0,method:'standard',state:0,tips:true,home:0,odc:0,careKids:0,care:0,healthYr:0,spousePlan:false,milRet:0,vaDis:0,apps:'Walmart Spark, Amazon Flex, DoorDash, Uber Eats, Instacart, Shipt, Roadie, Grubhub, Other'};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -357,7 +427,8 @@ function tax(s,x){
   const addl=seOn?0.009*Math.max(0,nese-Math.max(0,(st==='mfj'?250000:200000)-w2)):0;
   const se=ss+med, half=se/2;
   const healthDed=Math.min(x.health,Math.max(0,x.profit-half));
-  const agi=w2+x.profit-half-healthDed;
+  const mil=num(s.milRet);
+  const agi=w2+mil+x.profit-half-healthDed;
   let tipsDed=0;
   if(s.tips&&x.tips>0){tipsDed=Math.min(x.tips,25000,Math.max(0,x.profit));const over=Math.max(0,agi-(st==='mfj'?300000:150000));tipsDed=Math.max(0,tipsDed-Math.floor(over/1000)*100)}
   const tiPre=Math.max(0,agi-STD[st]-tipsDed);
@@ -366,13 +437,26 @@ function tax(s,x){
   const ti=Math.max(0,tiPre-qbiDed);
   const {t:inc,marg}=bracketTax(ti,st);
   const kids=Math.max(0,Math.floor(num(s.kids)));
-  let ctc=kids*2200; ctc=Math.max(0,ctc-Math.ceil(Math.max(0,agi-(st==='mfj'?400000:200000))/1000)*50);
-  const ctcN=Math.min(ctc,inc);
-  const earned=w2+Math.max(0,x.profit)-half;
+  const earned=Math.max(0,w2+x.profit-half);
+  /* child and dependent care credit (Form 2441), 2026 rates */
+  const ck=Math.max(0,Math.floor(num(s.careKids)));
+  const careExp=Math.min(num(s.care),ck>=2?6000:ck===1?3000:0,earned);
+  let cr=Math.max(35,50-Math.ceil(Math.max(0,agi-15000)/2000));
+  const cthr=st==='mfj'?150000:75000; if(agi>cthr)cr=Math.max(20,cr-Math.ceil((agi-cthr)/(st==='mfj'?4000:2000)));
+  const care=Math.min(careExp*cr/100,inc);
+  /* child tax credit + $500 credit for other dependents (Schedule 8812) */
+  const odcN=Math.max(0,Math.floor(num(s.odc)));
+  let ctc=kids*2200+odcN*500; ctc=Math.max(0,ctc-Math.ceil(Math.max(0,agi-(st==='mfj'?400000:200000))/1000)*50);
+  const ctcN=Math.min(ctc,inc-care);
   const actc=Math.max(0,Math.min(ctc-ctcN,kids*1700,0.15*(earned-2500)));
-  const fed=inc-ctcN+se+addl-actc;
+  /* earned income credit, 2026 (Rev. Proc. 2025-32) */
+  const ek=Math.min(3,kids), E=[[0.0765,664,0.0765],[0.34,4427,0.1598],[0.40,7316,0.2106],[0.45,8231,0.2106]][ek];
+  const pStart=ek===0?(st==='mfj'?18140:10860):(st==='mfj'?31160:23890);
+  const eicIncome=Math.max(agi,earned);
+  const eic=earned>0?Math.max(0,Math.min(earned*E[0],E[1])-Math.max(0,eicIncome-pStart)*E[2]):0;
+  const fed=inc-care-ctcN+se+addl-actc-eic;
   const state=num(s.state)/100*Math.max(0,x.profit);
-  return {nese,seOn,ss,med,addl,se,half,healthDed,agi,tipsDed,std:STD[st],qbiDed,ti,inc,marg,ctcN,actc,fed,state}}
+  return {nese,seOn,ss,med,addl,se,half,healthDed,agi,mil,tipsDed,std:STD[st],qbiDed,ti,inc,marg,care,ctcN,actc,eic,fed,state}}
 function compute(){
   const s=settings,g=sum(live());
   const span=num(s.odo1)-num(s.odo0);
@@ -382,7 +466,7 @@ function compute(){
   let car=std,used='standard';
   if(act!=null&&(s.method==='actual'||(s.method==='auto'&&act>std))){car=act;used='actual'}
   const gross=g.pay+g.tips, homeDed=Math.min(5*Math.min(300,num(s.home)),Math.max(0,gross-car-g.other)), profit=gross-car-g.other-homeDed;
-  const x={profit,tips:g.tips,health:g.health};
+  const x={profit,tips:g.tips,health:settings.spousePlan?0:g.health+num(settings.healthYr)};
   const R=tax(s,x), R0=tax(s,{profit:0,tips:0,health:0});
   const paid=num(s.with)+num(s.est);
   const gigTax=R.fed-R0.fed+R.state;
@@ -401,7 +485,7 @@ function renderTop(c){
   $('roSub').textContent=c.gross>0?`Set aside about ${money(c.gross?c.gigTax/c.gross*100:0)} of every $100 you earn on the apps.`:'Add your earnings and miles to see your estimate.';
   const need=Math.max(0,c.req-c.paid);
   $('roDue').innerHTML=next?(need>0?`Pay <b>${money(need)}</b> by ${esc(fmtDate(next[1]))} (${next[0]} estimate) to stay in the safe harbor.`:`You're covered through the ${next[0]} due date, ${esc(fmtDate(next[1]))}.`):'All 2026 estimate dates have passed: the rest is due with your return by April 15, 2027.';
-  const rows=[['Earned on the apps',money(c.gross)],['Business miles',c.g.miles.toLocaleString('en-US',{maximumFractionDigits:1})],['Car deduction ('+(c.used==='standard'?'mileage rate':'actual')+')',money(c.car)],['Net profit (Schedule C)',money(c.profit)],['Self-employment tax',money(c.R.se+c.R.addl),1],['Income tax after credits',money(c.R.inc-c.R.ctcN-c.R.actc)],['Gas: real cost per mile',c.cpm?money(c.cpm,1)+' vs '+money(RATE(today()),1)+' deducted':'Log 2 fill-ups with odometer']];
+  const rows=[['Earned on the apps',money(c.gross)],['Business miles',c.g.miles.toLocaleString('en-US',{maximumFractionDigits:1})],['Car deduction ('+(c.used==='standard'?'mileage rate':'actual')+')',money(c.car)],['Net profit (Schedule C)',money(c.profit)],['Self-employment tax',money(c.R.se+c.R.addl),1],['Income tax after credits',money(c.R.inc-c.R.care-c.R.ctcN-c.R.actc-c.R.eic)],['Gas: real cost per mile',c.cpm?money(c.cpm,1)+' vs '+money(RATE(today()),1)+' deducted':'Log 2 fill-ups with odometer']];
   $('strips').innerHTML=rows.map(r=>`<div class="strip${r[2]?' hot':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
   $('sampleNote').hidden=!isSample();
   $('taxHead').textContent=isSample()?'Your 2026 tax estimate (sample year shown)':'Your 2026 tax estimate';
@@ -417,24 +501,27 @@ function renderTax(c){
    ['Half of SE tax (deduction)','Sch 1 line 15',-R.half],
    ['Self-employed health insurance','Sch 1 line 17',-R.healthDed],
    ['W-2 wages','Form 1040 line 1a',num(settings.w2)],
+   ['Military retirement (taxable)','Form 1040 line 5b',R.mil],
    ['Adjusted gross income','Form 1040 line 11',R.agi,1],
    ['Standard deduction','Form 1040 line 12',-R.std],
    ['No tax on tips deduction','Schedule 1-A',-R.tipsDed],
    ['Qualified business income deduction','Form 8995',-R.qbiDed],
    ['Taxable income','Form 1040 line 15',R.ti,1],
    ['Income tax ('+Math.round(R.marg*100)+'% top bracket)','Form 1040 line 16',R.inc],
-   ['Child tax credit','Schedule 8812',-(R.ctcN+R.actc)],
+   ['Child and dependent care credit','Form 2441',-R.care],
+   ['Child tax credit and other dependents','Schedule 8812',-(R.ctcN+R.actc)],
+   ['Earned income credit','Schedule EIC',-R.eic],
    ['Additional Medicare tax','Form 8959',R.addl],
    ['Total federal tax','Form 1040 line 24',R.fed,1],
    ['Withholding and estimates paid','Lines 25–26',-c.paid],
-   [R.fed-c.paid>=0?'Still to pay':'Refund','',R.fed-c.paid,1]];
+   [R.fed-c.paid>=0?'Still to pay':'Refund','',Math.abs(R.fed-c.paid),1]];
   if(R.state)L.push(['State income tax (estimate)','State return',R.state]);
   $('taxT').tBodies[0].innerHTML=L.filter(r=>r[3]||r[2]).map(r=>`<tr${r[3]?' class="total"':''}><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${esc(money(r[2]))}</td></tr>`).join('');
   if(!R.seOn&&c.profit>0)$('taxT').tBodies[0].insertAdjacentHTML('beforeend','<tr><td colspan="3" class="hint">Net self-employment earnings under $400: no self-employment tax yet.</td></tr>');
   const mx=Math.max(c.std,c.act||0,1);
   $('method').innerHTML=`<div class="bar"><span>Standard rate</span><i style="width:${c.std/mx*100}%"></i><b>${money(c.std)}</b></div>`+
    (c.act==null?`<p class="hint">Add your January 1 and current odometer readings in My setup to compare the actual-expense method (business use = business miles ÷ all miles).</p>`:
-   `<div class="bar"><span>Actual costs</span><i class="r" style="width:${c.act/mx*100}%"></i><b>${money(c.act)}</b></div><p class="hint">Business use ${(c.busPct*100).toFixed(1)}% of ${c.span.toLocaleString()} miles. Actual here = (gas ${money(c.g.fuel)} + car costs ${money(c.g.car)}) × business use + parking, tolls${c.busAmt?', loan interest':''}; depreciation and loan interest are left out, so the true actual figure can be higher.</p>`)+
+   `<div class="bar"><span>Actual costs</span><i class="r" style="width:${c.act/mx*100}%"></i><b>${money(c.act)}</b></div><p class="hint">Business use ${(c.busPct*100).toFixed(1)}% of ${c.span.toLocaleString()} miles. Actual here = (gas ${money(c.g.fuel)} + car costs ${money(c.g.car)}) × business use + parking, tolls${c.busAmt?', loan interest':''}; depreciation is left out, so the true actual figure can be higher.</p>`)+
    `<p class="hint">Mileage: ${c.g.h1.toLocaleString('en-US',{maximumFractionDigits:1})} mi at 72.5¢ (Jan–Jun) + ${c.g.h2.toLocaleString('en-US',{maximumFractionDigits:1})} mi at 76¢ (Jul–Dec).${c.mpg?` Your car: ${c.mpg.toFixed(1)} mpg at ${money(c.ppg,1)} a gallon.`:''}</p>`;
   const t=today(),nxt=DUE.findIndex(d=>d[1]>=t);
   $('quarters').innerHTML=DUE.map((d,i)=>`<li class="${d[1]<t?'past':i===nxt?'next':''}"><b>${esc(fmtDate(d[1]))}</b><span>${d[0]} · ${d[2]}</span><span>${esc(money(c.req/4))}</span></li>`).join('');
@@ -460,7 +547,56 @@ function renderLog(){
   $('logT').tBodies[0].innerHTML=list.map(e=>{const [a,d,m]=desc(e);return `<tr><td>${esc(fmtDate(e.date))}</td><td><span class="tag">${TYPE[e.t]}</span></td><td>${esc(a)}</td><td>${esc(d)}</td><td class="n">${esc(m)}</td><td>${isSample()?'':`<button class="link" data-del="${esc(e.id)}" aria-label="Delete this entry">Delete</button>`}</td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No entries match.</td></tr>';
   $('logCount').textContent=isSample()?'Sample entries: save your first entry to start your own log.':`${list.length} of ${entries.length} entries shown.`;
 }
-function render(){const c=compute();renderTop(c);renderTax(c);renderLog()}
+/* ---------- what you need ---------- */
+const BILLS=[['rent','Rent or mortgage',1450],['carNote','Car payment',420],['carIns','Car insurance',165],['phone','Phone',85],['util','Electric, water, internet',260],['food','Groceries and household',650],['kids','Child care and kid costs',300],['health','Health insurance',0],['debt','Credit cards and loans',150],['subs','Subscriptions',40],['fun','Eating out, fun, gifts',200],['other','Everything else',150]];
+const SAVES=[['retire','Retirement (IRA, solo 401(k))',200],['invest','Investing (brokerage)',100],['efMonths','Emergency fund goal, months of bills',3],['efHave','Emergency fund saved so far',500],['efBy','Build the rest within, months',12]];
+const WORK=[['otherPay','Other take-home pay a month (W-2 job, spouse)',0],['days','Days you drive a week',5],['hourly','What you gross an hour on the apps',22],['wear','Tires, oil, repairs per mile (¢)',10],['weeks','Weeks you work a year',50]];
+const BDEF=Object.fromEntries([...BILLS,...SAVES,...WORK].map(f=>[f[0],f[2]]));
+const B=()=>({...BDEF,...(settings.budget||{})});
+function fieldHTML(list){return list.map(([k,l])=>`<label>${esc(l)}<input type="number" min="0" step="any" inputmode="decimal" id="b_${k}" data-b="${k}"></label>`).join('')}
+$('needBills').innerHTML=fieldHTML(BILLS);$('needSave').innerHTML=fieldHTML(SAVES);$('needWork').innerHTML=fieldHTML(WORK);
+function fillBudget(){const b=B();for(const k in BDEF){const el=$('b_'+k);if(el&&document.activeElement!==el)el.value=b[k]}}
+document.getElementById('v-need').addEventListener('input',e=>{const k=e.target.dataset.b;if(!k)return;settings.budget={...(settings.budget||{}),[k]:e.target.value};saveSettings()});
+function needCalc(c){
+  const b=B(),n=k=>Math.max(0,num(b[k]));
+  const bills=BILLS.reduce((a,[k])=>a+n(k),0);
+  const essentials=bills-n('fun')-n('subs');
+  const efGap=Math.max(0,n('efMonths')*essentials-n('efHave')), efMonthly=efGap/Math.max(1,n('efBy'));
+  const saving=n('retire')+n('invest')+efMonthly;
+  const va=Math.max(0,num(settings.vaDis)), otherPay=n('otherPay')+va;
+  const monthly=bills+saving, gap=Math.max(0,monthly-otherPay);
+  const real=c.gross>0&&c.g.miles>0&&!isSample();
+  const perMile=real?c.gross/c.g.miles:1.6;            /* gross per business mile */
+  const gasCpm=c.cpm??0.12, runCpm=gasCpm+n('wear')/100;
+  const tipShare=real&&c.gross?c.g.tips/c.gross:0.1;
+  const rate=0.76;
+  const R0=tax(settings,{profit:0,tips:0,health:0});
+  const parts=G=>{const mi=G/perMile,run=mi*runCpm,profit=G-mi*rate,R=tax(settings,{profit,tips:G*tipShare,health:0});const tx=R.fed-R0.fed+R.state;return {mi,run,tx,net:G-run-tx,R}};
+  let lo=0,hi=2e6;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(parts(m).net<gap*12)lo=m;else hi=m}
+  const G=hi,P=parts(G),wk=Math.max(1,n('weeks')),days=Math.max(1,n('days'));
+  return {otherPay,va,b,n,bills,essentials,efGap,efMonthly,saving,monthly,gap,G,P,perMile,runCpm,gasCpm,real,wk,days,hours:G/wk/Math.max(1,n('hourly'))}}
+function renderNeed(c){
+  const x=needCalc(c),{G,P}=x;
+  $('nBig').textContent=money(G);
+  $('nSub').textContent=`${money(G/12)} a month · ${money(G/x.wk)} a week · ${money(G/x.wk/x.days)} a day on ${x.days} days`;
+  const soFar=c.gross&&!isSample()?` You've grossed ${money(c.gross)} so far in 2026: ${Math.round(c.gross/G*100)}% of the year's target.`:'';
+  $('nDue').innerHTML=`About <b>${Math.round(x.hours)} hours</b> and <b>${Math.round(P.mi/x.wk).toLocaleString()} miles</b> a week at ${esc(money(x.n('hourly'),1))} an hour.`+esc(soFar);
+  const rows=[['Bills a month',money(x.bills)],['Saving and investing a month',money(x.saving)],[x.va?'Covered by other pay and VA disability':'Covered by other pay',money(Math.min(x.monthly,x.otherPay))],['Gas and wear a year',money(P.run)],[P.tx>=0?'Tax on the app income a year':'Credits the app income earns you',money(Math.abs(P.tx)),1],['Left for you after tax, a month',money(P.net/12)]];
+  $('nStrips').innerHTML=rows.map(r=>`<div class="strip${r[2]?' hot':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
+  const share=v=>G>0?v/G*100:0, billsY=Math.min(x.gap,Math.max(0,x.bills-x.otherPay))*12, saveY=x.gap*12-billsY;
+  const split=[['Taxes',share(P.tx),'r'],['Gas and wear',share(P.run),''],['Bills',share(billsY),''],['Saving',share(saveY),'']];
+  $('nSplit').innerHTML=split.map(([l,v,k])=>`<div class="bar"><span>${l}</span><i class="${k}" style="width:${Math.max(0,v)}%"></i><b>$${v.toFixed(0)}</b></div>`).join('');
+  const inc=G/12+x.otherPay,checks=[];
+  const housing=x.n('rent')/inc*100, car=(x.n('carNote')+x.n('carIns'))/inc*100, sav=x.saving/inc*100;
+  checks.push(`<b>Housing</b> is ${housing.toFixed(0)}% of your gross. Planners aim for 30% or less.`);
+  checks.push(`<b>Car payment and insurance</b> are ${car.toFixed(0)}% of gross. For a driver the car is a work tool, but above 15–20% it eats your profit per mile.`);
+  checks.push(`<b>Saving</b> is ${sav.toFixed(0)}% of gross. 15% for retirement is the usual long-run target; with no employer match, you're the match.`);
+  checks.push(`<b>Emergency fund:</b> ${money(x.efGap)} still to save (${money(x.efMonthly)} a month). Gig pay swings, so 3–6 months of essentials (${money(x.essentials)} a month) is the cushion.`);
+  checks.push(`<b>Every mile</b> grosses ${money(x.perMile,1)} and costs ${money(x.runCpm,1)} to drive, so ${money(x.perMile-x.runCpm,1)} a mile is left before tax.${x.real?'':' (Sample rates: they switch to yours once you log earnings and miles.)'}`);
+  $('nChecks').innerHTML=checks.map(t=>`<li>${t}</li>`).join('');
+  $('nSample').textContent=settings.budget?'':'Starting numbers are samples: type over them with yours. They save as you type.';
+}
+function render(){const c=compute();renderTop(c);renderTax(c);renderLog();renderNeed(c)}
 
 /* ---------- storage ---------- */
 function setState(){ $('saveState').textContent=mode==='db'?'Saved to your Claude account':'Saved in this browser only'}
@@ -493,8 +629,8 @@ async function connect(){
 
 /* ---------- forms ---------- */
 function fillApps(){const apps=String(settings.apps||'').split(',').map(s=>s.trim()).filter(Boolean);for(const s of document.querySelectorAll('select.apps')){const v=s.value;s.innerHTML=apps.map(a=>`<option>${esc(a)}</option>`).join('');if(apps.includes(v))s.value=v}}
-const SETF={sStatus:'status',sKids:'kids',sW2:'w2',sWith:'with',sEst:'est',sPrior:'prior',sPriorHigh:'priorHigh',sOdo0:'odo0',sOdo1:'odo1',sCommute:'commute',sMethod:'method',sState:'state',sTips:'tips',sHome:'home',sApps:'apps'};
-function fillSetup(){for(const [id,k] of Object.entries(SETF)){const el=$(id);if(document.activeElement===el)continue;if(el.type==='checkbox')el.checked=!!settings[k];else el.value=settings[k]??''}}
+const SETF={sStatus:'status',sKids:'kids',sW2:'w2',sWith:'with',sEst:'est',sPrior:'prior',sPriorHigh:'priorHigh',sOdo0:'odo0',sOdo1:'odo1',sCommute:'commute',sMethod:'method',sState:'state',sTips:'tips',sHome:'home',sOdc:'odc',sCareKids:'careKids',sCare:'care',sHealthYr:'healthYr',sSpousePlan:'spousePlan',sMilRet:'milRet',sVaDis:'vaDis',sApps:'apps'};
+function fillSetup(){fillBudget();for(const [id,k] of Object.entries(SETF)){const el=$(id);if(document.activeElement===el)continue;if(el.type==='checkbox')el.checked=!!settings[k];else el.value=settings[k]??''}}
 $('setupF').addEventListener('input',e=>{const k=SETF[e.target.id];if(!k)return;settings[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='apps')fillApps();saveSettings()});
 
 $('xCat').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');
@@ -532,7 +668,7 @@ $('copyCsv').addEventListener('click',async()=>{try{await navigator.clipboard.wr
   $('dlCsv').addEventListener('click',()=>go('mileage-log-2026.csv',mileCsv()));$('dlAll').addEventListener('click',()=>go('gig-tax-log-2026.csv',allCsv()))}catch(e){}})();
 
 /* ---------- views ---------- */
-const VIEWS=['add','log','tax','setup','guide'];
+const VIEWS=['add','log','tax','need','setup','guide'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'add';for(const x of VIEWS)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current');for(const a of document.querySelectorAll('nav a'))if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page')}
 addEventListener('hashchange',route);
 
