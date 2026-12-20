@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gig driver tax log</title>
+<meta name="claude:search" content="A personal tax log and estimator for 1099 delivery drivers on apps like Walmart Spark, Amazon Flex and DoorDash. Log business miles, earnings and tips, gas fill-ups and expenses; it works out the 2026 IRS mileage deduction, self-employment tax, income tax and the quarterly estimated payment. Steel-grey control-panel look with one large black readout. Also a mileage tracker, Schedule C helper and gig tax calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22282d);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#46505a,#a7b0b8);--line:light-dark(#b8c0c7,#39414a);--red:#e8251a;--field:light-dark(#ffffff,#101315);--black:#0b0d0f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(26px,4vw,34px)}h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:12px}h3{font-size:19px;margin:22px 0 8px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+pre,.scroll{overflow-x:auto}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between;padding-top:18px;padding-bottom:14px}
+.top p{margin:0;color:var(--mute);font-size:14px}
+#saveState{font-size:13px;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:14px;padding-bottom:18px}
+.readout{background:var(--black);color:#fff;padding:22px;border-radius:6px;display:flex;flex-direction:column;gap:10px}
+.readout .lbl{font-size:14px;color:#c9d0d6}
+.readout .big{font-size:clamp(44px,7vw,72px);letter-spacing:-.01em}
+.readout .due{border-top:1px solid #333a40;padding-top:12px;font-size:15px}
+.readout .due b{color:#ff5a4f}
+.strips{display:grid;gap:6px;align-content:start}
+.strip{display:flex;justify-content:space-between;gap:12px;align-items:baseline;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 14px}
+.strip span{color:var(--mute);font-size:14px}.strip b{font-family:"Inter Tight",sans-serif;font-size:21px;font-variant-numeric:tabular-nums;text-align:end}
+.strip.hot{border-color:var(--red)}.strip.hot b{color:var(--red)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:13px 14px;font-weight:600;font-size:15px;color:var(--mute);border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--red)}
+main section{padding:24px 0 56px}
+main section[hidden]{display:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.seg button{flex:1 1 120px}
+button,.btn{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.on,button.go{background:var(--black);color:#fff;border-color:var(--black)}
+:root[data-theme=dark] button.on,:root[data-theme=dark] button.go{background:#eef1f3;color:#0b0d0f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.on,:root:not([data-theme=light]) button.go{background:#eef1f3;color:#0b0d0f}}
+button.link{background:none;border:0;min-height:36px;padding:0 6px;color:var(--red);text-decoration:underline}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px 14px;background:var(--panel);padding:18px;border-radius:6px}
+form[hidden]{display:none}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+label small,.hint{font-weight:400;color:var(--mute);font-size:13px}
+input,select,textarea{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink);width:100%}
+input[type=checkbox]{width:22px;min-height:22px;height:22px}
+.check{display:flex;gap:10px;align-items:center;font-weight:500}
+.full{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{font-size:14px;color:var(--mute);min-height:20px}
+.note{background:var(--panel);border-left:4px solid var(--red);padding:12px 14px;border-radius:4px;font-size:15px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:end;white-space:nowrap}
+tr.total td{font-weight:700;border-top:2px solid var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:28px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar i{display:block;height:26px;background:var(--black);border-radius:3px}
+:root[data-theme=dark] .bar i{background:#eef1f3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar i{background:#eef1f3}}
+.bar i.r{background:var(--red)}
+.bar b{text-align:end}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.steps li{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:4px}
+.steps li.past{color:var(--mute)}.steps li.next{border-color:var(--red);border-width:2px}
+.guide p,.guide li{max-width:70ch}
+.guide li{margin-bottom:6px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 7px;border-radius:3px;background:var(--panel)}
+footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(--mute)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.steps li{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div><h1>Gig driver tax log · 2026</h1><p>Miles, earnings, gas and expenses for Spark, Flex and the other apps, turned into a tax estimate.</p></div>
+    <span id="saveState">Loading your log…</span>
+  </div>
+  <div class="wrap hero">
+    <div class="readout" aria-live="polite">
+      <span class="lbl" id="roLbl">Estimated federal tax still to pay for 2026</span>
+      <span class="big" id="roBig">$0</span>
+      <span id="roSub">Add your earnings and miles to see your estimate.</span>
+      <div class="due" id="roDue"></div>
+    </div>
+    <div class="strips" id="strips"></div>
+  </div>
+</header>
+
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#add">Add entry</a><a href="#log">Log</a><a href="#tax">Tax estimate</a><a href="#setup">My setup</a><a href="#guide">Tax guide</a>
+</div></nav>
+
+<main class="wrap">
+<section id="v-add">
+  <h2>Add an entry</h2>
+  <div class="seg" role="group" aria-label="Entry type">
+    <button type="button" data-f="trip" class="on">Miles driven</button>
+    <button type="button" data-f="earn">Earnings</button>
+    <button type="button" data-f="gas">Gas fill-up</button>
+    <button type="button" data-f="exp">Expense</button>
+  </div>
+
+  <form id="f-trip" data-t="trip">
+    <label>Date<input type="date" id="tDate" required></label>
+    <label>App<select id="tApp" class="apps"></select></label>
+    <label>Odometer at start<input type="number" id="tStart" inputmode="decimal" step="0.1" min="0"></label>
+    <label>Odometer at end<input type="number" id="tEnd" inputmode="decimal" step="0.1" min="0"></label>
+    <label>Business miles<small>Filled in from the odometer, or type it</small><input type="number" id="tMiles" inputmode="decimal" step="0.1" min="0" required></label>
+    <label class="full">Where and why<small>The IRS wants the business purpose: e.g. "Walmart store 1234, 3 orders, 5 drops"</small><input type="text" id="tNote" maxlength="140"></label>
+    <div class="full row"><button class="go">Save miles</button><span class="msg" id="tMsg"></span></div>
+  </form>
+
+  <form id="f-earn" data-t="earn" hidden>
+    <label>Date<input type="date" id="eDate" required></label>
+    <label>App<select id="eApp" class="apps"></select></label>
+    <label>Pay (base + incentives)<input type="number" id="ePay" inputmode="decimal" step="0.01" min="0" required></label>
+    <label>Customer tips<input type="number" id="eTips" inputmode="decimal" step="0.01" min="0" value="0"></label>
+    <label class="full">Note<input type="text" id="eNote" maxlength="140" placeholder="e.g. Weekly payout, 4 blocks"></label>
+    <div class="full row"><button class="go">Save earnings</button><span class="msg" id="eMsg"></span></div>
+  </form>
+
+  <form id="f-gas" data-t="gas" hidden>
+    <label>Date<input type="date" id="gDate" required></label>
+    <label>Gallons<input type="number" id="gGal" inputmode="decimal" step="0.001" min="0" required></label>
+    <label>Total paid<input type="number" id="gAmt" inputmode="decimal" step="0.01" min="0" required></label>
+    <label>Odometer<small>Optional: gives you real miles per gallon</small><input type="number" id="gOdo" inputmode="decimal" step="0.1" min="0"></label>
+    <div class="full row"><button class="go">Save fill-up</button><span class="msg" id="gMsg"></span></div>
+  </form>
+
+  <form id="f-exp" data-t="exp" hidden>
+    <label>Date<input type="date" id="xDate" required></label>
+    <label>Kind<select id="xCat"></select></label>
+    <label>Amount<input type="number" id="xAmt" inputmode="decimal" step="0.01" min="0" required></label>
+    <label id="xPctL">Business use %<small>Phone: the share used for the apps</small><input type="number" id="xPct" inputmode="numeric" min="0" max="100" value="100"></label>
+    <label class="full">Note<input type="text" id="xNote" maxlength="140"></label>
+    <p class="full hint" id="xHint"></p>
+    <div class="full row"><button class="go">Save expense</button><span class="msg" id="xMsg"></span></div>
+  </form>
+
+  <div class="note" id="sampleNote" hidden>You're looking at a sample year (Jan–Oct monthly totals plus one detailed November week) so you can see how it works. It disappears as soon as you save your first entry; nothing of it is saved.</div>
+</section>
+
+<section id="v-log" hidden>
+  <h2>Your log</h2>
+  <div class="row" style="margin-bottom:12px">
+    <label>Show<select id="lType"><option value="">Everything</option><option value="trip">Miles</option><option value="earn">Earnings</option><option value="gas">Gas</option><option value="exp">Expenses</option></select></label>
+    <label>Month<select id="lMonth"></select></label>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+    <button type="button" id="copyCsv">Copy mileage log (CSV)</button>
+    <button type="button" id="dlCsv" hidden>Download mileage log</button>
+    <button type="button" id="dlAll" hidden>Download everything</button>
+    <button type="button" id="undo" hidden>Undo delete</button>
+    <span class="msg" id="lMsg"></span>
+  </div>
+  <div class="scroll"><table class="stack" id="logT"><thead><tr><th>Date</th><th>Type</th><th>App / kind</th><th>Details</th><th class="n">Amount</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="hint" id="logCount"></p>
+</section>
+
+<section id="v-tax" hidden>
+  <h2 id="taxHead">Your 2026 tax estimate</h2>
+  <div class="cols">
+    <div>
+      <h3>From earnings to tax</h3>
+      <div class="scroll"><table id="taxT"><thead><tr><th>Line</th><th>Goes on</th><th class="n">Amount</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div>
+      <h3>Car: which method saves more</h3>
+      <div id="method"></div>
+      <h3>Pay the IRS on time</h3>
+      <ol class="steps" id="quarters"></ol>
+      <p class="hint" id="safe"></p>
+      <h3>By app</h3>
+      <div class="scroll"><table class="stack" id="appT"><thead><tr><th>App</th><th class="n">Earned</th><th class="n">Miles</th><th class="n">Per mile</th></tr></thead><tbody></tbody></table></div>
+      <h3>Schedule C, Part IV (your car)</h3>
+      <div id="partIV"></div>
+    </div>
+  </div>
+  <p class="note">This is an estimate built from IRS 2026 figures, not tax advice. Federal only, plus an optional state rate. Use it to set money aside and plan your estimated payments; confirm the final numbers with tax software or a tax pro.</p>
+</section>
+
+<section id="v-setup" hidden>
+  <h2>My setup</h2>
+  <form id="setupF" onsubmit="return false">
+    <label>Filing status<select id="sStatus"><option value="single">Single</option><option value="mfj">Married filing jointly</option><option value="hoh">Head of household</option></select></label>
+    <label>Children under 17<small>For the child tax credit</small><input type="number" id="sKids" min="0" max="12" inputmode="numeric"></label>
+    <label>W-2 wages this year<small>Yours (and your spouse's if filing jointly)</small><input type="number" id="sW2" min="0" step="1" inputmode="decimal"></label>
+    <label>Federal tax withheld from W-2s<input type="number" id="sWith" min="0" step="1" inputmode="decimal"></label>
+    <label>Estimated payments made for 2026<input type="number" id="sEst" min="0" step="1" inputmode="decimal"></label>
+    <label>Last year's total tax<small>Form 1040 line 24 (2025): for the safe harbor</small><input type="number" id="sPrior" min="0" step="1" inputmode="decimal"></label>
+    <label class="check full"><input type="checkbox" id="sPriorHigh"> Last year's AGI was over $150,000 ($75,000 if married filing separately)</label>
+    <label>Odometer on Jan 1, 2026<input type="number" id="sOdo0" min="0" step="0.1" inputmode="decimal"></label>
+    <label>Odometer now (or Dec 31)<input type="number" id="sOdo1" min="0" step="0.1" inputmode="decimal"></label>
+    <label>Commuting miles<small>Home to first pickup, if your home isn't your main place of business</small><input type="number" id="sCommute" min="0" step="0.1" inputmode="decimal"></label>
+    <label>Car method<select id="sMethod"><option value="standard">Standard mileage rate</option><option value="actual">Actual expenses</option><option value="auto">Whichever is higher</option></select></label>
+    <label>State income tax %<small>Texas, Florida and others: 0</small><input type="number" id="sState" min="0" max="15" step="0.01" inputmode="decimal"></label>
+    <label>Home office sq ft<small>Only a space used regularly and only for the business (max 300)</small><input type="number" id="sHome" min="0" max="300" step="1" inputmode="numeric"></label>
+    <label class="check full"><input type="checkbox" id="sTips"> My tips count for the "no tax on tips" deduction (goods delivery is on the Treasury list)</label>
+    <label class="full">My apps<small>Comma separated</small><input type="text" id="sApps"></label>
+  </form>
+  <p class="msg" id="sMsg"></p>
+</section>
+
+<section id="v-guide" class="guide" hidden>
+  <h2>The tax rules that matter for delivery drivers</h2>
+  <div class="cols">
+  <div>
+  <h3>1. Every business mile is worth 72.5¢ to 76¢</h3>
+  <p>For 2026 the IRS rate is <b>72.5¢ a mile for January to June</b> and <b>76¢ a mile from July 1</b> (mid-year increase for fuel prices). The app applies the right rate to each trip by its date. Count the miles you drive to the store or warehouse to start an order or block, between pickups and drops, and back. Driving from home to your first pickup is commuting unless your home is your main place of business (IRS Publication 463), so keep it separate if that applies to you.</p>
+  <p>Write it down at or near the time: date, miles, where and why. A log made at tax time from memory is the first thing an auditor throws out. Snap your odometer on January 1 and December 31.</p>
+  <h3>2. Gas is already inside the mileage rate</h3>
+  <p>With the standard rate you <b>can't also deduct gas</b>, oil, repairs, tires, insurance or depreciation: the rate covers them. Parking and tolls are extra under either method. Logging gas still pays: it shows your real cost per mile (often a fraction of what the IRS lets you deduct) and lets you compare the actual-expense method.</p>
+  <p>Pick the standard rate in the first year you use the car for the apps to keep the freedom to switch later. Once you've used actual expenses with accelerated depreciation on that car, you can't go back to the standard rate for it.</p>
+  <h3>3. Self-employment tax: the one people miss</h3>
+  <p>No employer pays half your Social Security and Medicare, so you pay both: <b>15.3% on 92.35% of your net profit</b> (12.4% Social Security up to $184,500 of combined wages and self-employment earnings in 2026, plus 2.9% Medicare on all of it). It applies once net self-employment earnings reach $400, even if you owe no income tax. Half of it is deductible.</p>
+  <h3>4. New deductions from the 2025 tax law</h3>
+  <ul>
+    <li><b>No tax on tips:</b> up to $25,000 of qualified tips off your taxable income (Schedule 1-A), 2025–2028. "Goods delivery people" are on the Treasury's list. For the self-employed it can't exceed your net profit, it phases out above $150,000 of income ($300,000 joint), and self-employment tax still applies to tips.</li>
+    <li><b>Qualified business income (QBI):</b> 20% of your net profit after the self-employment adjustments, now permanent, with a $400 minimum from 2026 if your QBI is at least $1,000 (Form 8995).</li>
+    <li><b>Child tax credit:</b> $2,200 per child under 17 for 2026; up to $1,700 of it can come back as a refund.</li>
+  </ul>
+  </div>
+  <div>
+  <h3>5. Pay as you go: quarterly estimates</h3>
+  <p>If you'll owe $1,000 or more, the IRS expects payments during the year: <b>April 15, June 15, September 15 and January 15, 2027</b> for 2026. You avoid the underpayment penalty if what you've paid covers 90% of this year's tax or 100% of last year's (110% if last year's income was over $150,000). Pay at <a href="https://www.irs.gov/payments/direct-pay">irs.gov/payments/direct-pay</a> and choose "Estimated tax" and Form 1040-ES. If you have a W-2 job, raising your withholding on a new W-4 counts too, whenever it's taken out.</p>
+  <h3>6. The forms coming in January</h3>
+  <p>Apps send a <b>1099-NEC</b> when they pay you $2,000 or more for 2026 (up from $600), or a <b>1099-K</b> above $20,000 and 200 payments. Every dollar is taxable even if no form comes. Check each app's tax section in January and match its totals against your log. Report the gross, including any fees the app took out, then deduct the fees.</p>
+  <h3>7. Where it lands on your return</h3>
+  <ul>
+    <li><b>Schedule C:</b> line 1 gross pay and tips, line 9 car expenses, lines 22–27 supplies, phone and other, line 31 net profit, Part IV your miles.</li>
+    <li><b>Schedule SE:</b> self-employment tax. <b>Schedule 1:</b> half of it (line 15) and self-employed health insurance (line 17).</li>
+    <li><b>Schedule 1-A:</b> tips. <b>Form 8995:</b> QBI. <b>Schedule 8812:</b> child tax credit.</li>
+  </ul>
+  <h3>8. Worth a look, not calculated here</h3>
+  <ul>
+    <li>The Earned Income Tax Credit: with a child and moderate income it can be large. Try the IRS EITC Assistant.</li>
+    <li>A SEP-IRA or solo 401(k) cuts income tax (not self-employment tax) on money you save for retirement.</li>
+    <li>Keep your 1099s, app statements, this log and receipts for at least 3 years.</li>
+  </ul>
+  </div>
+  </div>
+  <h2 style="margin-top:34px">Legal edges most drivers leave on the table</h2>
+  <div class="cols">
+  <div>
+  <h3>Deductions people forget</h3>
+  <ul>
+    <li><b>Instant-pay and cash-out fees</b>, bank fees on a business account, and any fee an app takes before paying you. Report the gross, deduct the fee.</li>
+    <li><b>Car loan interest and your county's car property tax</b> (business share). These are deductible <i>on top of</i> the standard mileage rate for the self-employed (Pub 463). Registration fees and insurance are not: the rate covers them.</li>
+    <li><b>The personal share of new-car loan interest</b>: from 2025 to 2028, up to $10,000 a year for a new car assembled in the U.S., phasing out above $100,000 of income ($200,000 joint). Business share goes on Schedule C; the rest here.</li>
+    <li><b>Equipment</b>: insulated bags, a hand truck or cart for Flex blocks, phone mount, chargers, dash cam, and the business share of the phone itself.</li>
+    <li><b>Your own miles, not the app's.</b> App mileage often counts only the paid legs. Driving to the store or warehouse, between orders, repositioning toward a busy zone and the drive home after your last drop are business miles if you're working; track them yourself.</li>
+    <li><b>Tax prep and tracking apps</b>: the share for your Schedule C.</li>
+    <li><b>Self-employed health insurance</b> (Schedule 1), and from 2026 bronze and catastrophic marketplace plans count as HSA-eligible, so an HSA can add a deduction.</li>
+  </ul>
+  <h3>Bigger moves (check each with a tax pro)</h3>
+  <ul>
+    <li><b>Home office:</b> a space used regularly and only for the business (scheduling, records, bookkeeping) gives $5 a square foot up to 300 sq ft with the simplified method. If it makes your home your main place of business, the drive from home to your first pickup stops being commuting (Rev. Rul. 99-7). It has to be true: a corner of the couch doesn't count.</li>
+    <li><b>Retirement accounts:</b> a solo 401(k) lets you put away up to $24,500 for 2026 as the "employee" plus about 20% of net profit as the "employer"; a SEP-IRA or traditional IRA can still be opened and funded until you file. It lowers income tax, not self-employment tax.</li>
+    <li><b>Child care so you can work:</b> daycare while you drive can earn the child and dependent care credit (Form 2441), larger from 2026. Married couples both need earned income.</li>
+    <li><b>Earned Income Tax Credit:</b> with one child it can be worth thousands; self-employment profit counts as earned income.</li>
+    <li><b>Penalty relief:</b> if most of your money came late in the year, the annualized method on Form 2210 can shrink or erase an underpayment penalty.</li>
+  </ul>
+  </div>
+  <div>
+  <h3>What drivers warn each other about</h3>
+  <ul>
+    <li><b>Gas and mileage together</b>: pick one method. Claiming both is the most common mistake and an easy audit flag.</li>
+    <li><b>"Write off a big SUV"</b> videos: Section 179 and 100% bonus depreciation on a heavy vehicle need over 50% business use, lock you out of the standard rate for that car, and get clawed back if business use drops. For most drivers the 72.5–76¢ rate wins.</li>
+    <li><b>100% business use of your only car</b>: not believable, and you'll need the odometer readings to prove your percentage.</li>
+    <li><b>Food, coffee, clothes, car payments</b> (the principal) and traffic tickets are not deductible. Neither are gym fees or a "hire my toddler" plan.</li>
+    <li><b>Waiting for a 1099</b>: income under the form threshold is still taxable, and the IRS matches the forms that are sent against your return.</li>
+    <li><b>Skipping quarterly payments</b>: the surprise bill in April plus the penalty. Move your set-aside percentage into a separate savings account every payout.</li>
+  </ul>
+  <p class="note">"Loopholes" here means rules Congress wrote on purpose. Anything that needs a made-up log, a fake business purpose or unreported cash isn't a loophole; it's what the IRS penalties (20% accuracy penalty, up to 75% for fraud) exist for.</p>
+  <p class="hint">Sources: IRS Notice 2026-10 and Announcement 2026-11 (mileage), Rev. Proc. 2025-32 (2026 brackets and standard deduction), SSA 2026 wage base, Treasury final regulations on qualified tips (April 2026), Publication 463 and 535, Form 1040-ES instructions.</p>
+  </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">Estimates only, for planning: not tax, legal or accounting advice. Figures: IRS tax year 2026. Your log is private to your Claude account.</div></footer>
+
+<script>
+{
+const YEAR='2026';
+const RATE=d=>d<'2026-07-01'?0.725:0.76;
+const BR={single:[[12400,.10],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[640600,.35],[Infinity,.37]],
+ mfj:[[24800,.10],[100800,.12],[211400,.22],[403550,.24],[512450,.32],[768700,.35],[Infinity,.37]],
+ hoh:[[17700,.10],[67450,.12],[105700,.22],[201750,.24],[256200,.32],[640600,.35],[Infinity,.37]]};
+const STD={single:16100,mfj:32200,hoh:24150};
+const SS_BASE=184500;
+const DUE=[['Q1','2026-04-15','Jan–Mar income'],['Q2','2026-06-15','Apr–May income'],['Q3','2026-09-15','Jun–Aug income'],['Q4','2027-01-15','Sep–Dec income']];
+const CATS={park:['Parking & tolls','both'],phone:['Phone & data plan','pct'],sup:['Supplies: bags, mounts, chargers','pct'],rep:['Repairs & maintenance','car'],tire:['Tires','car'],oil:['Oil changes','car'],ins:['Car insurance','car'],reg:['Registration & inspection','car'],wash:['Car washes','car'],health:['Health insurance premiums','health'],fees:['App, instant-pay & bank fees','pct'],equip:['Equipment: dash cam, cart, phone','pct'],prep:['Tax prep & tracking apps','pct'],loan:['Car loan interest & car property tax','bus'],oth:['Other business costs','pct']};
+const CAT_HINT={both:'Deductible under either car method, on top of the mileage rate.',pct:'Only the business share counts. Set the % you use it for the apps.',car:'Counts only under the actual-expense method (times your business-use %). The standard mileage rate already covers it.',health:'Self-employed health insurance is deducted on Schedule 1 if you weren\'t eligible for an employer plan.',bus:'The business-use share (from your odometer readings) is deductible even with the standard mileage rate.'};
+const DEFAULT_SET={status:'single',kids:0,w2:0,with:0,est:0,prior:0,priorHigh:false,odo0:'',odo1:'',commute:0,method:'standard',state:0,tips:true,home:0,apps:'Walmart Spark, Amazon Flex, DoorDash, Uber Eats, Instacart, Shipt, Roadie, Grubhub, Other'};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=(n,c)=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:c?2:0,maximumFractionDigits:c?2:0});
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmtDate=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+
+let entries=[],settings={...DEFAULT_SET},col=null,mode='local',lastDeleted=null;
+const LS='gigtax.v1';
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'{}');entries=Array.isArray(d.entries)?d.entries:[];settings={...DEFAULT_SET,...(d.settings||{})}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({entries,settings}))}catch(e){}}
+
+/* sample week, shown only while the log is empty; never saved */
+const SAMPLE=[
+ {id:'s1',t:'trip',date:'2026-11-16',app:'Walmart Spark',mi:42.6,note:'Walmart store, 3 batched orders, 7 drops'},
+ {id:'s2',t:'trip',date:'2026-11-17',app:'Amazon Flex',mi:61.2,note:'Delivery station, 4-hour block, 38 packages'},
+ {id:'s3',t:'trip',date:'2026-11-18',app:'DoorDash',mi:28.4,note:'Dinner shift, 9 orders'},
+ {id:'s4',t:'earn',date:'2026-11-20',app:'Walmart Spark',pay:118.5,tips:41,note:'Weekly payout'},
+ {id:'s5',t:'earn',date:'2026-11-20',app:'Amazon Flex',pay:112,tips:0,note:'Block pay'},
+ {id:'s6',t:'earn',date:'2026-11-20',app:'DoorDash',pay:54.25,tips:47.5,note:'Weekly payout'},
+ {id:'s7',t:'gas',date:'2026-11-17',gal:11.42,amt:31.37,odo:48210},
+ {id:'s8',t:'gas',date:'2026-11-21',gal:10.96,amt:30.03,odo:48529},
+ {id:'s9',t:'exp',date:'2026-11-01',cat:'phone',amt:65,pct:60,note:'Monthly plan'},
+ {id:'s10',t:'exp',date:'2026-11-18',cat:'park',amt:6,pct:100,note:'Toll road'},
+ ...Array.from({length:10},(_,i)=>{const m=String(i+1).padStart(2,'0'),d=`2026-${m}-28`;return [
+  {id:'sm'+m+'a',t:'trip',date:d,app:'Walmart Spark',mi:760+i*12,note:'Month total from daily log'},
+  {id:'sm'+m+'b',t:'trip',date:d,app:'Amazon Flex',mi:540+i*8,note:'Month total from daily log'},
+  {id:'sm'+m+'c',t:'earn',date:d,app:'Walmart Spark',pay:1040+i*15,tips:330,note:'Month of payouts'},
+  {id:'sm'+m+'d',t:'earn',date:d,app:'Amazon Flex',pay:880+i*10,tips:0,note:'Month of payouts'}]}).flat()];
+const live=()=>entries.length?entries:SAMPLE;
+const isSample=()=>!entries.length;
+
+/* ---------- the math ---------- */
+function bracketTax(ti,st){let t=0,prev=0,marg=BR[st][0][1];for(const [top,r] of BR[st]){if(ti>prev){t+=(Math.min(ti,top)-prev)*r;marg=r}prev=top}return {t,marg}}
+function sum(list){
+  const g={bus:0,pay:0,tips:0,miles:0,mileDed:0,h1:0,h2:0,fuel:0,gal:0,car:0,park:0,other:0,health:0,apps:{}};
+  const A=n=>g.apps[n]||(g.apps[n]={earn:0,mi:0});
+  for(const e of list){ if(!e.date||!e.date.startsWith(YEAR))continue;
+    if(e.t==='trip'){g.miles+=e.mi;g.mileDed+=e.mi*RATE(e.date);if(e.date<'2026-07-01')g.h1+=e.mi;else g.h2+=e.mi;A(e.app).mi+=e.mi}
+    else if(e.t==='earn'){g.pay+=e.pay;g.tips+=e.tips;A(e.app).earn+=e.pay+e.tips}
+    else if(e.t==='gas'){g.fuel+=e.amt;g.gal+=e.gal}
+    else if(e.t==='exp'){const k=(CATS[e.cat]||CATS.oth)[1];
+      if(k==='both')g.park+=e.amt; else if(k==='bus')g.bus+=e.amt; else if(k==='car')g.car+=e.amt; else if(k==='health')g.health+=e.amt; else g.other+=e.amt*(e.pct??100)/100}}
+  return g}
+function tax(s,x){
+  const st=s.status, w2=num(s.w2);
+  const nese=Math.max(0,x.profit)*0.9235, seOn=nese>=400;
+  const ss=seOn?0.124*Math.min(nese,Math.max(0,SS_BASE-w2)):0, med=seOn?0.029*nese:0;
+  const addl=seOn?0.009*Math.max(0,nese-Math.max(0,(st==='mfj'?250000:200000)-w2)):0;
+  const se=ss+med, half=se/2;
+  const healthDed=Math.min(x.health,Math.max(0,x.profit-half));
+  const agi=w2+x.profit-half-healthDed;
+  let tipsDed=0;
+  if(s.tips&&x.tips>0){tipsDed=Math.min(x.tips,25000,Math.max(0,x.profit));const over=Math.max(0,agi-(st==='mfj'?300000:150000));tipsDed=Math.max(0,tipsDed-Math.floor(over/1000)*100)}
+  const tiPre=Math.max(0,agi-STD[st]-tipsDed);
+  const qbi=Math.max(0,x.profit-half-healthDed);
+  let qbiDed=0.2*qbi; if(qbi>=1000)qbiDed=Math.max(qbiDed,400); qbiDed=Math.min(qbiDed,0.2*tiPre);
+  const ti=Math.max(0,tiPre-qbiDed);
+  const {t:inc,marg}=bracketTax(ti,st);
+  const kids=Math.max(0,Math.floor(num(s.kids)));
+  let ctc=kids*2200; ctc=Math.max(0,ctc-Math.ceil(Math.max(0,agi-(st==='mfj'?400000:200000))/1000)*50);
+  const ctcN=Math.min(ctc,inc);
+  const earned=w2+Math.max(0,x.profit)-half;
+  const actc=Math.max(0,Math.min(ctc-ctcN,kids*1700,0.15*(earned-2500)));
+  const fed=inc-ctcN+se+addl-actc;
+  const state=num(s.state)/100*Math.max(0,x.profit);
+  return {nese,seOn,ss,med,addl,se,half,healthDed,agi,tipsDed,std:STD[st],qbiDed,ti,inc,marg,ctcN,actc,fed,state}}
+function compute(){
+  const s=settings,g=sum(live());
+  const span=num(s.odo1)-num(s.odo0);
+  const busPct=(s.odo0!==''&&s.odo1!==''&&span>0&&span>=g.miles)?g.miles/span:null;
+  const busAmt=busPct==null?0:g.bus*busPct;
+  const std=g.mileDed+g.park+busAmt, act=busPct==null?null:(g.fuel+g.car)*busPct+g.park+busAmt;
+  let car=std,used='standard';
+  if(act!=null&&(s.method==='actual'||(s.method==='auto'&&act>std))){car=act;used='actual'}
+  const gross=g.pay+g.tips, homeDed=Math.min(5*Math.min(300,num(s.home)),Math.max(0,gross-car-g.other)), profit=gross-car-g.other-homeDed;
+  const x={profit,tips:g.tips,health:g.health};
+  const R=tax(s,x), R0=tax(s,{profit:0,tips:0,health:0});
+  const paid=num(s.with)+num(s.est);
+  const gigTax=R.fed-R0.fed+R.state;
+  /* miles per gallon from fill-ups with odometer */
+  const f=live().filter(e=>e.t==='gas'&&e.odo>0&&e.date.startsWith(YEAR)).sort((a,b)=>a.odo-b.odo);
+  let mpg=null; if(f.length>1){const gal=f.slice(1).reduce((a,e)=>a+e.gal,0);if(gal>0)mpg=(f[f.length-1].odo-f[0].odo)/gal}
+  const ppg=g.gal>0?g.fuel/g.gal:null, cpm=(mpg&&ppg)?ppg/mpg:null;
+  const prior=num(s.prior), req=Math.min(0.9*R.fed,prior>0?prior*(s.priorHigh?1.1:1):Infinity);
+  return {homeDed,busAmt,g,busPct,span,std,act,car,used,gross,profit,R,R0,paid,gigTax,mpg,ppg,cpm,req:Math.max(0,req)}}
+
+/* ---------- rendering ---------- */
+function renderTop(c){
+  const bal=c.R.fed-c.paid, next=DUE.find(d=>d[1]>=today());
+  $('roLbl').textContent=bal>=0?'Estimated federal tax still to pay for 2026':'Estimated federal refund for 2026';
+  $('roBig').textContent=money(Math.abs(bal));
+  $('roSub').textContent=c.gross>0?`Set aside about ${money(c.gross?c.gigTax/c.gross*100:0)} of every $100 you earn on the apps.`:'Add your earnings and miles to see your estimate.';
+  const need=Math.max(0,c.req-c.paid);
+  $('roDue').innerHTML=next?(need>0?`Pay <b>${money(need)}</b> by ${esc(fmtDate(next[1]))} (${next[0]} estimate) to stay in the safe harbor.`:`You're covered through the ${next[0]} due date, ${esc(fmtDate(next[1]))}.`):'All 2026 estimate dates have passed: the rest is due with your return by April 15, 2027.';
+  const rows=[['Earned on the apps',money(c.gross)],['Business miles',c.g.miles.toLocaleString('en-US',{maximumFractionDigits:1})],['Car deduction ('+(c.used==='standard'?'mileage rate':'actual')+')',money(c.car)],['Net profit (Schedule C)',money(c.profit)],['Self-employment tax',money(c.R.se+c.R.addl),1],['Income tax after credits',money(c.R.inc-c.R.ctcN-c.R.actc)],['Gas: real cost per mile',c.cpm?money(c.cpm,1)+' vs '+money(RATE(today()),1)+' deducted':'Log 2 fill-ups with odometer']];
+  $('strips').innerHTML=rows.map(r=>`<div class="strip${r[2]?' hot':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
+  $('sampleNote').hidden=!isSample();
+  $('taxHead').textContent=isSample()?'Your 2026 tax estimate (sample year shown)':'Your 2026 tax estimate';
+}
+function renderTax(c){
+  const R=c.R,L=[
+   ['Gross pay and tips','Sch C line 1',c.gross],
+   ['Car expenses ('+(c.used==='standard'?'standard mileage':'actual')+')','Sch C line 9',-c.car],
+   ['Phone, supplies, fees, other (business share)','Sch C lines 22–27',-c.g.other],
+   ['Home office (simplified, $5 a sq ft)','Sch C line 30',-c.homeDed],
+   ['Net profit','Sch C line 31',c.profit,1],
+   ['Self-employment tax','Schedule SE',R.se],
+   ['Half of SE tax (deduction)','Sch 1 line 15',-R.half],
+   ['Self-employed health insurance','Sch 1 line 17',-R.healthDed],
+   ['W-2 wages','Form 1040 line 1a',num(settings.w2)],
+   ['Adjusted gross income','Form 1040 line 11',R.agi,1],
+   ['Standard deduction','Form 1040 line 12',-R.std],
+   ['No tax on tips deduction','Schedule 1-A',-R.tipsDed],
+   ['Qualified business income deduction','Form 8995',-R.qbiDed],
+   ['Taxable income','Form 1040 line 15',R.ti,1],
+   ['Income tax ('+Math.round(R.marg*100)+'% top bracket)','Form 1040 line 16',R.inc],
+   ['Child tax credit','Schedule 8812',-(R.ctcN+R.actc)],
+   ['Additional Medicare tax','Form 8959',R.addl],
+   ['Total federal tax','Form 1040 line 24',R.fed,1],
+   ['Withholding and estimates paid','Lines 25–26',-c.paid],
+   [R.fed-c.paid>=0?'Still to pay':'Refund','',R.fed-c.paid,1]];
+  if(R.state)L.push(['State income tax (estimate)','State return',R.state]);
+  $('taxT').tBodies[0].innerHTML=L.filter(r=>r[3]||r[2]).map(r=>`<tr${r[3]?' class="total"':''}><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${esc(money(r[2]))}</td></tr>`).join('');
+  if(!R.seOn&&c.profit>0)$('taxT').tBodies[0].insertAdjacentHTML('beforeend','<tr><td colspan="3" class="hint">Net self-employment earnings under $400: no self-employment tax yet.</td></tr>');
+  const mx=Math.max(c.std,c.act||0,1);
+  $('method').innerHTML=`<div class="bar"><span>Standard rate</span><i style="width:${c.std/mx*100}%"></i><b>${money(c.std)}</b></div>`+
+   (c.act==null?`<p class="hint">Add your January 1 and current odometer readings in My setup to compare the actual-expense method (business use = business miles ÷ all miles).</p>`:
+   `<div class="bar"><span>Actual costs</span><i class="r" style="width:${c.act/mx*100}%"></i><b>${money(c.act)}</b></div><p class="hint">Business use ${(c.busPct*100).toFixed(1)}% of ${c.span.toLocaleString()} miles. Actual here = (gas ${money(c.g.fuel)} + car costs ${money(c.g.car)}) × business use + parking, tolls${c.busAmt?', loan interest':''}; depreciation and loan interest are left out, so the true actual figure can be higher.</p>`)+
+   `<p class="hint">Mileage: ${c.g.h1.toLocaleString('en-US',{maximumFractionDigits:1})} mi at 72.5¢ (Jan–Jun) + ${c.g.h2.toLocaleString('en-US',{maximumFractionDigits:1})} mi at 76¢ (Jul–Dec).${c.mpg?` Your car: ${c.mpg.toFixed(1)} mpg at ${money(c.ppg,1)} a gallon.`:''}</p>`;
+  const t=today(),nxt=DUE.findIndex(d=>d[1]>=t);
+  $('quarters').innerHTML=DUE.map((d,i)=>`<li class="${d[1]<t?'past':i===nxt?'next':''}"><b>${esc(fmtDate(d[1]))}</b><span>${d[0]} · ${d[2]}</span><span>${esc(money(c.req/4))}</span></li>`).join('');
+  $('safe').textContent=`Safe-harbor target for 2026: ${money(c.req)} paid in by the due dates (${num(settings.prior)>0?'the smaller of 90% of this year\'s tax or '+(settings.priorHigh?'110%':'100%')+' of last year\'s':'90% of this year\'s tax; add last year\'s tax in My setup for the other test'}). Paid so far: ${money(c.paid)}. Income that came in late in the year can lower the penalty with the annualized method on Form 2210.`;
+  const apps=Object.entries(c.g.apps).sort((a,b)=>b[1].earn-a[1].earn);
+  $('appT').tBodies[0].innerHTML=apps.map(([n,a])=>`<tr><td>${esc(n)}</td><td class="n">${money(a.earn)}</td><td class="n">${a.mi.toLocaleString('en-US',{maximumFractionDigits:1})}</td><td class="n">${a.mi?money(a.earn/a.mi,1):'–'}</td></tr>`).join('')||'<tr><td colspan="4" class="hint">Nothing logged yet.</td></tr>';
+  const com=num(settings.commute), other=c.span>0?Math.max(0,c.span-c.g.miles-com):null;
+  $('partIV').innerHTML=`<div class="bar"><span>44a Business</span><i style="width:${c.span?c.g.miles/c.span*100:100}%"></i><b>${Math.round(c.g.miles).toLocaleString()}</b></div><div class="bar"><span>44b Commuting</span><i class="r" style="width:${c.span?com/c.span*100:0}%"></i><b>${Math.round(com).toLocaleString()}</b></div>`+(other==null?'<p class="hint">Add odometer readings in My setup for line 44c (other miles).</p>':`<div class="bar"><span>44c Other</span><i style="width:${other/c.span*100}%;opacity:.35"></i><b>${Math.round(other).toLocaleString()}</b></div>`)+'<p class="hint">Schedule C also asks whether you have written evidence for the miles: this log is it.</p>';
+}
+function desc(e){
+  if(e.t==='trip')return [e.app,`${e.mi} mi${e.start!=null&&e.end!=null?` (odo ${e.start}–${e.end})`:''}${e.note?' · '+e.note:''}`,money(e.mi*RATE(e.date),1)];
+  if(e.t==='earn')return [e.app,`Pay ${money(e.pay,1)} + tips ${money(e.tips,1)}${e.note?' · '+e.note:''}`,money(e.pay+e.tips,1)];
+  if(e.t==='gas')return ['Gas',`${e.gal} gal at ${money(e.gal?e.amt/e.gal:0,1)}${e.odo?' · odo '+e.odo:''}`,money(e.amt,1)];
+  const c=CATS[e.cat]||CATS.oth;return [c[0],`${c[1]==='pct'?(e.pct??100)+'% business':''}${e.note?(c[1]==='pct'?' · ':'')+e.note:''}`,money(e.amt,1)]}
+const TYPE={trip:'Miles',earn:'Earnings',gas:'Gas',exp:'Expense'};
+function renderLog(){
+  const months=[...new Set(live().map(e=>e.date.slice(0,7)))].sort().reverse();
+  const sel=$('lMonth'),cur=sel.value;
+  sel.innerHTML='<option value="">All months</option>'+months.map(m=>{const [y,mm]=m.split('-');return `<option value="${esc(m)}">${new Date(+y,mm-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})}</option>`}).join('');
+  sel.value=months.includes(cur)?cur:'';
+  const ty=$('lType').value,mo=sel.value;
+  const list=live().filter(e=>(!ty||e.t===ty)&&(!mo||e.date.startsWith(mo))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+  $('logT').tBodies[0].innerHTML=list.map(e=>{const [a,d,m]=desc(e);return `<tr><td>${esc(fmtDate(e.date))}</td><td><span class="tag">${TYPE[e.t]}</span></td><td>${esc(a)}</td><td>${esc(d)}</td><td class="n">${esc(m)}</td><td>${isSample()?'':`<button class="link" data-del="${esc(e.id)}" aria-label="Delete this entry">Delete</button>`}</td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No entries match.</td></tr>';
+  $('logCount').textContent=isSample()?'Sample entries: save your first entry to start your own log.':`${list.length} of ${entries.length} entries shown.`;
+}
+function render(){const c=compute();renderTop(c);renderTax(c);renderLog()}
+
+/* ---------- storage ---------- */
+function setState(){ $('saveState').textContent=mode==='db'?'Saved to your Claude account':'Saved in this browser only'}
+async function putEntry(e){entries.push(e);saveLocal();render();if(col)try{await col(e.id).set(e)}catch(err){flash('Saved here, but not synced yet: '+(err.message||'try again'))}}
+async function delEntry(id){const i=entries.findIndex(e=>e.id===id);if(i<0)return;lastDeleted=entries[i];entries.splice(i,1);saveLocal();render();$('undo').hidden=false;if(col)try{await col(id).delete()}catch(err){}}
+let setTimer;function saveSettings(){saveLocal();render();clearTimeout(setTimer);setTimer=setTimeout(async()=>{if(col)try{await col('settings').set({id:'settings',kind:'settings',...settings});$('sMsg').textContent='Saved.'}catch(e){$('sMsg').textContent='Saved here, not synced yet.'}else $('sMsg').textContent='Saved in this browser.'},700)}
+function flash(t){for(const id of['tMsg','eMsg','gMsg','xMsg'])$(id).textContent=t}
+
+async function connect(){
+  try{
+    const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');
+    if(!db||!user){mode='local';setState();return}
+    const id=await user.id(), base='data/users/'+id;
+    col=k=>db.doc(base+'/'+k);
+    let first=true;
+    const timer=setTimeout(()=>{if(first){mode='local';setState()}},10000);
+    db.collection(base).onSnapshot(snap=>{
+      clearTimeout(timer);
+      const docs=snap.docs.map(d=>d.data());
+      const remote=docs.filter(d=>d.kind!=='settings'&&d.t);
+      const set=docs.find(d=>d.kind==='settings');
+      if(first&&!snap.metadata?.fromCache&&!remote.length&&entries.length){for(const e of entries)col(e.id).set(e).catch(()=>{})}
+      else if(remote.length||!snap.metadata?.fromCache){entries=remote.map(d=>({...d}))}
+      if(set){const {id:_,kind:__,...rest}=set;settings={...DEFAULT_SET,...rest};fillSetup()}
+      else if(first&&!snap.metadata?.fromCache&&localStorage.getItem(LS))col('settings').set({id:'settings',kind:'settings',...settings}).catch(()=>{});
+      first=false;mode='db';setState();saveLocal();fillApps();render();
+    },err=>{clearTimeout(timer);mode='local';setState()});
+  }catch(e){mode='local';setState()}
+}
+
+/* ---------- forms ---------- */
+function fillApps(){const apps=String(settings.apps||'').split(',').map(s=>s.trim()).filter(Boolean);for(const s of document.querySelectorAll('select.apps')){const v=s.value;s.innerHTML=apps.map(a=>`<option>${esc(a)}</option>`).join('');if(apps.includes(v))s.value=v}}
+const SETF={sStatus:'status',sKids:'kids',sW2:'w2',sWith:'with',sEst:'est',sPrior:'prior',sPriorHigh:'priorHigh',sOdo0:'odo0',sOdo1:'odo1',sCommute:'commute',sMethod:'method',sState:'state',sTips:'tips',sHome:'home',sApps:'apps'};
+function fillSetup(){for(const [id,k] of Object.entries(SETF)){const el=$(id);if(document.activeElement===el)continue;if(el.type==='checkbox')el.checked=!!settings[k];else el.value=settings[k]??''}}
+$('setupF').addEventListener('input',e=>{const k=SETF[e.target.id];if(!k)return;settings[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='apps')fillApps();saveSettings()});
+
+$('xCat').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');
+function catUI(){const k=CATS[$('xCat').value][1];$('xPctL').hidden=k!=='pct';$('xHint').textContent=CAT_HINT[k];if($('xCat').value==='phone'&&$('xPct').value==='100')$('xPct').value=50}
+$('xCat').addEventListener('change',catUI);
+for(const id of['tDate','eDate','gDate','xDate'])$(id).value=today();
+const odoMiles=()=>{const a=num($('tStart').value),b=num($('tEnd').value);if($('tStart').value&&$('tEnd').value&&b>a)$('tMiles').value=+(b-a).toFixed(1)};
+$('tStart').addEventListener('input',odoMiles);$('tEnd').addEventListener('input',odoMiles);
+
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of document.querySelectorAll('.seg button'))x.classList.toggle('on',x===b);for(const f of document.querySelectorAll('#v-add form'))f.hidden=f.dataset.t!==b.dataset.f});
+
+function onSave(form,build,msg){form.addEventListener('submit',e=>{e.preventDefault();const r=build();if(typeof r==='string'){$(msg).textContent=r;return}
+  r.id=uid();r.at=new Date().toISOString();putEntry(r);$(msg).textContent='Saved. '+(r.date.startsWith(YEAR)?'':'Note: only 2026 entries count in this estimate.');
+  const keepDate=form.querySelector('input[type=date]').value;form.reset();form.querySelector('input[type=date]').value=keepDate;fillApps();if(form.id==='f-exp')catUI()})}
+onSave($('f-trip'),()=>{const mi=num($('tMiles').value);if(mi<=0)return 'Enter the miles, or both odometer readings.';const s=$('tStart').value,en=$('tEnd').value;
+  return {t:'trip',date:$('tDate').value,app:$('tApp').value,mi:+mi.toFixed(1),start:s?num(s):null,end:en?num(en):null,note:$('tNote').value.trim()}},'tMsg');
+onSave($('f-earn'),()=>({t:'earn',date:$('eDate').value,app:$('eApp').value,pay:num($('ePay').value),tips:num($('eTips').value),note:$('eNote').value.trim()}),'eMsg');
+onSave($('f-gas'),()=>({t:'gas',date:$('gDate').value,gal:num($('gGal').value),amt:num($('gAmt').value),odo:$('gOdo').value?num($('gOdo').value):null}),'gMsg');
+onSave($('f-exp'),()=>({t:'exp',date:$('xDate').value,cat:$('xCat').value,amt:num($('xAmt').value),pct:Math.min(100,Math.max(0,num($('xPct').value||100))),note:$('xNote').value.trim()}),'xMsg');
+
+/* ---------- log actions ---------- */
+$('lType').addEventListener('change',renderLog);$('lMonth').addEventListener('change',renderLog);
+$('logT').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)delEntry(b.dataset.del)});
+$('undo').addEventListener('click',()=>{if(lastDeleted){putEntry(lastDeleted);lastDeleted=null;$('undo').hidden=true}});
+const csvCell=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+function mileCsv(){const rows=[['Date','App','Odometer start','Odometer end','Business miles','IRS rate','Deduction','Business purpose']];
+  for(const e of live().filter(e=>e.t==='trip').sort((a,b)=>a.date.localeCompare(b.date)))rows.push([e.date,e.app,e.start??'',e.end??'',e.mi,RATE(e.date),(e.mi*RATE(e.date)).toFixed(2),e.note]);
+  return rows.map(r=>r.map(csvCell).join(',')).join('\n')}
+function allCsv(){const rows=[['Date','Type','App or kind','Miles','Pay','Tips','Gallons','Amount','Business %','Odometer','Note']];
+  for(const e of [...live()].sort((a,b)=>a.date.localeCompare(b.date)))rows.push([e.date,TYPE[e.t],e.app||(e.t==='exp'?(CATS[e.cat]||CATS.oth)[0]:'Gas'),e.mi??'',e.pay??'',e.tips??'',e.gal??'',e.amt??'',e.t==='exp'?(e.pct??100):'',e.odo??e.end??'',e.note??'']);
+  return rows.map(r=>r.map(csvCell).join(',')).join('\n')}
+$('copyCsv').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(mileCsv());$('lMsg').textContent='Copied. Paste it into a spreadsheet or a note.'}catch(e){$('lMsg').textContent='Copy was blocked here; use Download instead.'}});
+(async()=>{try{const dl=await window.claude?.use?.('downloads');if(!dl)return;$('dlCsv').hidden=false;$('dlAll').hidden=false;
+  const go=async(name,data)=>{try{await dl.save({filename:name,data});$('lMsg').textContent='Saved '+name+'.'}catch(e){$('lMsg').textContent='Download was cancelled.'}};
+  $('dlCsv').addEventListener('click',()=>go('mileage-log-2026.csv',mileCsv()));$('dlAll').addEventListener('click',()=>go('gig-tax-log-2026.csv',allCsv()))}catch(e){}})();
+
+/* ---------- views ---------- */
+const VIEWS=['add','log','tax','setup','guide'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'add';for(const x of VIEWS)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current');for(const a of document.querySelectorAll('nav a'))if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page')}
+addEventListener('hashchange',route);
+
+loadLocal();fillSetup();fillApps();catUI();route();render();setState();connect();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#v-add input,#v-add textarea,#v-add select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
