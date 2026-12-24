@@ -1,5 +1,6 @@
 // The dinosaurs. Each static mesh gets a skeleton built from measured joints when it is first used; the GPU skins it, so shadows,
 // normals and hit capsules all follow the same bones. Feet are planted in the world and solved with IK, so they never skate.
+import {dinoTextures,dinoMask,dinoUniforms,dinoFragEdit,setDino} from './dinomat.js';
 import * as T from 'three';
 import {clamp,lerp,smooth,damp,angDiff,rand,pick,V,TAU,haze} from './util.js';
 import {deq,POI,HALF} from './world.js';
@@ -106,7 +107,7 @@ function buildRig(kind,A,tex){
   return{side:l[0],front,P,b,q,n,ls,L1:L1*ls,L2:L2*ls,B1,B2,p0:l[6],hx:abs(q[3][0]),hz:D.hz[front?1:0],fv:[a[0]-q[3][0],a[1]-q[3][1],a[2]-q[3][2]]}});
  const A0=J.length;(D.arms||[]).forEach(a=>{const b=add(p3(a[0]),2);add(p3(a[1]),b)});const nb=J.length;
  // merge the parts
- const src=[];A.glb[kind].scene.updateMatrixWorld(true);A.glb[kind].scene.traverse(m=>{if(m.isMesh)src.push(m)});const at=atlas(kind,src.map(m=>m.material),tex);
+ const src=[];A.glb[kind].scene.updateMatrixWorld(true);A.glb[kind].scene.traverse(m=>{if(m.isMesh)src.push(m)});const sk=dinoTextures(kind,A.glb[kind]),at={map:sk.map,nor:sk.normalMap,uv:src.map(()=>[0,0,1,1]),tex:A.tex};D.gain=[1.35,1.35,1.35];
  let nv=0,ni=0;const gs=src.map(m=>{const g=deq(m);nv+=g.attributes.position.count;ni+=g.index.count;return g});
  const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),mt=new Float32Array(nv*2),idx=new Uint16Array(ni);let o=0,io=0;
  gs.forEach((g,i)=>{const m=src[i].material,p=g.attributes.position,q=g.attributes.normal,w=g.attributes.uv,r=at.uv[i];let M=null;if(m.map){m.map.updateMatrix();M=m.map.matrix.elements}
@@ -149,7 +150,7 @@ function buildRig(kind,A,tex){
  const sI=new Uint8Array(nv*4),sW=new Uint8Array(nv*4),ord=[];for(let v=0;v<nv;v++){const b=wid[v]*nb;ord.length=0;for(let k=0;k<nb;k++)if(W[b+k]>.004)ord.push(k);ord.sort((x,y)=>W[b+y]-W[b+x]);let s=0;for(let k=0;k<4&&k<ord.length;k++)s+=W[b+ord[k]];let left=255;for(let k=3;k>=0;k--){if(k>=ord.length){sI[v*4+k]=0;continue}const x=k?Math.round(W[b+ord[k]]/s*255):left;sI[v*4+k]=ord[k];sW[v*4+k]=x;left-=x}}
  for(let v=0;v<nv;v++)mt[v*2+1]=mt[rep[wid[v]]*2+1];
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(nor,3));geo.setAttribute('uv',new T.BufferAttribute(uv,2));geo.setAttribute('mt',new T.BufferAttribute(mt,2));geo.setAttribute('sI',new T.BufferAttribute(sI,4,false));geo.setAttribute('sW',new T.BufferAttribute(sW,4,true));geo.setIndex(new T.BufferAttribute(idx,1));
- geo.boundingSphere=new T.Sphere(V(0,D.pel[1],0),len*.72);
+ dinoMask(geo,A.glb[kind].scene);geo.boundingSphere=new T.Sphere(V(0,D.pel[1],0),len*.72);
  // capsules for hit tests
  const pct=(a,k)=>{a.sort((x,y)=>x-y);return a[a.length*k|0]||len*.02};for(const c of capSeg)if(c.v.length)caps.push({b:c.ba,b2:c.ba,a:c.a,c:c.b,r:pct(c.v,.62),part:c.part});
  for(const l of legs){const r=l.front?D.r[1]:D.r[0]*.75;caps.push({b:l.b,b2:l.b+1,a:l.q[0],c:l.q[1],r:r*.72,part:l.front?'legF':'legB'},{b:l.b+1,b2:l.b+2,a:l.q[1],c:l.q[3],r:r*.42,part:l.front?'legF':'legB'})}
@@ -202,10 +203,10 @@ export class Dino{
   this.trustGain=this.wild?0:{gentle:1.4,wary:1,fierce:.6}[this.temper];
   // body
   const f=rig.free.pop();if(f){this.root=f.root;this.mesh=f.mesh;this.U=f.U}else{
-   this.U={uB:{value:new Float32Array(MAXB*12)},uBr:{value:0},uTint:{value:new T.Color(1,1,1)},uGlowC:{value:new T.Color(1,.35,.08)},uFx:{value:new T.Vector4()},uHot:{value:new T.Vector4()},uHotB:{value:new T.Vector4(0,0,0,1)},uHotC:{value:new T.Color(1,.35,.08)},uId:{value:V(0,1/sp.baseLen,0)}};
-   const mat=haze(new T.MeshStandardMaterial({map:rig.at.map,normalMap:rig.at.nor,normalScale:new T.Vector2(1,-1).multiplyScalar(1.15),side:T.DoubleSide,metalness:0,roughness:.7}),{key:'dino',uniforms:this.U,vHead:SKIN,fHead:FR,edit:skinEdit});mat.shadowSide=T.FrontSide;
+   this.U={uB:{value:new Float32Array(MAXB*12)},uBr:{value:0},uTint:{value:new T.Color(1,1,1)},uGlowC:{value:new T.Color(1,.35,.08)},uFx:{value:new T.Vector4()},uHot:{value:new T.Vector4(0,0,0,0)},uHotB:{value:new T.Vector4(0,0,0,1)},uHotC:{value:new T.Color(1,.35,.08)},uId:{value:V(0,1/sp.baseLen,0)}};
+   Object.assign(this.U,dinoUniforms(kind,rig.at.tex));const mat=haze(new T.MeshStandardMaterial({map:rig.at.map,normalMap:rig.at.nor,normalScale:new T.Vector2(1,-1).multiplyScalar(1.15),side:T.DoubleSide,metalness:0,roughness:.7}),{key:'dino',uniforms:this.U,vHead:SKIN,fHead:FR,edit:s=>{skinEdit(s);dinoFragEdit(s,m.dinoTier||'medium')}});mat.shadowSide=T.FrontSide;
    this.mesh=new T.Mesh(rig.geo,mat);this.mesh.customDepthMaterial=depthMat(this.U);this.mesh.castShadow=this.mesh.receiveShadow=true;this.root=new T.Group();this.root.add(this.mesh)}
-  const v=rand(-1,1);this.tint=this.U.uTint.value;const gn=rig.D.gain,dk=this.wild?.72:1;if(o.tint!=null)this.tint.set(o.tint),this.tint.r*=gn[0],this.tint.g*=gn[1],this.tint.b*=gn[2];else this.tint.setRGB(gn[0]*(1+v*.10)*dk*rand(.92,1.08),gn[1]*(1+v*.02)*dk*rand(.95,1.05),gn[2]*(1-v*.10)*dk*rand(.92,1.08));if(baby)this.tint.multiplyScalar(1.12);
+  setDino(this.U,{variant:this.id,wild:this.wild});const v=rand(-1,1);this.tint=this.U.uTint.value;const gn=rig.D.gain,dk=this.wild?.72:1;if(o.tint!=null)this.tint.set(o.tint),this.tint.r*=gn[0],this.tint.g*=gn[1],this.tint.b*=gn[2];else this.tint.setRGB(gn[0]*(1+v*.10)*dk*rand(.92,1.08),gn[1]*(1+v*.02)*dk*rand(.95,1.05),gn[2]*(1-v*.10)*dk*rand(.92,1.08));if(baby)this.tint.multiplyScalar(1.12);
   this.glow=this.U.uGlowC.value.setRGB(1,.35,.08);this.phaseGlow=0;this.U.uId.value.set(rand(40),1/sp.baseLen,0);this.U.uFx.value.set(0,0,0,this.wild?1:0);this.flash=0;
   this.root.scale.setScalar(this.scale);this.root.visible=true;this.root.userData.dino=this;m.scene.add(this.root);
   // animation state

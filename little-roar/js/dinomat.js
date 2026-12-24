@@ -6,14 +6,14 @@ import {haze} from './util.js';
 
 // tile: relief texture · f: tiles per metre at base size · bump/cav: strength of relief and crease shading · rough: dry hide · thin: light through frill, sail, crest
 export const DINO_SKIN={
- raptor:{tile:'dino_scales',f:3.1,bump:.55,cav:.34,rough:.66,thin:.8,len:4},
- dilo:{tile:'dino_scales',f:2.7,bump:.55,cav:.34,rough:.62,thin:1,len:5.5},
- allo:{tile:'dino_scales',f:1.35,bump:.6,cav:.36,rough:.68,thin:.7,len:9},
- trex:{tile:'dino_hide',f:.62,bump:.8,cav:.42,rough:.74,thin:.6,len:12},
- trike:{tile:'dino_hide',f:.9,bump:.75,cav:.42,rough:.82,thin:.9,len:7.5},
- stego:{tile:'dino_hide',f:1.05,bump:.7,cav:.4,rough:.78,thin:1,len:7},
- anky:{tile:'dino_scales',f:1.7,bump:.6,cav:.36,rough:.8,thin:.4,len:6},
- bronto:{tile:'dino_hide',f:.36,bump:.85,cav:.45,rough:.8,thin:.5,len:20}};
+ raptor:{tile:'dino_scales_n',f:3.1,bump:.55,cav:.34,rough:.66,thin:.8,len:4},
+ dilo:{tile:'dino_scales_n',f:2.7,bump:.55,cav:.34,rough:.62,thin:1,len:5.5},
+ allo:{tile:'dino_scales_n',f:1.35,bump:.6,cav:.36,rough:.68,thin:.7,len:9},
+ trex:{tile:'dino_hide_n',f:.62,bump:.8,cav:.42,rough:.74,thin:.6,len:12},
+ trike:{tile:'dino_hide_n',f:.9,bump:.75,cav:.42,rough:.82,thin:.9,len:7.5},
+ stego:{tile:'dino_hide_n',f:1.05,bump:.7,cav:.4,rough:.78,thin:1,len:7},
+ anky:{tile:'dino_scales_n',f:1.7,bump:.6,cav:.36,rough:.8,thin:.4,len:6},
+ bronto:{tile:'dino_hide_n',f:.36,bump:.85,cav:.45,rough:.8,thin:.5,len:20}};
 // natural colour spread between animals of one species: [r,g,b multiplier, darkness, saturation]
 const VAR=[[1,1,1,0,1],[1.07,1,.92,.02,1.08],[.95,.99,1.05,.05,.86],[1.03,.97,.9,-.06,1.12],[.93,1,.95,.1,.92],[1.05,1.02,.97,-.1,.8],[1.1,.95,.86,.06,1.1],[.9,.94,1,.14,.75]];
 
