@@ -2,7 +2,7 @@
 <script type="importmap">{"imports":{"three":"./assets/lib/three.module.min.js","three/addons/":"./assets/lib/jsm/"}}</script>
 <script type="module">
 // ?flat=1 studio floor for contact sheets, otherwise the real island. Port 8213.
-import * as T from 'three';import {loadAssets,TIERS} from './js/assets.js';import {World,POI} from './js/world.js';import {G,haze} from './js/util.js';import {Dinos,SPECIES} from './js/dino.js';
+import * as T from 'three';import {loadAssets,TIERS} from './js/assets.js';import {World,POI} from './js/world.js';import {G,haze} from './js/util.js';import {Dinos,SPECIES} from './js/dino.js';import {Abilities,ABILITIES} from './js/abilities.js';import {FX} from './js/fx.js';
 const q=new URLSearchParams(location.search),Q={...TIERS[q.get('q')||'medium']},flat=q.has('flat');const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;document.body.append(r.domElement);
 const s=new T.Scene(),c=new T.PerspectiveCamera(50,innerWidth/innerHeight,.1,2600);const A=await loadAssets(()=>{});let w;
 if(flat){w={Q,night:0,blocks:new Map(),solids:new Map(),h:()=>5,floor:()=>5,near:()=>[],collide(){},blocked:()=>false,normal:(x,z,o=new T.Vector3())=>o.set(0,1,0),update(){}};
@@ -15,8 +15,9 @@ else{w=new World(s,r,Q);w.time=+(q.get('t')||.40);await w.build(()=>{},A)}
 const log=[],sound={play(n,o){log.push(Array.isArray(n)?n[0]:n)}};
 const t0=performance.now(),D=new Dinos(w,s,A,sound);await D.prepare();const prepMs=performance.now()-t0;
 const P={pos:new T.Vector3(0,5,60),vel:new T.Vector3(),crouch:false,riding:null,down:false,hits:[],hurt(d,f,k){this.hits.push([+D.time.toFixed(2),Math.round(d)]);return true}};
+const fx=new FX(s),AB=new Abilities({scene:s,world:w,fx,sound,dinos:D,player:P});Object.assign(window,{fx,AB,ABILITIES});
 const ctx={player:P,time:0,night:0,camera:c,onHit(){},onDeath(){},onStep(d,p){log.push('step')},pause:false};
-window.step=(dt,n=1)=>{for(let i=0;i<n;i++){ctx.time+=dt;ctx.night=w.night||0;G.uTime.value+=dt;c.updateMatrixWorld();D.update(dt,ctx)}};
+window.step=(dt,n=1)=>{for(let i=0;i<n;i++){ctx.time+=dt;ctx.night=w.night||0;G.uTime.value+=dt;c.updateMatrixWorld();D.update(dt,ctx);AB.update(dt);fx.tick(dt,{night:ctx.night,vh:innerHeight})}};
 window.draw=()=>{c.updateMatrixWorld();const f=c.getWorldDirection(new T.Vector3());w._f=0;w.update(.016,c,flat?new T.Vector3(c.position.x+f.x*8,5,c.position.z+f.z*8):P.pos);if(flat)G.uHazeD.value=0;r.render(s,c);return{...r.info.render,prog:r.info.programs.length}};
 Object.assign(window,{T,w,A,s,c,r,G,POI,D,P,ctx,SPECIES,log,prepMs});window.ready=1;
 if(q.has('play')){// quick look by eye: herd, pack and boss on the plains

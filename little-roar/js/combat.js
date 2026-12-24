@@ -47,7 +47,7 @@ export class Combat{
   this.wind=Math.max(0,(this.wind||0)-dt);if(this.warm)for(let i=this.warm.length;i--;){const o=this.warm[i];o.t-=dt;if((o.n-=dt)<=0){o.n=.5;g.fx.ring(o.c,o.r,.5,0xffa040);g.fx.motes(o.c,o.r*.7,3);if(P.pos.distanceTo(o.c)<o.r&&!P.down)P.hp=Math.min(P.maxHp,P.hp+2);for(const x of g.dinos.list)if(!x.dead&&x.pos.distanceTo(o.c)<o.r+1){if(x.tame)x.hp=Math.min(x.maxHp,x.hp+6);else if(!x.boss)x.netted=Math.max(x.netted||0,.8)}}if(o.t<=0)this.warm.splice(i,1)}
   const st=this.st,gun=!!st,can=!g.busy&&!P.down&&!P.swim&&!P.roll&&!P.glide;
   const wantAds=can&&gun&&I.aim&&this.sw<=0;this.ads=damp(this.ads,wantAds?1:0,wantAds?13:10,dt);if(!I.fire)this.dry=0;
-  if(this.rl>0){const a0=1-this.rl/st.reload;this.rl-=dt;g.W.reloadCues?.(g.sound,this.id,a0,1-this.rl/st.reload);if(this.rl<=0){const a=this.ammo(),k=Math.min(st.mag-a.m,a.r);a.m+=k;a.r-=k;g.sound.tone(700,.04,.1,'square')}}
+  if(this.rl>0){const a0=1-this.rl/st.reload;this.rl-=dt;g.W.reloadCues?.(g.sound,this.id,a0,1-this.rl/st.reload);if(this.rl<=0){const a=this.ammo(),k=Math.min(st.mag-a.m,a.r);a.m+=k;a.r-=k;this.dry=0;g.sound.tone(700,.04,.1,'square')}}
   if(can){
    if(I.hit('reload'))this.reload();if(I.hit('melee'))this.swing();if(I.hit('bomb'))this.throwBomb();
    const press=I.hit('fire');

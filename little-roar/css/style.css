@@ -216,3 +216,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#16241a;overscroll-beh
 .dbox{padding:14px 34px 14px 92px}.dface{width:68px;height:68px;left:12px;margin-top:-36px;padding:6px}.dface[hidden]~.dtx{margin-left:-76px}.dtx p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.lr *,.lr *::before,.lr *::after{animation:none!important;transition-duration:.01ms!important}}
 @media(max-width:600px){.book2 .ttl{display:none}.jt{margin-right:auto}.lr .jt .tab{font-size:18px;padding:4px 10px 4px 8px}.detail p strong{overflow-wrap:anywhere}}
+.is-touch .hud:has(.minig:not([hidden])) .quest{display:none}.bguide{align-items:center}
+@media(max-height:560px) and (orientation:landscape){.mcard{max-width:262px}.bguide{align-items:flex-start}}
+@media(max-width:600px){.lr .tabs{gap:2px}.lr .bag .tab{font-size:17px;padding:4px 9px 4px 7px;gap:6px}.bag .tab .bi{width:22px;height:22px}.lr .bag .x{width:44px;height:44px}.pack>.top{gap:6px}.lr .slot{padding:6px 1px 5px}.stash .detail,.detail:has(.b2){flex-wrap:wrap}.detail:has(.b2) p{flex-basis:calc(100% - 60px)}.detail:has(.b2) .acts{flex:1}.detail:has(.b2) .acts>*{flex:1}.bfoot{gap:2px}.lr .bsz{width:44px;flex:none}.lr .bpick{line-height:1.15;gap:5px}.is-touch .target{margin-top:54px}.is-touch .bossbar .bt{display:none}}
+@media(max-width:600px){.sn{letter-spacing:-.03em}.lr .slot{padding:6px 0 5px}.mats{gap:4px}.mats .mp{width:23px;height:23px}}

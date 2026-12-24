@@ -42,7 +42,7 @@ export class BibleReader{
   const nb=(k,s,d)=>{const b=btn('bnav',null,()=>this.turn(d),sign(s),k);b.setAttribute('aria-label',this.t(k));return b};this.pn=el('span','bpn');this.pn.setAttribute('role','status');
   const pk=btn('bpick',`${this.name(B)} ${c}`,()=>{this.sub='pick';this.pb=id;this.show()},sign('down'),'pick');pk.setAttribute('aria-label',`${this.name(B)} ${c}. ${this.t('pick')}`);
   const sz=(k,d,l)=>{const b=btn('bsz '+k,l,()=>{const v=this.anchor();this.st.size=Math.max(0,Math.min(4,this.st.size+d));this.save();this.layout(false,v)},null,k);b.setAttribute('aria-label',this.t(k));return b};
-  this.bk=el('div','bbook',g&&this.strip(g),this.vp,el('footer','bfoot',nb('prev','left',-1),sz('small',-1,'A'),pk,this.pn,sz('large',1,'A'),nb('next','right',1)));this.frame(this.bk);
+  this.bk=el('div','bbook',g&&this.strip(g),this.vp,el('footer','bfoot',nb('prev','left',-1),sz('small',-1,'A'),pk,this.pn,sz('large',1,'A'),nb('next','right',1)));this.frame(this.bk);if(!document.activeElement?.closest('.bfoot,.bguide,[data-f=lang]'))this.node.querySelector('[data-f=next]').focus({preventScroll:true});
   let x0=null,y0;this.vp.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY});this.vp.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.clientY-y0)*1.4)this.turn(dx<0?1:-1);x0=null});this.vp.addEventListener('pointercancel',()=>x0=null);
   await document.fonts?.load?.('17px Alegreya').catch(()=>{});if(k!==this.tick||!this.isOpen)return;
   if(at==='end')this.st.p=1e4;this.layout(false,at==='guide'&&hl&&hl.a>1?hl.a:null);this.save()}

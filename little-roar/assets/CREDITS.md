@@ -9,4 +9,8 @@
 **Plants, rocks, ground textures, skies**: Poly Haven (CC0).
 **Gunshots**: "Gunshot Sounds" by Vincent Sevedge, OpenGameArt (credited under CC BY 3.0).
 **Other sounds and music** (CC0, OpenGameArt): 80 CC0 creature SFX 1 and 2, 80 CC0 RPG SFX, CC0 Deep Monster Roar, Fantozzi's Footsteps, Gun reload sounds, Chunky Explosion, Forest Exploration, Boss Battle Music by Juhani Junkala, Fantasy Orchestral Theme, Laments of the War.
+**Bible text**: World English Bible Updated (public domain) and Reina Valera 1909 (public domain), from eBible.org.
+**Fonts**: Almendra, Andika, Alegreya (SIL Open Font License 1.1, texts in `fonts/`).
+**Weapon sounds**: made for this game, with layers from 80 CC0 RPG SFX by rubberduck (CC0).
+**Characters, props, weapons, story, prayers and icons**: made for this game (the Lord's Prayer comes from the Bible text).
 **Engine**: three.js (MIT, see `lib/THREE-LICENSE.txt`).

@@ -234,7 +234,7 @@ export class Dino{
  stop(){this.want.s=0;if(this.dst)this.dst.on=false}
  face(x,z,rate){this.faceY=atan2(x-this.pos.x,z-this.pos.z);this.faceR=rate||this.sp.turn;this.want.s=0;return abs(angDiff(this.yaw,this.faceY))}
  setTint(c){const g=this.rig.D.gain;this.tint.set(c);this.tint.r*=g[0];this.tint.g*=g[1];this.tint.b*=g[2]}
- setHeat(c,k,a,b,r){const U=this.U;if(c!=null)U.uHotC.value.set(c);if(a)U.uHot.value.set(a[0],a[1],a[2],k);else U.uHot.value.w=k;if(b)U.uHotB.value.set(b[0],b[1],b[2],r)}// local glow between two rest-pose points
+ setHeat(c,k,a,b,r){const U=this.U;if(c!=null)c.length===3&&c.map?U.uHotC.value.setRGB(c[0],c[1],c[2]):U.uHotC.value.set(c);if(a)U.uHot.value.set(a[0],a[1],a[2],k);else U.uHot.value.w=k;if(b)U.uHotB.value.set(b[0],b[1],b[2],r)}// local glow between two rest-pose points
  setGlow(c,a=1){this.glow.set(c);this.phaseGlow=a}
  /** action = bite lunge charge headbutt tailswipe stomp roar leap stagger kneel collapse; o = {hit: fraction, onHit(d), move: metres, wind, end: fractions, side: ±1 (tailswipe), hold} */
  play(n,T,o){const A=ATK[n]||ATK.bite,tot=A.w+A.h+A.r,a=this.act_;T=T||tot;a.n=n==='gore'?'headbutt':n==='swipe'?'tailswipe':n;a.T=T;a.t=0;a.u=0;a.w=o?.wind??A.w/tot;a.h=o?.end??(A.w+A.h)/tot;a.hitAt=o?.hit??o?.onHitAt??lerp(a.w,a.h,.55);a.cb=o?.onHit||null;a.hit=false;a.move=o?.move??A.move*this.len*.5;a.dy=o?.height??this.len*.2;a.side=o?.side||(Math.random()<.5?1:-1);a.hold=!!o?.hold;a.dealt=false;this.act=a;if(n==='roar')this.say(null,1.1);return a}

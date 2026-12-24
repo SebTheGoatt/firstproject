@@ -74,7 +74,7 @@ if(dEye>.5)normal=normalize(vNormal)*faceDirection;`)
 #if DINO_TIER>0&&NUM_DIR_LIGHTS>0
  vec3 L=directionalLights[0].direction;float nl=dot(normal,L),th=vDM.z*uDq.x;reflectedLight.directDiffuse+=directionalLights[0].color*RECIPROCAL_PI*diffuseColor.rgb*vec3(1.,.40,.20)*th*ao*(clamp(-nl+.25,0.,1.)*.55+.9*pow(clamp(dot(-L,normalize(vViewPosition)),0.,1.),4.));
 #endif
- if(dEye>.5){vec3 v=normalize(vViewPosition),R=reflect(-v,normal);float sp=smoothstep(.955,.985,dot(R,normalize(vec3(.35,.62,.70))));reflectedLight.indirectSpecular+=(sp*.9+pow(1.-clamp(dot(v,normal),0.,1.),4.)*.35)*uHaze;}}`);
+ if(dEye>.5){vec3 v=normalize(vViewPosition),R=reflect(-v,normal);float sp=smoothstep(.988,.996,dot(R,normalize(vec3(.35,.62,.70))));reflectedLight.indirectSpecular+=(sp*.7+pow(1.-clamp(dot(v,normal),0.,1.),4.)*.35)*uHaze;}}`);
  return s}
 
 export function dinoTextures(kind,gltf){// the shared colour and normal maps inside a hero file
