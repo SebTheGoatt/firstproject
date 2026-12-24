@@ -55,7 +55,7 @@ const cuff=(c,k,r,w,h)=>{const s=k==='R'?-1:1,d=(c.ua+c.fa*(h||.95))*SQ;return m
 // pose channels
 const AO=18,LO=AO+24,CH=LO+18;// per arm: x y z pitch yaw roll elbow(3) curl thumb ; per leg: x y z pitch yaw knee(3) toe
 const POSES=['sit','eat','drink','sleep','pray','read','pet','cheer','hold'];
-const vT=V(),vP=V(),vG=V(),vE=V(),vS=V(),qT=new T.Quaternion(),qG=new T.Quaternion(),qH=new T.Quaternion(),qR=new T.Quaternion(),mI=new T.Matrix4(),mJ=new T.Matrix4(),v1=V(),v2=V(),v3=V();
+const rA=V(),rB=V(),vT=V(),vP=V(),vG=V(),vE=V(),vS=V(),qT=new T.Quaternion(),qG=new T.Quaternion(),qH=new T.Quaternion(),qR=new T.Quaternion(),mI=new T.Matrix4(),mJ=new T.Matrix4(),v1=V(),v2=V(),v3=V();
 const w0=()=>1+Math.random()*3.5;
 class Person{
  constructor(id,c,rig,g,mat){this.c=c;this.id=id;const root=this.root=new T.Group();root.name=id;this.height=c.H;const r=skinned(root,rig,g,mat||ub(),c.H);this.r=r;this.mesh=r.mesh;const B=this.B=new Body(rig,r),ix=rig.ix;this.ix=ix;this.LL=c.hipY-c.ankY;this.L=c.ua+c.fa;
@@ -136,7 +136,10 @@ class Person{
   const sg=clamp(s.swing||0);if(sg>0&&sg<1){const wu=smooth(0,.28,sg)*(1-smooth(.30,.50,sg)),hit=smooth(.30,.50,sg),out=1-smooth(.68,1,sg),w=min(1,smooth(0,.12,sg))*out;const u=lerp(lerp(0,1,wu),0,hit);this.arm(0,lerp(sx+.22,-.10,hit),lerp(lerp(-.3,.62,smooth(0,.28,sg)),-.72,hit),lerp(lerp(.35,-.02,smooth(0,.28,sg)),.80,hit),lerp(lerp(-.3,-2.15,smooth(0,.28,sg)),.62,hit),lerp(.15,-.35,hit),lerp(0,-.25,hit),w,1,-.1,-.5,1);const yw=lerp(-.55*smooth(0,.28,sg),.60,hit);P[16]+=yw*.7*w;P[13]+=yw*.4*w;P[10]+=yw*.3*w;P[12]+=lerp(-.16,.32,hit)*w;P[7]-=.10*hit*w;nw-=yw*.9*w}
   // ── aiming: side-on stance, chest follows the pitch
   const am=W.aim,pt=clamp(s.pitch||0,-1.2,1.2);if(am>.01){P[10]-=.22*am;P[13]-=.16*am;P[16]-=.24*am;nw+=.62*am;P[12]-=pt*.28*am-.05*am;P[15]-=pt*.30*am;np-=pt*.35*am-.05*am;nr-=.07*am;const i2=am*idle*(1-W.ride)*(1-W.crouch*.5);this.leg(0,.10,0,-.17,.0,.45,i2,.4);this.leg(1,.04,0,.16,0,.0,i2,.1);P[7]-=.05*i2}
-  const rel=clamp(s.reload||0),rk=rel>0&&rel<1?smooth(0,.15,rel)*smooth(1,.85,rel):0;
+  const rel=clamp(s.reload||0),RL=s.rl,rk=rel>0&&rel<1?smooth(0,.12,rel)*smooth(1,.87,rel):0,tl=RL?.tilt||[.32,-.15,.45];
+  let jl=0;if(RL&&rk>0)for(const h of RL.hits){const q=rel-h;if(q>0&&q<.16)jl+=sin(q/.16*PI*2)*(1-q/.16)}
+  if(rk>.01){np+=.26*rk;nw-=.22*rk;P[12]+=.05*rk+.02*jl;P[17]+=.05*rk;P[7]-=.012*jl}
+  const it=RL&&s.item?s.item(RL):null;if(this.rit&&this.rit!==it){this.rit.visible=false}if(it){if(it.parent!==this.handL)this.handL.add(it);it.visible=true;if(RL.vis)RL.vis(it,rel);else it.visible=rel>=RL.show[0]&&rel<RL.show[1]}this.rit=it;
   // look target
   let ly=0,lp=0;if(s.look){mI.copy(this.root.matrixWorld).invert();v1.copy(s.look).applyMatrix4(mI);v1.y-=c.hc[1];ly=clamp(Math.atan2(v1.x,v1.z),-1.15,1.15);lp=clamp(-Math.atan2(v1.y,hypot(v1.x,v1.z)),-.7,.7);this.lk=damp(this.lk,1,6,dt)}else this.lk=damp(this.lk,0,5,dt);this.ly=damp(this.ly,ly,7,dt);this.lp=damp(this.lp,lp,7,dt);const lw=this.lk*(1-W.pray)*(1-rd)*(1-W.sleep)*(1-am);nw=lerp(nw,this.ly*.8,lw);np=lerp(np,this.lp*.75-P[9]*.6,lw);
   if(s.nod)np+=.16*sin(t*8)*s.nod;
@@ -146,13 +149,17 @@ class Person{
   // ── arms: positions ride on the chest, the aim pose is anchored to the right shoulder and the look pitch
   const qc=B.Q[ix.chest],wc=B.W[ix.chest];vS.set(0,c.shY-c.chestY,c.shZ||0);
   for(let a=0;a<2;a++){const M_=this.arms[a],o=M_.o,sd=M_.s;vT.set(sd*P[o]*L,P[o+1]*L,P[o+2]*L).add(vS).applyQuaternion(qc).add(wc);qT.setFromEuler(eA.set(P[o+3],sd*P[o+4],sd*P[o+5],'YXZ')).premultiply(qc);vP.set(sd*P[o+6],P[o+7],P[o+8]).applyQuaternion(qc);let cu=P[o+9];
-   if(a===0){if(am>.01){tA.copy(b[M_.l.u].position).applyQuaternion(qc).add(wc);qG.copy(B.Q[ix.body]).multiply(qR.setFromEuler(eA.set(-pt+rk*.32,-rk*.15,.02+rk*.45,'YXZ')));v1.set(c.aimO[0]*L,c.aimO[1]*L-rk*.16*L,c.aimO[2]*L).applyQuaternion(qG).add(tA);vT.lerp(v1,am);qT.slerp(qG,am);v2.set(-1,-.75,-.25);vP.lerp(v2,am);cu=lerp(cu,1,am)}
+   if(a===0){if(am>.01){tA.copy(b[M_.l.u].position).applyQuaternion(qc).add(wc);qG.copy(B.Q[ix.body]).multiply(qR.setFromEuler(eA.set(-pt*(1-.6*rk)+rk*tl[0]+jl*.07,rk*tl[1],.02+rk*tl[2]+jl*.05,'YXZ')));v1.set((c.aimO[0]+(RL?.14*rk:0))*L,(c.aimO[1]-.40*rk+jl*.05)*L,(c.aimO[2]+(RL?.04:-.10)*rk)*L).applyQuaternion(qG).add(tA);vT.lerp(v1,am);qT.slerp(qG,am);v2.set(-1,-.75,-.25);vP.lerp(v2,am);cu=lerp(cu,1,am)}
     else if(rk>.01){qT.multiply(qR.setFromEuler(eA.set(-.25*rk,0,.5*rk,'YXZ')))}
     M_.P.copy(vT);M_.Q.copy(qT)}
    else{const sup=s.support,sw=sup?max(am,W.two)*(1-W.eat)*(1-W.drink):am*.9;if(sw>.01){const R=this.arms[0];
      if(sup){mJ.identity();let n=sup,g=0;while(n&&n!==this.hand&&g++<8){mJ.premultiply(mI.compose(n.position,n.quaternion,n.scale));n=n.parent}v1.setFromMatrixPosition(mJ)}else v1.set(0,.01,.26*H);
-     if(rk>.01){const q=sin(rel*TAU*1.5);v1.z=lerp(v1.z,v1.z*(.35+.35*abs(q)),rk);v1.y+=(-.03-.05*max(0,q))*rk*H}
-     v1.applyQuaternion(R.Q).add(R.P);qG.copy(R.Q).multiply(qR.setFromEuler(eA.set(0,-.15,-1.45,'YXZ')));vT.lerp(v1,sw);qT.slerp(qG,sw);v2.set(.9,-1,-.1).applyQuaternion(B.Q[ix.body]);vP.lerp(v2,sw);cu=lerp(cu,.62,sw)}
+     if(rk>.01&&!RL){const q=sin(rel*TAU*1.5);v1.z=lerp(v1.z,v1.z*(.35+.35*abs(q)),rk);v1.y+=(-.03-.05*max(0,q))*rk*H}
+     v1.applyQuaternion(R.Q).add(R.P);qG.copy(R.Q).multiply(qR.setFromEuler(eA.set(0,-.15,-1.45,'YXZ')));if(RL&&rel>0&&s.gun){const K=RL.k;let i=1;while(i<K.length-1&&rel>K[i][0])i++;const A=K[i-1],Z=K[i],u=clamp((rel-A[0])/max(1e-4,Z[0]-A[0])),e=Z[6]?u:smooth(0,1,u);
+      const at=(k,o)=>k[1]==='s'?o.copy(v1):k[1]==='g'?o.set(k[2],k[3],k[4]).applyQuaternion(s.gun.quaternion).add(s.gun.position).applyQuaternion(R.Q).add(R.P):o.set(k[2]*H,k[3]*H,k[4]*H).applyQuaternion(B.Q[ix.hips]).add(B.W[ix.hips]);
+      at(A,rA);at(Z,rB);const pb=lerp(A[1]==='b'?1:0,Z[1]==='b'?1:0,e);v1.copy(rA).lerp(rB,e);if(A[1]!==Z[1]&&(A[1]==='b'||Z[1]==='b')){v2.set(.05*H*sin(PI*e),0,.03*H*sin(PI*e)).applyQuaternion(B.Q[ix.hips]);v1.add(v2)}
+      if(pb>0){qH.copy(B.Q[ix.hips]).multiply(qR.setFromEuler(eA.set(1.25,.2,.3,'YXZ')));qG.slerp(qH,pb)}this.rcu=lerp(A[5]??.62,Z[5]??.62,e)}else this.rcu=.62;
+     vT.lerp(v1,sw);qT.slerp(qG,sw);v2.set(.9-.45*rk,-1,-.1-.2*rk).applyQuaternion(B.Q[ix.body]);vP.lerp(v2,sw);cu=lerp(cu,this.rcu,sw)}
     M_.P.copy(vT);M_.Q.copy(qT)}
    v3.copy(M_.g).applyQuaternion(qT);vT.sub(v3);qH.copy(qT).multiply(M_.q0i);B.reach(M_.l,vT,vP,qH,1);
    const g=sd*cu;B.rot(M_.f1,0,0,-g*1.25);B.rot(M_.f2,0,0,-g*1.5);B.rot(M_.tm,-.30*cu,sd*.15*cu,-g*.55)}

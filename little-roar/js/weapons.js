@@ -211,8 +211,12 @@ rifle:{muz:[0,.086,.425],sup:[0,.044,.262],en:[1,.6,.2],rec:[.032,.085],build(k)
   k.b('drum').at([0,.012,.142],null,1,()=>{k.m(M.brass).at([0,0,-.0425],null,1,()=>k.gear(.046,.0065,12,.009));k.at([0,0,.034],null,1,()=>k.m(M.brassM).disc(.028,.007,16,{cell:'star'}));k.m(M.steel).lathe([[-.054,0],[-.054,.009],[-.044,.0125],[.03,.0125],[.036,.007],[.044,.007],[.047,0]],10);k.ring(6,.0385,()=>k.at([0,0,-.014],[0,0,-Math.PI/2],1.28,()=>acorn(k)))});
   k.b('bolt').m(M.bright).tube([[-.018,.092,.02],[-.034,.091,.018],[-.046,.085,.012]],.0045,6);k.m(M.brass).at([-.052,.082,.009],null,1,()=>k.ball(.011,{M:5,N:8}));
   k.b('sight').m(M.brass).ringTube([0,.128,-.02],.0125,.003);k.m(M.brass).at([0,.111,-.02],null,1,()=>k.box(.008,.01,.006,{bv:.0015}));k.b()},
- anim(w,dt,s){const r=s.reload,B=w.B,h=hump(r,.03,.18,.7,.84);w.da=(w.da||0)+((w.shots*TAU/6)-(w.da||0))*(1-Math.exp(-26*dt));B.drum.rotation.z=-w.da-seg(r,.18,.72)*TAU*3;off(B.drop,.006*h,-.012*h,0);B.drop.rotation.z=1.55*h;
-  const b=Math.max(cyc(w.since,.085),hump(r,.84,.9,.92,.99));off(B.bolt,0,0,-.034*b);B.sight.rotation.x=(1-w.aim)*-1.35}},
+ anim(w,dt,s){// after MCRP 3-01A 3006: the drum comes out, a full one goes in and is tugged, and on an empty rifle the bolt waits at the rear for the bolt catch
+  const r=s.reload,B=w.B,dry=w.dryR,on=r>0;w.da=(w.da||0)+((w.shots*TAU/6)-(w.da||0))*(1-Math.exp(-26*dt));B.drum.rotation.z=-w.da;
+  let y=0,z=0,vis=true;if(on){const D=dry?[.09,.17,.30,.62,.67,.69,.735,.77]:[.40,.44,.50,.54,.60,.625,.66,.69],tug=.016*hump(r,D[4]+.01,D[5]+.02,D[6]-.01,D[7]);
+   if(r<D[1])y=-.05*seg(r,D[0],D[1]);else if(r<D[2]){const q=(r-D[1])/(D[2]-D[1]);if(dry){y=-.05-.62*q*q;z=2.4*q}else vis=false}else if(r<D[4])vis=false;y-=tug}
+  B.drop.scale.setScalar(vis?1:.001);off(B.drop,0,y,0);B.drop.rotation.x=z;
+  const held=w.empty&&!(on&&r>.86)?1:w.empty&&r<=.885?1-seg(r,.86,.885):0,b=Math.max(cyc(w.since,.085),held);off(B.bolt,0,0,-.034*b);B.sight.rotation.x=(1-w.aim)*-1.35}},
 
 shotgun:{muz:[0,.082,.452],sup:[0,.036,.215],en:[1,.6,.2],rec:[.075,.2],build(k,g){
   k.bone('brl',[0,.047,.068]).bone('pump',[0,.05,.22],'brl').bone('shell',[0,.082,.08],'brl').bone('needle',[0,.1335,-.0355]);
@@ -233,7 +237,7 @@ shotgun:{muz:[0,.082,.452],sup:[0,.036,.215],en:[1,.6,.2],rec:[.075,.2],build(k,
   k.b('pump').at([0,.0535,0],null,[1.04,.92,1],()=>{k.m(M.cherry).lathe([[.152,.028],[.154,.034],[.162,.0365],[.172,.033],[.182,.0375],[.193,.0335],[.204,.0385],[.215,.0345],[.226,.0385],[.237,.0335],[.248,.0375],[.258,.033],[.267,.0365],[.275,.034],[.277,.028]],16,{crease:1.5});band(k,M.brass,.147,.153,.032,16,.002);band(k,M.brass,.276,.282,.032,16,.002)});
   k.b('shell').at([0,.082,.08],null,1,()=>{k.m(M.brass).lathe([[-.012,0],[-.012,.0225],[-.008,.0225],[-.008,.02],[.02,.02],[.022,.016]],12);k.m(M.stone).ring(4,.0085,i=>k.at([0,0,.02+i*.002],null,1,()=>k.blob(.0105,4,6)))});k.b()},
  anim(w,dt,s){const r=s.reload,B=w.B,h=hump(r,.02,.16,.6,.72),t=w.since;B.brl.rotation.x=.66*h;const p=Math.max(cyc((t-.2),.42,.42)*(t>.2),hump(r,.76,.84,.88,.97));off(B.pump,0,0,-.05*p);
-  const q=seg(r,.2,.52);B.shell.scale.setScalar(r>.16&&r<.62?seg(r,.16,.24)+.001:.001);off(B.shell,.06*(1-q),-.09*(1-q),-.14*(1-seg(r,.34,.56)));B.shell.rotation.y=(1-q)*1.2;
+  const q=seg(r,.5,.57);B.shell.scale.setScalar(r>.5&&r<.7?1:.001);off(B.shell,0,0,-.03*(1-q));
   w.nd=lerp(w.nd||0,1-Math.min(1,t/.7),1-Math.exp(-18*dt));B.needle.quaternion.setFromAxisAngle(w.ax,1.9-w.nd*3.6+Math.sin(w.t*31)*.03*(1+w.nd*3))},init(w){w.ax=v3(0,-Math.sin(Math.PI+.62),Math.cos(Math.PI+.62))}},
 
 marble:{muz:[0,.084,.575],sup:[0,.048,.25],en:[.25,.55,1.3],rec:[.07,.15],build(k,g,e){
@@ -352,7 +356,7 @@ galeclaw:{muz:[0,.094,.38],sup:[0,.042,.2],en:[.3,1.2,1.1],rec:[.035,.1],build(k
   for(let i=0;i<5;i++)e.q((i-2)*.02,.115,.3,.006,[.4,1.3,1.1],2,.09)},
  anim(w,dt,s){const r=s.reload,B=w.B,t=w.since,rel=Math.max(t<.5?1-smooth(.12,.46,t):0,hump(r,0,.05,.12,.5)),fan=Math.max(t<.62?1-smooth(.44,.6,t):0,hump(r,0,.03,.5,.51)),tw=t<.3?Math.sin(t*120)*Math.exp(-t*16)*.1:0;
   B.L.rotation.y=-(rel*.34+tw);B.R.rotation.y=rel*.34+tw;off(B.nock,0,0,rel*.128);B.crank.rotation.x=(t<.5?-smooth(.12,.46,t)*TAU:0)-seg(r,.12,.5)*TAU*3;
-  for(let i=0;i<3;i++){const b=w.N.q[i],q=r>.02&&r<.95?seg(r,.52+i*.11,.62+i*.11):1-fan;b.scale.setScalar(Math.max(.001,q));off(b,0,.03*(1-q),-.03*(1-q))}w.energy=.8+rel*1.4}},
+  for(let i=0;i<3;i++){const b=w.N.q[i],q=r>.02&&r<.95?seg(r,.72+i*.06,.77+i*.06):1-fan;b.scale.setScalar(Math.max(.001,q));off(b,0,.03*(1-q),-.03*(1-q))}w.energy=.8+rel*1.4}},
 
 duskbow:{muz:[.0125,.055,.3],sup:[0,0,-.1],supB:'nock',en:[.22,.36,1.25],rec:[.02,.05],build(k,g,e){
   k.bone('u1',[0,.1,.028]).bone('u2',[0,.205,.036],'u1').bone('l1',[0,-.1,.028]).bone('l2',[0,-.205,.036],'l1').bone('nock',[0,.055,-.1]).bone('arrow',[.0125,.055,-.1],'nock');
@@ -377,7 +381,7 @@ duskbow:{muz:[.0125,.055,.3],sup:[0,0,-.1],supB:'nock',en:[.22,.36,1.25],rec:[.0
   k.b('arrow').at([.0125,.055,-.1],null,1,()=>{k.m(M.honey).lathe([[0,0],[0,.004],[.355,.0036]],7);k.m(glow(M.silver,0,.7)).sweep([[0,0,.35,.0042,.0042],[0,0,.366,.0045,.016,2],[0,0,.385,.0036,.0115,2],[0,0,.425,.0006,.0008]],8,{div:1,lin:1,c0:0,c1:0});k.m(M.silver).lathe([[.34,.0042],[.342,.0062],[.35,.0062],[.353,.0042]],8);k.m(M.fNight);for(const s of[[1,0,0],[.5,.86,0],[-.5,.86,0]])k.leaf([[0,0,.014,.012],[0,0,.055,.0105],[0,0,.075,.002]],s,0)});k.b()},
  anim(w,dt,s){const r=s.reload,B=w.B,c=clamp(s.charge||0),t=w.since,tw=t<.6?Math.sin(t*95)*Math.exp(-t*9):0;w.dr=lerp(w.dr||0,c,1-Math.exp(-(c>(w.dr||0)?22:60)*dt));const d=w.dr;
   off(B.nock,0,0,-.205*d+tw*.02);const f=d*.27-tw*.03;B.u1.rotation.x=-f;B.u2.rotation.x=-f*.95;B.l1.rotation.x=f;B.l2.rotation.x=f*.95;
-  const show=(r>0&&r<1?seg(r,.45,.8):1)*(t<.34?0:smooth(.34,.5,t));B.arrow.scale.setScalar(Math.max(.001,show));off(B.arrow,0,.05*(1-show),-.05*(1-show));w.energy=.55+.12*Math.sin(w.t*1.9)+d*1.7+(t<.2?1-t*5:0)}},
+  const show=(r>0&&r<1?seg(r,.74,.82):1)*(t<.34?0:smooth(.34,.5,t));B.arrow.scale.setScalar(Math.max(.001,show));off(B.arrow,0,.05*(1-show),-.05*(1-show));w.energy=.55+.12*Math.sin(w.t*1.9)+d*1.7+(t<.2?1-t*5:0)}},
 
 stonefist:{muz:[0,.082,.5],sup:[0,.036,.2],en:[1,.6,.2],rec:[.085,.16],build(k){
   k.bone('fist',[0,.082,.34]).bone('spr',[0,.082,.165]).bone('crank',[-.05,.082,.04]);const ck=(x,y,z)=>1+.09*Math.sin(x*9+y*4)*Math.sin(y*8+z*5)+.05*Math.sin(z*17+x*11);
@@ -497,12 +501,12 @@ export const LEGENDS={
 // New samples to add to the list in audio.js; everything else is already loaded there.
 export const WEAPON_SAMPLES='w_click w_sub w_tail w_rifle w_thump w_marble w_star w_twang w_bow w_draw w_ready w_stone w_zap w_arc w_ember w_emberhit w_drum w_breech w_marbles w_crank w_vent'.split(' ');
 export const WEAPON_SND={
- rifle:{shot:[['w_rifle',.62,1,0],['rifle',.16,1.1,0]],tail:['w_tail',.18],reload:[['w_click',.5,.8,.04],['w_drum',.7,1,.2],['w_breech',.45,1.2,.62],['w_click',.7,1,.86]]},
+ rifle:{shot:[['w_rifle',.62,1,0],['rifle',.16,1.1,0]],tail:['w_tail',.18],reload:[['w_click',.55,.9,.42],['w_breech',.55,1.15,.595],['w_click',.4,1.4,.65],['w_drum',.3,1.3,.84]],reloadDry:[['w_click',.55,.9,.09],['w_drum',.35,1.1,.29],['w_breech',.55,1.15,.665],['w_click',.4,1.4,.735],['w_click',.9,.75,.87]]},
  shotgun:{shot:[['w_thump',.95,1,0],['shotgun',.32,.95,0],['pump',.5,1,.24]],tail:['w_tail',.5],reload:[['w_breech',.8,.9,.03],['wood',.6,1,.5],['w_click',.6,.7,.7],['pump',.6,1,.78]]},
  marble:{shot:[['w_marble',.9,1,0],['w_sub',.4,1.1,0],['w_click',.4,.8,.34]],tail:['w_tail',.6],reload:[['w_click',.6,.8,.05],['w_marbles',.8,1,.24],['w_click',.7,.9,.86]]},
  star:{shot:[['w_star',.55,1,0]],vent:['w_vent',.6],reload:[['w_vent',.7,1,.05],['w_click',.5,1.2,.9]]},
  axe:{shot:[['swing',.7,1,0]]},net:{shot:[['swing',.6,1.25,0]]},hammer:{shot:[['swing',.7,.85,0]]},
- galeclaw:{shot:[['w_twang',.8,1,0],['swing',.25,1.5,0],['w_crank',.35,1.3,.16]],reload:[['w_crank',.7,1,.12],['w_crank',.6,1.1,.34],['w_click',.5,1.3,.62],['w_click',.5,1.45,.73],['w_click',.5,1.6,.84]]},
+ galeclaw:{shot:[['w_twang',.8,1,0],['swing',.25,1.5,0],['w_crank',.35,1.3,.16]],reload:[['w_crank',.7,1,.12],['w_crank',.6,1.1,.34],['w_click',.5,1.3,.73],['w_click',.5,1.45,.79],['w_click',.5,1.6,.85]]},
  duskbow:{draw:['w_draw',.55],ready:['w_ready',.4],shot:[['w_bow',.85,1,0]],tail:['w_tail',.2],reload:[['w_click',.35,1.5,.7]]},
  stonefist:{shot:[['w_stone',1,1,0],['stomp',.4,.8,.055],['w_crank',.45,.9,.3]],tail:['w_tail',.45],reload:[['w_crank',.8,.8,.08],['w_crank',.8,.85,.34],['w_crank',.8,.9,.6],['w_click',.8,.6,.88]]},
  thunderhorn:{shot:[['w_zap',.62,1,0]],hop:['w_arc',.5],vent:['w_vent',.5]},
@@ -510,4 +514,30 @@ export const WEAPON_SND={
 // plays a layered shot through the game's Sound: opts {at, v, tail}
 export function playShot(sound,id,{at,v=1,tail=true}={}){const w=WEAPON_SND[id];if(!w)return;for(const l of w.shot)l[3]?setTimeout(()=>sound.play(l[0],{at,v:l[1]*v,r:l[2]}),l[3]*1000):sound.play(l[0],{at,v:l[1]*v,r:l[2]});if(tail&&w.tail)sound.play(w.tail[0],{at,v:w.tail[1]*v,gap:.22})}
 // call every frame while reloading with last and current progress; fires each cue once
-export function reloadCues(sound,id,r0,r1,at){const w=WEAPON_SND[id];if(w?.reload)for(const c of w.reload)if(r0<c[3]&&r1>=c[3])sound.play(c[0],{at,v:c[1],r:c[2]})}
+export function reloadCues(sound,id,r0,r1,at,dry){const w=WEAPON_SND[id];if(w?.reload)for(const c of(dry&&w.reloadDry)||w.reload)if(r0<c[3]&&r1>=c[3])sound.play(c[0],{at,v:c[1],r:c[2]})}
+
+// ───────── reloads, played by both hands ─────────
+// k: [when 0..1, where, x,y,z, grip 0..1]. where: s = the usual support spot, g = a point on the gun, b = a point beside the hips (the pouch).
+// tilt: how the right hand presents the gun [pitch,yaw,roll]; hits: moments that jolt it; item: shown in the left hand between show[0] and show[1].
+const turns=(a,b,n,x,y,z,q)=>{const o=[];for(let i=0;i<=n*6;i++){const t=i/(n*6),c=t*n*TAU;o.push([a+(b-a)*t,'g',x,y+Math.cos(c)*q,z+Math.sin(c)*q,.95,1])}return o};
+const PZ=[.150,.015,.020];
+export const RELOADS={
+ // The two reloads of MCRP 3-01A, Rifle Marksmanship, para 3006 (U.S. Marine Corps, public domain), played with a drum of acorns.
+ // Condition 1 reload: draw a full one, same hand takes the part-used one out, insert, tug, stow the part-used one.
+ rifle:{tilt:[-.10,.14,.34],hits:[.6,.665],vis:(o,r)=>{o.children[0].visible=r>.17&&r<.60;o.children[0].position.z=.088*seg(r,.3,.4);o.children[1].visible=r>.44&&r<.84},k:[[0,'s'],[.11,'b',...PZ,.4],[.17,'b',...PZ,.95],[.30,'g',.06,-.10,.07,.95],[.37,'g',.02,-.105,.142,.9],[.41,'g',.012,-.046,.142,.75],[.44,'g',.012,-.046,.142,.95],[.50,'g',.02,-.135,.142,.95],[.54,'g',.012,-.12,.054,.95],[.60,'g',.012,-.036,.054,.95],[.63,'g',.012,-.036,.054,.95],[.655,'g',.012,-.052,.054,.95],[.69,'g',.012,-.044,.054,.9],[.82,'b',...PZ,.95],[.86,'b',...PZ,.4],[1,'s']]},
+ // Dry reload: the empty one goes to the deck, insert a full one, tug, hit the bolt catch and watch the round go in.
+ rifle_dry:{tilt:[-.10,.14,.34],hits:[.67,.74,.87],vis:(o,r)=>{o.children[0].visible=r>.37&&r<.67;o.children[0].position.z=0;o.children[1].visible=false},k:[[0,'s'],[.09,'g',.012,-.039,.142,.9],[.17,'g',.03,-.12,.142,.5],[.31,'b',...PZ,.4],[.37,'b',...PZ,.95],[.51,'g',.06,-.10,.07,.95],[.55,'g',.06,-.09,.08,.95],[.61,'g',.012,-.12,.142,.95],[.67,'g',.012,-.036,.142,.95],[.70,'g',.012,-.036,.142,.95],[.735,'g',.012,-.052,.142,.95],[.77,'g',.012,-.039,.142,.6],[.84,'g',.075,.055,.03,.3],[.87,'g',.045,.06,.025,.25],[.92,'g',.06,.055,.04,.3],[1,'s']]},
+ shotgun:{tilt:[-.22,.16,.30],hits:[.12,.54,.72,.84],show:[.28,.51],k:[[0,'s'],[.1,'g',.02,.03,.2,.7],[.26,'b',...PZ,.5],[.33,'b',...PZ,.95],[.47,'g',.02,.115,.01,.95],[.54,'g',.012,.11,.05,.6],[.63,'g',.01,-.015,.2,.6],[.72,'g',.01,.03,.21,.8],[.77,'s'],[.84,'g',0,.036,.165,.9],[.92,'s'],[1,'s']]},
+ marble:{tilt:[-.12,.18,.42],hits:[.08,.9],show:[.18,.72],k:[[0,'s'],[.16,'b',...PZ,.5],[.23,'b',...PZ,.95],[.34,'g',.07,.17,-.02,.9],[.66,'g',.07,.165,.14,.9,1],[.72,'g',.09,.14,.16,.7],[.84,'s'],[1,'s']]},
+ galeclaw:{tilt:[-.12,.12,.15],hits:[.12,.5,.8],show:[.58,.86],k:[[0,'s'],[.09,'g',-.045,.09,.055,.8],...turns(.12,.48,3,-.045,.066,.055,.028),[.58,'b',...PZ,.95],[.71,'g',.012,.13,.12,.9],[.86,'g',.012,.12,.15,.6],[1,'s']]},
+ duskbow:{tilt:[-.05,0,.05],hits:[.8],show:[.32,.76],k:[[0,'s'],[.32,'b',...PZ,.9],[.76,'s'],[1,'s']]},
+ stonefist:{tilt:[-.12,.12,.12],hits:[.08,.88],k:[[0,'s'],[.07,'g',-.055,.11,.04,.9],...turns(.08,.8,4,-.055,.082,.04,.034),[.88,'g',.02,.13,.12,.4],[1,'s']]},
+ emberheart:{tilt:[-.14,.16,.20],hits:[.4,.58,.76],show:[.12,.36],k:[[0,'s'],[.11,'b',...PZ,.5],[.17,'b',...PZ,.95],[.31,'g',.01,.25,.052,.9],[.37,'g',.01,.235,.052,.2],[.46,'g',.075,.09,-.02,.4],[.53,'g',.055,.09,.0,.9],[.60,'g',.075,.09,-.02,.4],[.67,'g',.055,.09,.0,.9],[.74,'g',.075,.09,-.02,.4],[.81,'g',.055,.09,.0,.9],[1,'s']]}};
+const RM={},rm=(c,o={})=>RM[c]||(RM[c]=haze(new T.MeshStandardMaterial({color:c,roughness:.5,...o})));
+export function reloadItem(id){const g=new T.Group(),add=(q,m,x=0,y=0,z=0,rx=0,rz=0)=>{const o=new T.Mesh(q,m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=true;g.add(o)};
+ if(id==='rifle'){for(const full of[1,0]){const G=new T.Group(),ad=(q,m,x,y,z,rx=0,sz=1)=>{const o=new T.Mesh(q,m);o.position.set(x,y,z);o.rotation.x=rx;o.scale.z=sz;G.add(o)};for(const z of[-.036,.034])ad(new T.CylinderGeometry(.045,.045,.008,16),rm(0xb98a3c,{metalness:.8,roughness:.35}),0,0,z,Math.PI/2);ad(new T.CylinderGeometry(.011,.011,.086,8),rm(0x4a4f55,{metalness:.8,roughness:.4}),0,0,0,Math.PI/2);const a=new T.SphereGeometry(.0165,8,6),c=new T.SphereGeometry(.0172,8,4,0,TAU,0,1.5);for(let i=0;i<(full?6:2);i++){const x=Math.cos(i*TAU/6)*.0385,y=Math.sin(i*TAU/6)*.0385;ad(a,rm(0xb5722e),x,y,.002,0,1.7);ad(c,rm(0x5b3a1c,{roughness:.9}),x,y,-.004,-Math.PI/2)}g.add(G)}g.position.set(-.049,0,0);g.quaternion.set(-.050,.056,.661,.746).normalize();return g}
+if(id==='shotgun'){add(new T.CylinderGeometry(.021,.021,.034,12),rm(0xc08a3a,{metalness:.8,roughness:.35}),0,0,0,Math.PI/2);const a=new T.DodecahedronGeometry(.0105);for(let i=0;i<4;i++)add(a,rm(0x8b867c,{roughness:.9}),Math.cos(i*1.57)*.009,Math.sin(i*1.57)*.009,.02)}
+ else if(id==='marble'){add(new T.SphereGeometry(.034,12,9),rm(0x7a4a24,{roughness:.9}));add(new T.TorusGeometry(.017,.006,6,12),rm(0xd8b45a),0,.03,0,Math.PI/2);[0x4aa0ff,0xff5a44,0x46d074].forEach((c,i)=>add(new T.SphereGeometry(.013,8,6),rm(c,{roughness:.2}),Math.cos(i*2.1)*.011,.038,Math.sin(i*2.1)*.011))}
+ else if(id==='galeclaw'||id==='duskbow'){const n=id==='duskbow'?1:3,len=n>1?.17:.36;for(let i=0;i<n;i++){const x=(i-(n-1)/2)*.014;add(new T.CylinderGeometry(.0032,.0032,len,6),rm(0x8a6236),x,0,len*.25,Math.PI/2);add(new T.ConeGeometry(.0085,.026,6),rm(0xcfd6dc,{metalness:.8,roughness:.3}),x,0,len*.75+.012,Math.PI/2);add(new T.ConeGeometry(.012,.04,4),rm(n>1?0x4fc7b4:0x8a6ae0),x,0,-len*.2,Math.PI/2)}}
+ else if(id==='emberheart'){add(new T.IcosahedronGeometry(.024,1),rm(0xff7a1e,{emissive:0xff4a08,emissiveIntensity:2.2}))}
+ g.position.set(.012,.0,.012);return g}

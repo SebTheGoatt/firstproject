@@ -1,6 +1,6 @@
 // Everything Wren can carry, cook, craft and shoot. Numbers live here so balance is one file.
 export const WEAPONS={
- rifle:{name:'Acorn Rifle',desc:'Fast and steady. Hold to spray, tap to snipe.',dmg:14,rpm:640,mag:32,reload:1.55,spread:.8,bloom:.22,adsSpread:.18,auto:1,kick:[.011,.0045],snd:['rifle','rifle2'],vol:.55,fov:44,range:170,crit:1.8,ammo:'Acorns'},
+ rifle:{name:'Acorn Rifle',desc:'Fast and steady. Hold to spray, tap to snipe.',dmg:14,rpm:640,mag:32,reload:1.9,spread:.8,bloom:.22,adsSpread:.18,auto:1,kick:[.011,.0045],snd:['rifle','rifle2'],vol:.55,fov:44,range:170,crit:1.8,ammo:'Acorns'},
  shotgun:{name:'Thumper',desc:'Nine pebbles at once. Get close!',dmg:10,pellets:9,rpm:78,mag:6,reload:1.9,spread:3.3,bloom:.5,adsSpread:2.3,kick:[.05,.012],snd:['shotgun'],vol:.85,fov:50,range:46,crit:1.4,ammo:'Pebbles',pump:1},
  marble:{name:'Long Marble',desc:'One perfect shot. Aim for the head.',dmg:78,rpm:52,mag:5,reload:2.2,spread:2.4,bloom:.9,adsSpread:.01,kick:[.06,.01],snd:['marble'],vol:.9,fov:17,range:420,crit:2.4,ammo:'Marbles',scope:1},
  star:{name:'Star Blaster',desc:'Never runs out, but watch the heat.',dmg:21,rpm:400,heat:.085,cool:.42,spread:.7,bloom:.25,adsSpread:.25,auto:1,kick:[.008,.005],snd:['star'],vol:.5,fov:46,bolt:95,range:200,crit:1.6}};

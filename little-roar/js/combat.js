@@ -25,7 +25,7 @@ export class Combat{
   g.W.playShot?g.W.playShot(g.sound,id):g.sound.play(st.snd||['rifle'],{v:st.vol||.6});
   const kk=1-this.ads*.32;this.recP+=st.kick[0]*kk;this.recY+=st.kick[1]*Math.sin(this.shots*1.3)*kk*(st.auto?1:rand(-1,1));g.fx.shake=Math.max(g.fx.shake,st.kick[0]*2.4);
   if(g.dinos.alert)g.dinos.alert(g.player.pos,38);else for(const x of g.dinos.list)if(!x.tame&&!x.dead&&x.pos.distanceTo(g.player.pos)<38&&x.sp.diet==='plants'&&x.state==='graze')x.setState('alert',3)}
- reload(){const g=this.g,st=this.st;if(!st?.mag||this.rl>0)return;const a=this.ammo();if(a.m>=st.mag)return;if(a.r<=0){g.toast('Out of '+(st.ammo||'ammo')+'. Craft a refill from wood and stone.','wood');return}this.rl=st.reload;if(!g.W.reloadCues)g.sound.play('reload',{v:.6})}
+ reload(){const g=this.g,st=this.st;if(!st?.mag||this.rl>0)return;const a=this.ammo();if(a.m>=st.mag)return;/* the first rifle can always find a few more acorns */if(this.id==='rifle'&&a.r<st.mag)a.r=st.mag;if(a.r<=0){g.toast('Out of '+(st.ammo||'ammo')+'. Craft a refill from wood and stone.','wood');return}this.dryR=a.m<=0;this.rl=st.reload;if(!g.W.reloadCues)g.sound.play('reload',{v:.6})}
  power(st,at,tg,nh,ch,t){const g=this.g,w=st.power,k=g.S.buffs.strong>0?1.3:1,foes=(p,R,skip)=>g.dinos.list.filter(x=>!x.tame&&!x.dead&&!skip?.has(x)&&Math.hypot(x.pos.x-p.x,x.pos.z-p.z)<R+(x.sp.baseLen||5)*x.scale*.25);
   if(w.type==='tailwind'){if(nh>=w.hits){this.wind=w.time;g.fx.motes(g.player.pos,.7,12,[.5,1.2,1])}}
   else if(w.type==='chain'&&tg){const seen=new Set([tg]);let from=tg,dm=st.dmg*k;for(let i=0;i<w.hops;i++){const n=foes(from.pos,w.radius,seen).sort((a,b)=>a.pos.distanceTo(from.pos)-b.pos.distanceTo(from.pos))[0];if(!n)break;dm*=w.falloff;g.fx.tracer(from.pos.clone().setY(from.pos.y+1),n.pos.clone().setY(n.pos.y+1),0x9fc0ff,.05);n.hurt(dm,{from:g.player.pos,by:'player',weapon:this.id});g.sound.play('w_arc',{at:n.pos,v:.5});seen.add(n);from=n}}
@@ -45,14 +45,14 @@ export class Combat{
   const g=this.g,w=g.world;this.aimRay();let last=null;for(let t=.4;t<6;t+=.08){p.copy(o).addScaledVector(d,t);const x=Math.floor(p.x),y=Math.floor(p.y),z=Math.floor(p.z),k=w.blocks.get(w.bkey(x,y,z));if(k)return{hit:k,cell:last};if(p.y<w.h(p.x,p.z)){return{hit:null,cell:last||[x,y,z]}}last=[x,y,z]}return{hit:null,cell:last}}
  update(dt){const g=this.g,I=g.input,P=g.player,S=g.S;this.cool-=dt;this.bloom=damp(this.bloom,0,5,dt);this.over=(this.over||0)-dt;for(const k in this.heat)this.heat[k]=Math.max(0,this.heat[k]-(this.stats[k]?.cool||.4)*dt*(this.over>0?.55:1)*(this.cool<-.15||this.over>0?1:.25));
   this.wind=Math.max(0,(this.wind||0)-dt);if(this.warm)for(let i=this.warm.length;i--;){const o=this.warm[i];o.t-=dt;if((o.n-=dt)<=0){o.n=.5;g.fx.ring(o.c,o.r,.5,0xffa040);g.fx.motes(o.c,o.r*.7,3);if(P.pos.distanceTo(o.c)<o.r&&!P.down)P.hp=Math.min(P.maxHp,P.hp+2);for(const x of g.dinos.list)if(!x.dead&&x.pos.distanceTo(o.c)<o.r+1){if(x.tame)x.hp=Math.min(x.maxHp,x.hp+6);else if(!x.boss)x.netted=Math.max(x.netted||0,.8)}}if(o.t<=0)this.warm.splice(i,1)}
-  const st=this.st,gun=!!st,can=!g.busy&&!P.down&&!P.swim&&!P.roll&&!P.glide;
+  const st=this.st,gun=!!st,can=!g.busy&&!P.down&&!P.swim&&!(P.roll>0)&&!P.glide;
   const wantAds=can&&gun&&I.aim&&this.sw<=0;this.ads=damp(this.ads,wantAds?1:0,wantAds?13:10,dt);if(!I.fire)this.dry=0;
-  if(this.rl>0){const a0=1-this.rl/st.reload;this.rl-=dt;g.W.reloadCues?.(g.sound,this.id,a0,1-this.rl/st.reload);if(this.rl<=0){const a=this.ammo(),k=Math.min(st.mag-a.m,a.r);a.m+=k;a.r-=k;this.dry=0;g.sound.tone(700,.04,.1,'square')}}
+  if(this.rl>0){const a0=1-this.rl/st.reload;this.rl-=dt;g.W.reloadCues?.(g.sound,this.id,a0,1-this.rl/st.reload,undefined,this.dryR);if(this.rl<=0){const a=this.ammo(),k=Math.min(st.mag-a.m,a.r);a.m+=k;a.r-=k;this.dry=0;g.sound.tone(700,.04,.1,'square')}}
   if(can){
    if(I.hit('reload'))this.reload();if(I.hit('melee'))this.swing();if(I.hit('bomb'))this.throwBomb();
    const press=I.hit('fire');
    if(gun&&st.charge){const a=this.ammo();if(I.fire&&a.m>0&&this.cool<=0&&this.rl<=0){if(!this.chg)g.sound.play('w_draw',{v:.5});const c=this.chg||0;this.chg=Math.min(1,c+dt/st.charge+1e-4);if(c<1&&this.chg>=1)g.sound.play('w_ready',{v:.4})}else if(this.chg>0){const c=this.chg;this.chg=0;this.fire(st,c)}if(a.m<=0&&this.rl<=0&&this.cool<=0)this.reload()}
-   else if(gun){this.chg=0;if((st.auto?I.fire:press)&&this.cool<=0&&this.sw<=0&&!(this.over>0)){if(this.rl>0&&this.ammo().m>0)this.rl=0;if(this.rl<=0)this.fire(st)}}
+   else if(gun){this.chg=0;if((st.auto?I.fire||press:press)&&this.cool<=0&&this.sw<=0&&!(this.over>0)){if(this.rl>0&&this.ammo().m>0)this.rl=0;if(this.rl<=0)this.fire(st)}}
    else if(S.active==='axe'){if(I.fire)this.swing()}
    else if(S.active==='net'){if(press&&this.cool<=0)this.throwNet()}
    else if(S.active==='hammer'){const b=this.aimBlock();const type=(S.inv.blockw||0)>0?'blockw':'blocks';this.ghost.visible=!!b.cell;if(b.cell)this.ghost.position.set(b.cell[0]+.5,b.cell[1]+.5,b.cell[2]+.5);

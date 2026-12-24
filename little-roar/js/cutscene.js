@@ -45,3 +45,5 @@ export class Cine{
   const mid=V(p.pos.x-.5,p.pos.y+.75,p.pos.z-.4);await this.shot(5.5,this.orbit(mid,3.6,2.5,1.9,1.2,.5,.3,0,40),'"I saw your light, my little roar. I followed it all the way home."');
   await this.shot(6,k=>{this.orbit(mid,4,30,1.2,2.6,1,12,1,46)(k)},g.S.flags.mercy?'Even Old Scar lifted his head to watch the sunrise.':'The mountain was quiet, and the morning was new.');p.pose=null;this.end()}
 }
+// a scene that fails must never leave the hero frozen: put everything back and carry on
+for(const k of['intro','eat','rest','tame','bossIntro','gate','ending']){const f=Cine.prototype[k];Cine.prototype[k]=async function(...a){try{return await f.apply(this,a)}catch(err){console.error('scene',k,err);const p=this.g.player;p.pose=null;p.a.setFood?.(null);for(const x of a)if(x?.freeze)x.freeze=false;this.end()}}}

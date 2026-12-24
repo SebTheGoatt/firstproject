@@ -1,1 +1,1 @@
-cd /tmp/claude-0/s/120967455171/scratchpad/chars/src && cat [0-9]*.js > /home/user/firstproject/little-roar/js/chars.js && node --check --input-type=module < /home/user/firstproject/little-roar/js/chars.js && wc -c /home/user/firstproject/little-roar/js/chars.js
+cd "$(dirname "$0")" && cat [0-9]*.js > ../../js/chars.js
