@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf8><title>dev: dinosaurs</title><style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./assets/lib/three.module.min.js","three/addons/":"./assets/lib/jsm/"}}</script>
+<script type="module">
+// ?flat=1 studio floor for contact sheets, otherwise the real island. Port 8213.
+import * as T from 'three';import {loadAssets,TIERS} from './js/assets.js';import {World,POI} from './js/world.js';import {G,haze} from './js/util.js';import {Dinos,SPECIES} from './js/dino.js';
+const q=new URLSearchParams(location.search),Q={...TIERS[q.get('q')||'medium']},flat=q.has('flat');const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;document.body.append(r.domElement);
+const s=new T.Scene(),c=new T.PerspectiveCamera(50,innerWidth/innerHeight,.1,2600);const A=await loadAssets(()=>{});let w;
+if(flat){w={Q,night:0,blocks:new Map(),solids:new Map(),h:()=>5,floor:()=>5,near:()=>[],collide(){},blocked:()=>false,normal:(x,z,o=new T.Vector3())=>o.set(0,1,0),update(){}};
+ // own light rig, so this page does not depend on the island's sky
+ const sun=new T.DirectionalLight(0xfff2dc,3.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:160});sun.shadow.bias=-.0004;sun.shadow.normalBias=.05;s.add(sun,sun.target);G.uSun.value.set(.45,.78,.42).normalize();G.uSunCol.value.set(.3,.28,.24);G.uHaze.value.setRGB(.56,.7,.86);s.background=new T.Color(.42,.56,.72);
+ const es=new T.Scene();es.add(new T.Mesh(new T.SphereGeometry(20,24,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){float y=normalize(d).y;gl_FragColor=vec4(y>0.?mix(vec3(.75,.85,1.),vec3(.25,.45,.85),y):vec3(.16,.15,.09),1.);}'})));s.environment=new T.PMREMGenerator(r).fromScene(es,.03).texture;s.environmentIntensity=.8;
+ w.update=(dt,cam,p)=>{sun.target.position.copy(p);sun.position.copy(p).addScaledVector(G.uSun.value,70)};G.uHazeD.value=0;const g=A.tex.grass;g.repeat.set(60,60);const fl=new T.Mesh(new T.PlaneGeometry(400,400).rotateX(-Math.PI/2),haze(new T.MeshStandardMaterial({map:g,color:0x9a9a80,roughness:1}),{key:'fl'}));fl.position.y=5;fl.receiveShadow=true;s.add(fl);
+ const gr=new T.GridHelper(200,200,0x222222,0x333322);gr.position.y=5.01;gr.material.transparent=true;gr.material.opacity=.35;s.add(gr)}
+else{w=new World(s,r,Q);w.time=+(q.get('t')||.40);await w.build(()=>{},A)}
+const log=[],sound={play(n,o){log.push(Array.isArray(n)?n[0]:n)}};
+const t0=performance.now(),D=new Dinos(w,s,A,sound);await D.prepare();const prepMs=performance.now()-t0;
+const P={pos:new T.Vector3(0,5,60),vel:new T.Vector3(),crouch:false,riding:null,down:false,hits:[],hurt(d,f,k){this.hits.push([+D.time.toFixed(2),Math.round(d)]);return true}};
+const ctx={player:P,time:0,night:0,camera:c,onHit(){},onDeath(){},onStep(d,p){log.push('step')},pause:false};
+window.step=(dt,n=1)=>{for(let i=0;i<n;i++){ctx.time+=dt;ctx.night=w.night||0;G.uTime.value+=dt;c.updateMatrixWorld();D.update(dt,ctx)}};
+window.draw=()=>{c.updateMatrixWorld();const f=c.getWorldDirection(new T.Vector3());w._f=0;w.update(.016,c,flat?new T.Vector3(c.position.x+f.x*8,5,c.position.z+f.z*8):P.pos);if(flat)G.uHazeD.value=0;r.render(s,c);return{...r.info.render,prog:r.info.programs.length}};
+Object.assign(window,{T,w,A,s,c,r,G,POI,D,P,ctx,SPECIES,log,prepMs});window.ready=1;
+if(q.has('play')){// quick look by eye: herd, pack and boss on the plains
+ const x=POI.plains.x,z=POI.plains.z;for(let i=0;i<4;i++)D.spawn('trike',{x:x+i*7,z:z+i%2*8,herd:'t',baby:i===3});for(let i=0;i<3;i++)D.spawn('raptor',{x:x-40+i*3,z:z-30,herd:'r'});P.pos.set(x-20,w.h(x-20,z+20),z+20);let l=performance.now();const f=t=>{const dt=Math.min(.05,(t-l)/1e3);l=t;const a=t*1e-4;c.position.set(x+Math.sin(a)*32,w.h(x,z)+9,z+Math.cos(a)*32);c.lookAt(x,w.h(x,z)+1,z);step(dt);draw();requestAnimationFrame(f)};requestAnimationFrame(f)}
+</script>
