@@ -33,6 +33,13 @@ has to be re-explained. Keep it current: when the owner makes a new standing dec
   Its own README covers it; `cd goat-creations && npm install && npm test`. Post One's rules don't apply there.
   Its crawler paywall must never go on the Post One site, which welcomes AI search crawlers on purpose (GEO).
 
+- `little-roar/`: **LITTLE ROAR**, the owner's dinosaur adventure game for kids (not Post One; its rules don't apply there).
+  three.js, no build step; read its `README.md` and `CONTRACT.md` first. Private page:
+  https://claude.ai/artifact/8ccJ9myRZtM2PvZvzrmApE (update that same page; upload only changed files). Owner's standing wishes:
+  original characters only (helper pups and living toys, never the real brands), no gore, prayer and the Bible treated
+  with reverence and never as a score, Mexican and American food, bosses that all feel different with no respawns,
+  smooth play first. Credits for the CC BY models must stay in the game.
+
 ## Code map (all code is in `property-dispatch/`)
 - FastAPI app: `app/main.py`. Data: Supabase in production, `MemoryRepository` in tests.
 - Prices: `app/pricing.py` (yield engine, add-ons). Areas and days: `app/zones.py`. Never hard-code a price,
