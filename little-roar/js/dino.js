@@ -134,7 +134,7 @@ function buildRig(kind,A,tex){
   if(D.jaw){const jl=D.jaw[2]-D.jaw[0],f=smooth(-.02,.16,(pt[2]-D.jaw[0])/jl)*(pt[1]<lineY(pt[2])?1:0);if(f>0){const h=W[base+HD]*f;W[base+HD]-=h;W[base+JW]+=h}}
   // limbs
   let bm=0,bl=null,bt=0,isArm=0;const R1=D.r[0],R2=D.r[1];
-  for(const l of legs){if(pt[0]*l.side<=-.02*len)continue;const R=l.front?R2*1.25:R1;let d=1e9,t=0;for(let i=0;i<4;i++){segD(pt,l.q[i],l.q[i+1],q);if(q.d<d){d=q.d;t=i+(i===0?min(1,q.raw):q.t)}}
+  for(const l of legs){if(pt[0]*l.side<=(pt[1]<l.q[1][1]?0:-.02*len))continue;const R=l.front?R2*1.25:R1;let d=1e9,t=0;for(let i=0;i<4;i++){segD(pt,l.q[i],l.q[i+1],q);if(q.d<d){d=q.d;t=i+(i===0?min(1,q.raw):q.t)}}
    const below=pt[1]<l.q[1][1]&&d<R*1.5&&(quad||t>1);const m=below?1:smooth(quad?-.12:-.3,quad?.8:1,t)*(1-smooth(R*.9,R*(quad?1.65:1.9),d));if(m>bm){bm=m;bl=l;bt=t}}
   (D.arms||[]).forEach((a,i)=>{const e=a.map(p3);if(pt[0]*(i?-1:1)<=0)return;let d=1e9,t=0;for(let k=0;k<2;k++){segD(pt,e[k],e[k+1],q);if(q.d<d){d=q.d;t=k+(k?q.t:min(1,q.raw))}}const R=R2*.8,m=smooth(-.05,.4,t)*(1-smooth(R,R*1.6,t>.5?d*.6:d));if(m>bm){bm=m;bl=null;isArm=A0+i*2+1;bt=t}});
   if(bm>0){for(let b=0;b<nb;b++)W[base+b]*=1-bm;if(isArm&&!bl){const e=smooth(.75,1.25,bt);W[base+isArm-1]+=bm*(1-e);W[base+isArm]+=bm*e}else{const k=smooth(.68,1.32,bt),a=smooth(1.75,2.12,bt);W[base+bl.b]+=bm*(1-k);W[base+bl.b+1]+=bm*(k-a);W[base+bl.b+2]+=bm*a}}
@@ -164,7 +164,7 @@ const SKIN=`attribute vec4 sI,sW;attribute vec2 mt;uniform vec4 uB[${MAXB*3}];un
 const BONES='ivec4 bi=ivec4(sI+.5)*3;vec4 m0=uB[bi.x]*sW.x+uB[bi.y]*sW.y+uB[bi.z]*sW.z+uB[bi.w]*sW.w,m1=uB[bi.x+1]*sW.x+uB[bi.y+1]*sW.y+uB[bi.z+1]*sW.z+uB[bi.w+1]*sW.w,m2=uB[bi.x+2]*sW.x+uB[bi.y+2]*sW.y+uB[bi.z+2]*sW.z+uB[bi.w+2]*sW.w;\n';
 const MOVE='vec4 rp=vec4(position+normal*uBr*mt.y,1.);vec3 transformed=vec3(dot(m0,rp),dot(m1,rp),dot(m2,rp));vRp=position;vRo=mt.x;vAo=smoothstep(-1.05,.25,normal.y);';
 const NOISE='float dh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float dn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(dh(i),dh(i+vec3(1,0,0)),f.x),mix(dh(i+vec3(0,1,0)),dh(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh(i+vec3(0,0,1)),dh(i+vec3(1,0,1)),f.x),mix(dh(i+vec3(0,1,1)),dh(i+1.),f.x),f.y),f.z);}\n';
-const FR='varying vec3 vRp;varying float vRo,vAo;uniform vec3 uTint,uGlowC;uniform vec4 uFx;uniform vec3 uId;\n'+NOISE;// uFx: dissolve, flash, glow, scars · uId: seed, 1/length, species roughness
+const FR='varying vec3 vRp;varying float vRo,vAo;uniform vec3 uTint,uGlowC;uniform vec4 uFx,uHot,uHotB;uniform vec3 uId,uHotC;\n'+NOISE;// uFx: dissolve, flash, glow, scars · uId: seed, 1/length, species roughness
 function skinEdit(s){
  s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>',BONES+'vec3 objectNormal=vec3(dot(m0.xyz,normal),dot(m1.xyz,normal),dot(m2.xyz,normal));').replace('#include <begin_vertex>',MOVE);
  s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
@@ -176,14 +176,15 @@ diffuseColor.rgb*=mix(.62,1.,smoothstep(.0,.13,q3.y))*mix(1.,mix(.42,1.,vAo),ski
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vRo+(n2-.5)*.22*skin-dot(diffuseColor.rgb,vec3(.2)),.08,1.);')
  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 {float ve=smoothstep(.10,.0,abs(n1-.5))*(.5+.5*n2);totalEmissiveRadiance+=uGlowC*uFx.z*(ve*2.2+.10);totalEmissiveRadiance+=diffuseColor.rgb*uFx.y*1.6+vec3(1.,.8,.55)*uFx.y*.25;
+if(uHot.w>0.){vec3 ab=uHotB.xyz-uHot.xyz,pa=vec3(abs(vRp.x),vRp.yz)-uHot.xyz;float hd=length(pa-ab*clamp(dot(pa,ab)/max(dot(ab,ab),1e-4),0.,1.))/uHotB.w,hk=smoothstep(1.,.0,hd);totalEmissiveRadiance+=uHotC*uHot.w*hk*(.35+1.5*hk*(.5+.5*n2)+ve*1.6);}
 if(uFx.x>0.){float k=n2*.35+n1*.65-(uFx.x*1.12-.06);totalEmissiveRadiance+=vec3(4.2,2.3,.7)*smoothstep(.10,.0,k)+vec3(.9,.55,.2)*uFx.x*.6;}}`)
- .replace('#include <opaque_fragment>',`{vec3 vv=normalize(vViewPosition);float fr=pow(1.-clamp(dot(vv,normal),0.,1.),3.5);outgoingLight+=(diffuseColor.rgb*.8+.02)*uHaze*fr*.6*skin*(gl_FrontFacing?1.:0.);}
+ .replace('#include <opaque_fragment>',`{float ny=dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz),un=smoothstep(-.95,.15,ny);outgoingLight*=mix(.3,1.,un);vec3 vv=normalize(vViewPosition);float fr=un*pow(1.-clamp(dot(vv,normal),0.,1.),3.5);outgoingLight+=(diffuseColor.rgb*.8+.02)*uHaze*fr*.6*skin*(gl_FrontFacing?1.:0.);}
 #include <opaque_fragment>`)}
 function depthMat(U){const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=SKIN+s.vertexShader.replace('#include <begin_vertex>',BONES+MOVE);
   s.fragmentShader='varying vec3 vRp;uniform vec4 uFx;uniform vec3 uId;\n'+NOISE+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uFx.x>0.){vec3 q3=vRp*uId.y;if(dn(q3*52.+uId.x)*.35+dn(q3*14.+uId.x)*.65<uFx.x*1.12-.06)discard;}')};m.customProgramCacheKey=()=>'dinoD';return m}
 
 // ---- attacks: wind-up, strike and recovery in seconds; every wind-up is at least half a second -----------------------------------------
-const ATK={bite:{w:.62,h:.26,r:.62,move:.26},lunge:{w:.7,h:.32,r:.8,move:.55},leap:{w:.68,h:.55,r:.7,move:1.25},headbutt:{w:.7,h:.3,r:.75,move:.2},tailswipe:{w:.85,h:.42,r:.85,move:0},stomp:{w:1.05,h:.16,r:1,move:0},charge:{w:1.05,h:2.2,r:1.1,move:0},roar:{w:.35,h:1.5,r:.5,move:0},stagger:{w:.12,h:.3,r:.5,move:-.05},kneel:{w:.3,h:.5,r:.2,move:0},collapse:{w:.3,h:.5,r:.2,move:0}};
+const ATK={bite:{w:.62,h:.26,r:.62,move:.26},lunge:{w:.7,h:.32,r:.8,move:.55},leap:{w:.68,h:.55,r:.7,move:1.25},headbutt:{w:.7,h:.3,r:.75,move:.2},tailswipe:{w:.85,h:.42,r:.85,move:0},stomp:{w:1.05,h:.16,r:1,move:0},slam:{w:1,h:.2,r:.9,move:0},charge:{w:1.05,h:2.2,r:1.1,move:0},roar:{w:.35,h:1.5,r:.5,move:0},stagger:{w:.12,h:.3,r:.5,move:-.05},kneel:{w:.3,h:.5,r:.2,move:0},collapse:{w:.3,h:.5,r:.2,move:0}};
 ATK.gore=ATK.headbutt;ATK.swipe=ATK.tailswipe;
 const _a=V(),_b=V(),_c=V(),_d=V(),_q=V(),_hit={t:0,part:''},UPv=V(0,1,0);
 let UID=1;
@@ -196,12 +197,12 @@ export class Dino{
   this.maxHp=(o.hp||sp.hp*(baby?.35:1)*(this.boss?2.4:1));this.hp=this.maxHp;this.state='idle';this.st=0;this.stT=rand(1,4);this.dead=false;this.gone=false;
   this.tame=false;this.trust=0;this.netted=0;this.freeze=false;this.drive=null;this.dissolve=0;this.air=0;this.gait=null;
   // temperament
-  const meat=sp.diet==='meat',r=Math.random();this.wild=o.wild??(this.boss||(!baby&&r<(meat?.35:kind==='trike'||kind==='anky'?.1:0)));
+  const meat=sp.diet==='meat',r=Math.random();this.hold=0;this.rush=0;this.mire=0;this.abT=rand(4,10);this.wild=o.wild??(this.boss||(!baby&&r<(meat?.35:kind==='trike'||kind==='anky'?.1:0)));
   this.temper=this.wild?'untamable':o.temper||(baby?'gentle':meat?pick(['fierce','fierce','wary','wary','gentle']):pick(['gentle','gentle','gentle','wary','wary','fierce']));if(o.temper==='untamable')this.wild=true;
   this.trustGain=this.wild?0:{gentle:1.4,wary:1,fierce:.6}[this.temper];
   // body
   const f=rig.free.pop();if(f){this.root=f.root;this.mesh=f.mesh;this.U=f.U}else{
-   this.U={uB:{value:new Float32Array(MAXB*12)},uBr:{value:0},uTint:{value:new T.Color(1,1,1)},uGlowC:{value:new T.Color(1,.35,.08)},uFx:{value:new T.Vector4()},uId:{value:V(0,1/sp.baseLen,0)}};
+   this.U={uB:{value:new Float32Array(MAXB*12)},uBr:{value:0},uTint:{value:new T.Color(1,1,1)},uGlowC:{value:new T.Color(1,.35,.08)},uFx:{value:new T.Vector4()},uHot:{value:new T.Vector4()},uHotB:{value:new T.Vector4(0,0,0,1)},uHotC:{value:new T.Color(1,.35,.08)},uId:{value:V(0,1/sp.baseLen,0)}};
    const mat=haze(new T.MeshStandardMaterial({map:rig.at.map,normalMap:rig.at.nor,normalScale:new T.Vector2(1,-1).multiplyScalar(1.15),side:T.DoubleSide,metalness:0,roughness:.7}),{key:'dino',uniforms:this.U,vHead:SKIN,fHead:FR,edit:skinEdit});mat.shadowSide=T.FrontSide;
    this.mesh=new T.Mesh(rig.geo,mat);this.mesh.customDepthMaterial=depthMat(this.U);this.mesh.castShadow=this.mesh.receiveShadow=true;this.root=new T.Group();this.root.add(this.mesh)}
   const v=rand(-1,1);this.tint=this.U.uTint.value;const gn=rig.D.gain,dk=this.wild?.72:1;if(o.tint!=null)this.tint.set(o.tint),this.tint.r*=gn[0],this.tint.g*=gn[1],this.tint.b*=gn[2];else this.tint.setRGB(gn[0]*(1+v*.10)*dk*rand(.92,1.08),gn[1]*(1+v*.02)*dk*rand(.95,1.05),gn[2]*(1-v*.10)*dk*rand(.92,1.08));if(baby)this.tint.multiplyScalar(1.12);
@@ -229,10 +230,11 @@ export class Dino{
  setState(n,t=4){if(this.dead&&n!=='dead')return;if(n==='dead'){this.die();return}if(n==='down'&&(this.wild||this.boss)){n='stagger';t=min(t,1.2)}if(this.state!==n)this.st=0;this.state=n;this.stT=t;if(n!=='attack'&&n!=='charge')this.act=this.act&&/roar/.test(this.act.n)&&n!=='down'?this.act:null;if(n==='stagger')this.play('stagger',max(.5,t));if(n==='down')this.say('hurt',.7);if(n==='idle'||n==='graze'||n==='sleep'||n==='down')this.want.s=0;this.faceY=null}
  look(p){if(p){this.lookV.copy(p);this.lookP=this.lookV;this.lookT=1e9}else this.lookP=null}
  glance(x,y,z,t=.5){if(this.lookT>1e8&&this.lookP)return;this.lookV.set(x,y,z);this.lookP=this.lookV;this.lookT=t}
- moveTo(x,z,s=this.sp.walk){const dx=x-this.pos.x,dz=z-this.pos.z,l=hypot(dx,dz);if(l<.05||s<=0){this.want.s=0;return l}this.want.x=dx/l;this.want.z=dz/l;this.want.s=min(s,l*2.2+.2);this.faceY=null;return l}
- stop(){this.want.s=0}
+ moveTo(x,z,s=this.sp.walk){if(!this.ai&&s>0){this.dst=this.dst||{x:0,z:0,s:0};this.dst.x=x;this.dst.z=z;this.dst.s=s;this.dst.on=true}const dx=x-this.pos.x,dz=z-this.pos.z,l=hypot(dx,dz);if(l<.05||s<=0){this.want.s=0;return l}this.want.x=dx/l;this.want.z=dz/l;this.want.s=min(s,l*2.2+.2);this.faceY=null;return l}
+ stop(){this.want.s=0;if(this.dst)this.dst.on=false}
  face(x,z,rate){this.faceY=atan2(x-this.pos.x,z-this.pos.z);this.faceR=rate||this.sp.turn;this.want.s=0;return abs(angDiff(this.yaw,this.faceY))}
  setTint(c){const g=this.rig.D.gain;this.tint.set(c);this.tint.r*=g[0];this.tint.g*=g[1];this.tint.b*=g[2]}
+ setHeat(c,k,a,b,r){const U=this.U;if(c!=null)U.uHotC.value.set(c);if(a)U.uHot.value.set(a[0],a[1],a[2],k);else U.uHot.value.w=k;if(b)U.uHotB.value.set(b[0],b[1],b[2],r)}// local glow between two rest-pose points
  setGlow(c,a=1){this.glow.set(c);this.phaseGlow=a}
  /** action = bite lunge charge headbutt tailswipe stomp roar leap stagger kneel collapse; o = {hit: fraction, onHit(d), move: metres, wind, end: fractions, side: ±1 (tailswipe), hold} */
  play(n,T,o){const A=ATK[n]||ATK.bite,tot=A.w+A.h+A.r,a=this.act_;T=T||tot;a.n=n==='gore'?'headbutt':n==='swipe'?'tailswipe':n;a.T=T;a.t=0;a.u=0;a.w=o?.wind??A.w/tot;a.h=o?.end??(A.w+A.h)/tot;a.hitAt=o?.hit??o?.onHitAt??lerp(a.w,a.h,.55);a.cb=o?.onHit||null;a.hit=false;a.move=o?.move??A.move*this.len*.5;a.dy=o?.height??this.len*.2;a.side=o?.side||(Math.random()<.5?1:-1);a.hold=!!o?.hold;a.dealt=false;this.act=a;if(n==='roar')this.say(null,1.1);return a}
@@ -350,8 +352,9 @@ export class Dino{
    case'headbutt':{o.np+=-(r.N>1?.5:.42)*a+.42*s;o.hp+=-.25*a+.4*s*(1-sw*.3);o.bp+=-.09*a+.13*s;o.bz+=-.035*a+.04*s;o.by+=-.05*a;o.ny+=.18*sin(tt*14)*s*(1-sw)+A.side*.12*a;break}
    case'charge':{const f=u<w?a:s;o.np+=-(q?.24:.2)*f;o.hp+=(q?-.12:.1)*f;o.by+=-.07*a;o.bp+=-.06*f;o.bz+=-.03*a;o.jaw=max(o.jaw,q?0:.85*f);if(u<w){o.li=q?2:0;const e=max(0,sin(tt*9));o.lift=.13*e*(tt>.15?1:0);o.ny+=.16*sin(tt*5)*a}break}
    case'tailswipe':{const d=A.side;o.ty+=d*(1.5*a)-d*lerp(0,3.4,sw>0?min(1,sw*1.3):0)*(u>=w?s:0);o.bw+=d*.3*a-d*.42*s;o.ny+=d*.7*a+d*.35*s;o.by+=-.05*a;o.tu+=(q?-.12:0)*s+.08*a;break}
-   case'stomp':{o.li=q?2:0;const f=u<w?a:max(0,1-sw*4);o.lift=(q?.42:.5)*f*(u<h?1:0);o.bp+=(q?.16:.1)*a-(q?.06:.12)*s;o.by+=.02*a-.09*s;o.br+=(q?-.04:-.09)*a;o.np+=.2*a-.2*s;o.jaw=max(o.jaw,.6*a);break}
-   case'roar':{const e=min(1,tt/.35)*min(1,(T-tt)/.45),v=sin(tt*31)*.022+sin(tt*19)*.02;o.gr*=1-e;o.np=lerp(o.np,q?.3:r.N>2?.25:.34,e);o.hp+=(q?.18:.05)*e+v*e;o.hr+=v*1.6*e;o.ny+=sin(tt*3.1)*.22*e;o.jaw=max(o.jaw*(1-e),1.0*e);o.bp+=(q?.04:-.07)*e;o.by+=-.05*e;o.tu+=.22*e;o.arm+=.8*e;break}
+   case'slam':{o.tu+=.62*a-1.05*s;o.by+=.03*a-.1*s;o.bp+=(q?-.12:.1)*a+.05*s;o.np+=-.1*a+.12*s;o.ty+=.18*sin(tt*9)*a;break}
+   case'stomp':{o.li=q?2:0;const f=u<w?a:max(0,1-sw*4);o.lift=(q?.55:.68)*f*(u<h?1:0);o.bp+=(q?.23:.13)*a-(q?.06:.12)*s;o.by+=.02*a-.09*s;o.br+=(q?-.04:-.09)*a;o.np+=.2*a-.2*s;o.jaw=max(o.jaw,.6*a);break}
+   case'roar':{const e=min(1,tt/.35)*min(1,(T-tt)/.45),v=sin(tt*31)*.022+sin(tt*19)*.02;o.gr*=1-e;o.np=lerp(o.np,q?.3:r.N>2?.25:.34,e);o.hp+=(q?.18:.05)*e+v*e;o.hr+=v*1.6*e;o.ny+=sin(tt*3.1)*.22*e;o.jaw=max(o.jaw*(1-e),1.38*e);o.bp+=(q?.04:-.07)*e;o.by+=-.05*e;o.tu+=.22*e;o.arm+=.8*e;break}
    case'stagger':{const e=(1-u)*min(1,tt*9),v=sin(tt*13);o.br+=.13*v*e;o.np+=-.25*e+.12*v*e;o.ny+=-.4*A.side*e;o.bp+=.09*e;o.by+=-.1*e;o.jaw=max(o.jaw,.7*e);o.bz+=-.03*e;o.ty+=v*.6*e;break}
    case'kneel':case'collapse':{const c=A.n==='collapse',e=u>=1||A.hold?smooth(0,A.w+.3,u):smooth(0,w+.25,u)*(1-smooth(.85,1,u)*(A.hold?0:1)),dr=(r.belly)/r.H*(c?.97:.55);o.by-=dr*e;o.bp+=(c?-.04:-.16)*e;o.np+=(c?-.75:-.3)*e+.05*sin(tt*2.2)*e;o.hr+=(c?.3:.08)*e;o.jaw=max(o.jaw,.45*e);o.tu+=-.2*e;break}}
   if(u>=1&&!A.hold){this.act=null;this.air=0}}
@@ -364,13 +367,13 @@ const chain2=(d,i)=>{const r=d.rig,R=d.R,P=d.P,J=r.J,a=r.par[i];d.S[i]=d.S[a];mu
 const herb=d=>d.sp.diet==='plants',okT=T=>T&&!T.dead&&!T.down&&!T.hidden&&T.state!=='down';
 Object.assign(Dino.prototype,{
  tick(dt,ctx){const m=this.m,U=this.U.uFx.value,P=ctx.player;this.st+=dt;this.flash=max(0,this.flash-dt*7);this.dmgAcc=max(0,this.dmgAcc-this.maxHp*.05*dt);this.sg=(this.sg||0)-dt;
-  U.set(this.dissolve,this.flash,this.phaseGlow?this.phaseGlow*(.75+.25*sin(ctx.time*3+this.id)):0,this.wild?1:0);
+  U.set(this.dissolve,this.flash,this.phaseGlow?this.phaseGlow*(.75+.25*sin(m.time*3+this.id)):0,this.wild?1:0);
   if(this.dead){const t0=1.5+.35*sqrt(this.len/4);if(this.st>t0&&!this.keep){this.dissolve=min(1,(this.st-t0)/1.9);if(this.dissolve>=1)this.gone=true}return}
   if(this.lookT<1e8&&(this.lookT-=dt)<0){this.lookP=null;this.lookT=0}
   if(this.netted>0&&(this.netted-=dt)<0)this.netted=0;
   if(this.freeze){this.pos.y=this.frozenY??m.world.h(this.pos.x,this.pos.z);return}
   this.fs=null;this.slow=1;
-  if(this.ai)this.brain(dt,ctx,P);else if(this.act)this.drift();
+  if(this.mire>0)this.mire-=dt;if(this.hold>0&&!/stagger|down/.test(this.state)){this.hold-=dt;this.want.s=0;if(this.act)this.drift();if(this.rush)this.fs=this.rush}else if(this.ai)this.brain(dt,ctx,P);else{const q=this.dst;if(q&&q.on&&this.moveTo(q.x,q.z,q.s)<.25)this.stop();if(this.act)this.drift()}
   this.move(dt)},
  // forward motion that belongs to an action (lunge, leap)
  drift(){const A=this.act,u=A.u;if(A.move&&u>=A.w&&u<A.h)this.fs=A.move/((A.h-A.w)*A.T);else if(this.want.s<=0||A.move)this.fs=u<A.w?0:0},
@@ -392,7 +395,7 @@ Object.assign(Dino.prototype,{
    case'sleep':this.want.s=0;if((ctx.night<.35&&this.stT<0)||this.stT<-60)this.setState('idle',rand(1,4));break;
    case'follow':this.follow(dt,think,ctx,P);break;
    case'guard':this.guard(dt,think,ctx,P);break}},
- resume(){const T=this.tg;if(this.tame)return this.setState('follow',1e9);if(okT(T)&&this.anger>0&&!this.baby&&this.sp.atk.length)this.setState('stalk',12);else this.setState(this.baby||this.hp<this.maxHp*.5?'flee':'idle',4)},
+ resume(){const T=this.tg;if(this.tame)return this.setState('follow',1e9);if(this.boss&&okT(T))return this.setState('stalk',1e9);if(okT(T)&&this.anger>0&&!this.baby&&this.sp.atk.length)this.setState('stalk',12);else this.setState(this.baby||!this.boss&&this.hp<this.maxHp*.5?'flee':'idle',4)},
  next(ctx){const m=this.m,n=ctx.night;if(n>.6&&!this.boss&&Math.random()<({raptor:.3,dilo:.05,allo:.55,trex:.6}[this.kind]??.7)){this.setState('sleep',rand(30,70));return}
   this.pickGoal();this.setState('wander',rand(9,20))},
  pickGoal(){const m=this.m,g=this.goal,W=m.world;let cx=this.home.x,cz=this.home.z,R=herb(this)?16:26;this.pace=0;
@@ -443,7 +446,7 @@ Object.assign(Dino.prototype,{
   const hold=this.cool>0?this.len*.55:0;if(gap>max(.4,hold))this.moveTo(T.pos.x,T.pos.z,gap>18||!player?sp.run:sp.walk*1.35);else this.face(T.pos.x,T.pos.z)},
  bossMove(dt,think,T,D,r,tr){const m=this.m,sp=this.sp,f=this.hp/this.maxHp,ph=f>.66?1:f>.33?2:3;if(ph!==this.phase){this.phase=ph;this.setState('attack',4);this.tgA=T;this.play('roar',2.6);this.phaseGlow=(ph-1)*.4;m.ctx?.onAsh?.(this,ph===3?14:8);m.ctx?.onPhase?.(this,ph);return}
   const gap=D-this.rig.snout[2]*this.scale-tr,fa=abs(angDiff(this.yaw,atan2(T.pos.x-this.pos.x,T.pos.z-this.pos.z)));
-  if(this.cool<0){if(ph>1&&D<this.len*.75&&Math.random()<(this.last==='stomp'?.0:.045))return this.begin('stomp',T);if(fa<.4){if(gap<1.6)return this.begin('bite',T);if(gap>5&&gap<26&&Math.random()<.04)return this.begin('charge',T)}}
+  if(this.cool<0){if(ph>1&&D<this.len*.8&&this.last!=='stomp'&&this.last!=='roar'&&(this.sinceQ=(this.sinceQ||0)+1)>(ph===3?0:1)&&(this.sinceQ=0,true))return this.begin('stomp',T);if(fa<.4){if(gap<1.6)return this.begin('bite',T);if(gap>5&&gap<26&&Math.random()<.04)return this.begin('charge',T)}}
   if(gap>.6)this.moveTo(T.pos.x,T.pos.z,(gap>14?sp.run:sp.walk*1.5)*(ph===3?1.25:1));else this.face(T.pos.x,T.pos.z)},
  begin(n,T){const A=ATK[n],q=(this.boss&&this.phase===3)||this.wild?.88:1,sz=this.sp.heavy&&n==='bite'?1.25:1,w=max(.52,A.w*q*sz),h=A.h*(n==='bite'?sz:1),tot=w+h+A.r*sz*q;this.last=n;this.tgA=T;this.setState(n==='charge'?'charge':'attack',9);
   const dx=T.pos.x-this.pos.x,dz=T.pos.z-this.pos.z,side=dx*cos(this.yaw)-dz*sin(this.yaw)>0?1:-1,D=hypot(dx,dz);this.play(n,tot,{wind:w/tot,end:(w+h)/tot,hit:n==='stomp'?(w+h*.5)/tot:undefined,side,move:n==='leap'?clamp(D+.4,3,this.len*1.7):undefined});
@@ -472,7 +475,7 @@ Object.assign(Dino.prototype,{
   // formation: small friends close, big ones further out, always on their own side
   const i=m.tameIndex(this),a=(ctx.heading??(this.hd=P.vel&&hypot(P.vel.x,P.vel.z)>.8?atan2(P.vel.x,P.vel.z):this.hd||0))+PI+(i%2?1:-1)*(.55+.25*(i>>1)),R=2+this.len*.42+(i>>1)*1.8+(P.riding?P.riding.len*.4:0),x=P.pos.x+sin(a)*R,z=P.pos.z+cos(a)*R,l=hypot(x-this.pos.x,z-this.pos.z);
   if(this.trot?l>1.2:l>3+this.len*.15){this.trot=true;this.moveTo(x,z,l>9?sp.dash*.95:l>4.5?max(sp.run,5):sp.walk*1.6);if(l>70&&!this.shown){this.pos.x=x;this.pos.z=z;this.snap=true}}else{this.trot=false;this.want.s=0;if(think&&Math.random()<.06)this.glance(P.pos.x,P.pos.y+.8,P.pos.z,2.5)}},
- guard(dt,think,ctx,P){const T=this.tg;if(!okT(T)||T.tame||this.stT<0||hypot(P.pos.x-this.pos.x,P.pos.z-this.pos.z)>32){this.tg=null;return this.setState('follow',1e9)}
+ guard(dt,think,ctx,P){const T=this.tg;if(!okT(T)||T.tame||this.stT<0||hypot(P.pos.x-this.pos.x,P.pos.z-this.pos.z)>17){this.tg=null;return this.setState('follow',1e9)}
   const dx=T.pos.x-this.pos.x,dz=T.pos.z-this.pos.z,D=hypot(dx,dz),n=this.sp.atk[0],tr=T.sp.rad*T.scale,sw=n==='tailswipe',gap=D-(sw?0:this.rig.snout[2]*this.scale)-tr;this.glance(T.pos.x,T.pos.y+T.len*.2,T.pos.z);
   if(this.cool<0&&gap<(sw?this.len*.5:.8)&&(sw||abs(angDiff(this.yaw,atan2(dx,dz)))<.5))return this.begin(n,T);if(gap>(sw?this.len*.42:.3))this.moveTo(T.pos.x,T.pos.z,this.sp.dash*.85);else this.face(T.pos.x,T.pos.z)},
  // ---- legs under it all: steering, turning, terrain ----
@@ -485,7 +488,7 @@ Object.assign(Dino.prototype,{
    if(s>best){best=s;bx=x;bz=z}}
   this.sx=bx;this.sz=bz;this.blockedAll=best<-2.5},
  brush(o,r){return o.t==='tree'&&r>1.05&&(o.top<3||o.r<.34)||o.t==='rock'&&o.r<r*.45},
- move(dt){const m=this.m,W=m.world,sp=this.sp,w=this.want,size=sqrt(this.len/4),p=this.pos,net=this.netted>0?(this.len<5?0:.3):1;let s=w.s*net*(this.baby&&this.state==='wander'?1.15:1);
+ move(dt){const m=this.m,W=m.world,sp=this.sp,w=this.want,size=sqrt(this.len/4),p=this.pos,net=(this.netted>0?(this.len<5?0:.3):1)*(this.mire>0?.45:1);let s=w.s*net*(this.baby&&this.state==='wander'?1.15:1);
   if(s>.02&&this.fs==null){if((this.tSteer-=dt)<0){this.tSteer=this.near<90?.13:.45;this.steer()}}
   let want=null,mt=sp.turn*(this.baby?1.4:1)*(net<1?.3:1);if(this.fs==null&&s>.02)want=atan2(this.sx,this.sz);else if(this.faceY!=null){want=this.faceY;mt=min(this.faceR||mt,mt*1.6)*(net<1?.2:1)}
   const df=want==null?0:angDiff(this.yaw,want);this.av=damp(this.av,want==null?0:clamp(df*4.5,-mt,mt),9/size,dt);this.yaw+=this.av*dt;if(this.yaw>PI)this.yaw-=TAU;else if(this.yaw<-PI)this.yaw+=TAU;
@@ -529,7 +532,7 @@ export class Dinos{
  push(p,r=.35){for(const d of this.list){if(d.dead||d.drive)continue;const R=d.sp.rad*d.scale*.8+r,o=d.len*.2;if(abs(p.x-d.pos.x)>R+o||abs(p.z-d.pos.z)>R+o||p.y>d.pos.y+d.rig.H*d.scale*1.5||p.y+1<d.pos.y+d.rig.belly*d.scale*.9&&d.rig.belly*d.scale>1.2)continue;for(let k=-1;k<2;k+=2){const x=p.x-d.pos.x-sin(d.yaw)*o*k,z=p.z-d.pos.z-cos(d.yaw)*o*k,q=x*x+z*z;if(q<R*R&&q>1e-6){const l=sqrt(q);p.x+=x/l*(R-l);p.z+=z/l*(R-l)}}}}
  separate(){const L=this.list;for(let i=0;i<L.length;i++){const a=L[i];if(a.dead||a.gone)continue;for(let j=i+1;j<L.length;j++){const b=L[j];if(b.dead)continue;const dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,far=(a.len+b.len)*.45;if(abs(dx)>far||abs(dz)>far)continue;const ra=a.sp.rad*a.scale*.85,rb=b.sp.rad*b.scale*.85,R=ra+rb,ma=a.len**2,mb=b.len**2,wa=(a.freeze||!a.ai&&b.ai)?0:(b.freeze||!b.ai&&a.ai)?1:mb/(ma+mb);
    for(let u=-1;u<2;u+=2)for(let v=-1;v<2;v+=2){const oa=a.len*.19*u,ob=b.len*.19*v,x=b.pos.x+sin(b.yaw)*ob-a.pos.x-sin(a.yaw)*oa,z=b.pos.z+cos(b.yaw)*ob-a.pos.z-cos(a.yaw)*oa,q=x*x+z*z;if(q>=R*R||q<1e-6)continue;const l=sqrt(q),k=(R-l)*.35;const ax=a.pos.x-x/l*k*wa,az=a.pos.z-z/l*k*wa,bx=b.pos.x+x/l*k*(1-wa),bz=b.pos.z+z/l*k*(1-wa);if(wa>0&&this.pass(a.pos,ax,az,a)){a.pos.x=ax;a.pos.z=az}if(wa<1&&this.pass(b.pos,bx,bz,b)){b.pos.x=bx;b.pos.z=bz}}}}}
- update(dt,ctx){this.ctx=ctx;if(ctx.pause)return;dt=min(dt,.1);this.time+=dt;this.frame++;ctx.night??=this.world.night||0;ctx.time??=this.time;const cam=ctx.camera,c=cam?cam.position:_o;if(cam){this.pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);this.fr.setFromProjectionMatrix(this.pm)}
+ update(dt,ctx){this.ctx=ctx;dt=min(dt,.1);if(ctx.pause){for(const d of this.list)if(d.freeze){d.tick(dt,ctx);d.vis=0;d.root.visible=true;d.pose(dt,0);d.place()}return}this.time+=dt;this.frame++;ctx.night??=this.world.night||0;ctx.time??=this.time;const cam=ctx.camera,c=cam?cam.position:_o;if(cam){this.pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);this.fr.setFromProjectionMatrix(this.pm)}
   for(const h of this.herds.values()){if((h.t-=dt)<0){h.t=rand(35,70);if(h.d&&(h.d.dead||h.d.gone||h.d.tame))h.d=this.list.find(o=>o.herd!=null&&this.herds.get(o.herd)===h&&!o.dead&&!o.tame)||null;if(h.d)for(let i=0;i<10;i++){const a=rand(TAU),r=rand(10,42),x=h.hx+sin(a)*r,z=h.hz+cos(a)*r;if(this.good(x,z,h.d)&&this.clear(h.gx,h.gz,x,z)){h.gx=x;h.gz=z;break}}}}
   this.separate();
   for(let i=this.list.length;i--;){const d=this.list[i];if(!d)continue;const q=d.near=hypot(d.pos.x-c.x,d.pos.z-c.z,(d.pos.y-c.y)*.5);d.skip+=dt;

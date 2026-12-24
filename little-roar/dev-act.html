@@ -1,0 +1,77 @@
+<!doctype html><meta charset=utf8><title>dev: activities</title>
+<style>body{margin:0;background:#000;overflow:hidden}canvas{display:block}#h{position:fixed;left:50%;top:8px;transform:translateX(-50%);background:#fff3d8;color:#2c1a0c;font:600 14px/1.35 system-ui;padding:6px 14px;border-radius:12px;text-align:center;white-space:pre-line}#c{position:fixed;left:10%;right:10%;bottom:8%;color:#fff;font:italic 18px Georgia;text-align:center;text-shadow:0 1px 6px #000}#t{position:fixed;left:10px;bottom:10px;color:#ffe9b0;font:600 13px system-ui;white-space:pre-line;text-shadow:0 1px 3px #000}</style>
+<div id=h hidden></div><div id=c></div><div id=t></div>
+<script type="importmap">{"imports":{"three":"./assets/lib/three.module.min.js","three/addons/":"./assets/lib/jsm/"}}</script>
+<script type="module">
+// A small stand-in for main.js: real island, effects, creatures and input, simple player. ?logic runs the scripted tests without drawing.
+//   dev-act.html?go=fish_lake&t=.4   play one place      dev-act.html?logic   run every activity to success, failure and cancel
+import * as T from 'three';
+import {loadAssets,TIERS} from './js/assets.js';import {World} from './js/world.js';import {V,G,clamp,lerp,damp,dampAng,smooth} from './js/util.js';
+import {FX} from './js/fx.js';import {Input} from './js/input.js';import {Activities,SITES,SKY,FISH,LETTERS} from './js/activities.js';import {FOOD,TOOLS,MATS} from './js/items.js';import {Dinos} from './js/dino.js';import * as C from './js/chars.js';
+const q=new URLSearchParams(location.search),logic=q.has('logic'),$=i=>document.getElementById(i),log=[];window.log=log;
+const fail=[];window.fail=fail;addEventListener('error',e=>fail.push('error '+e.message));addEventListener('unhandledrejection',e=>fail.push('reject '+(e.reason?.stack||e.reason)));
+const Q={...TIERS[q.get('q')||'low']};let R=null;const cv=document.createElement('canvas');document.body.prepend(cv);
+if(!logic){R=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.toneMapping=T.ACESFilmicToneMapping}
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.08,2600),A=await loadAssets(()=>{},2),world=new World(scene,R,Q);
+if(logic)for(const k of['terrain','sky','water','flora','cover','builder'])world[k]=()=>{};world.time=+(q.get('t')||.42);await world.build(()=>{},A);
+const snd={ctx:null,play(){},tone(){},chime(){},play_music(){},bird(){},setAmb(){}};
+const P={pos:V(),vel:V(),yaw:0,hp:100,maxHp:100,shield:60,maxShield:60,stam:100,grounded:true,crouch:false,riding:null,down:false,pose:null,swim:false,glide:false,air:0,s:{speed:0,grounded:1,vy:0,crouch:0,swim:0,glide:0,aim:0,pitch:0,reload:0,swing:0,roll:0,ride:0,talk:0,pose:null},hurt(d){this.shield-=d;return true}};
+const g=window.g={scene,camera,A,C,world,dinos:new Dinos(world,scene,A,snd),fx:new FX(scene),sound:snd,player:P,S:{inv:{},mats:{grain:9,meat:9,chile:9,wood:9},flags:{pip:true},act:{}},time:0,vh:innerHeight,cam:{yaw:0,pitch:-.1},cine:{on:false},playing:true,panel:null,locked:false,busyN:0,inter:[],marks:new Map(),rewards:[],mated:[],evs:[],
+ get night(){return world.night||0},get busy(){return this.busyN>0||this.locked||!!this.panel||this.cine.on},weapon:null,
+ give(k,n=1){this.S.inv[k]=(this.S.inv[k]||0)+n},food(k,n){this.give(k,n)},mat(k,n=1){this.S.mats[k]=(this.S.mats[k]||0)+n;this.mated.push([k,n])},reward(t,i){this.rewards.push([t,{...i}]);for(const k in i)MATS.includes(k)?this.mat(k,i[k]):this.give(k,i[k]);this.toast(t+'  '+Object.entries(i).map(([k,n])=>n+' '+(FOOD[k]||TOOLS[k]||{name:k}).name).join(', '))},
+ toast(t){log.push(t);$('t').textContent=log.slice(-4).join('\n')},ev(...a){this.evs.push(a)},save(){this.saved=(this.saved||0)+1},say(l){this.said=l;this.toast(l.map(x=>x.join(': ')).join('\n'));return Promise.resolve()},
+ addInteract(h){h.remove=()=>{const i=g.inter.indexOf(h);if(i>=0)g.inter.splice(i,1)};g.inter.push(h);return h},mark(id,m){this.marks.set(id,m)},unmark(id){this.marks.delete(id)},
+ ui:{minigame(m){g.mini=m?{...m}:null;$('h').hidden=!m;if(m)$('h').textContent=`${m.title}   ${m.score??''}   ${m.time!=null?m.time.toFixed?.(0)??m.time:''}\n${m.hint}`},caption(t){g.cap=t;$('c').textContent=t}}};
+g.input=new Input(cv,g);g.input.noLock=true;
+if(!logic){P.a=C.makeToddler(A);scene.add(P.a.root)}
+g.camUpdate=function(dt){const y=this.cam.yaw,p=this.cam.pitch,d=P.riding?7:3.3,x=P.pos.x-Math.sin(y)*Math.cos(p)*d-Math.cos(y)*.42,z=P.pos.z-Math.cos(y)*Math.cos(p)*d+Math.sin(y)*.42;camera.position.set(x,Math.max(P.pos.y+1-Math.sin(p)*d,world.h(x,z)+.2),z);camera.lookAt(P.pos.x-Math.cos(y)*.42+Math.sin(y)*20*Math.cos(p),P.pos.y+1+Math.sin(p)*20,P.pos.z+Math.sin(y)*.42+Math.cos(y)*20*Math.cos(p));if(camera.fov!==62){camera.fov=62;camera.updateProjectionMatrix()}};
+const acts=g.acts=new Activities(g),I=g.input;window.acts=acts;
+g.tick=dt=>{g.time+=dt;G.uTime.value+=dt;if(!g.bot)I.poll(dt,null);else g.bot(dt);if(!g.panel){world.setTime?.(world.time);const free=!g.busy&&!P.down;if(!g.locked){g.cam.yaw-=(I.lx||0);g.cam.pitch=clamp(g.cam.pitch-(I.ly||0),-1.2,1)}
+  if(P.riding){const d=P.riding,c=g.cam.yaw,x=free?I.move.x:0,y=free?I.move.y:0;d.drive={x:Math.sin(c)*y-Math.cos(c)*x,z:Math.cos(c)*y+Math.sin(c)*x,run:I.run};P.pos.copy(d.pos);P.pos.y+=1.2;P.grounded=true}
+  else{const c=g.cam.yaw,x=free?I.move.x:0,y=free?I.move.y:0,mx=Math.sin(c)*y-Math.cos(c)*x,mz=Math.cos(c)*y+Math.sin(c)*x,sp=I.run?8.2:5;P.air=P.grounded?0:P.air+dt;const deep=world.h(P.pos.x,P.pos.z)<-.62&&P.pos.y<.05;P.swim=deep;
+   if(P.glide){if(P.grounded||deep||!free)P.glide=false;P.vel.y=damp(P.vel.y,-1.7,4,dt);const m=Math.hypot(mx,mz);P.vel.x=damp(P.vel.x,m<.1?Math.sin(P.yaw)*5:mx*10,1.2,dt);P.vel.z=damp(P.vel.z,m<.1?Math.cos(P.yaw)*5:mz*10,1.2,dt)}else{P.vel.x=damp(P.vel.x,mx*sp,13,dt);P.vel.z=damp(P.vel.z,mz*sp,13,dt);P.vel.y-=16.5*dt}
+   if(free&&P.grounded&&I.hit('jump')){P.vel.y=6.3;P.grounded=false}P.pos.addScaledVector(P.vel,dt);world.collide(P.pos,.24,P.pos.y);const f=deep?-.52:world.h(P.pos.x,P.pos.z);if(P.pos.y<=f+(P.grounded&&P.vel.y<=0?.32:0)){P.pos.y=f;P.vel.y=0;P.grounded=!deep}else P.grounded=false;if(free&&Math.hypot(mx,mz)>.05)P.yaw=dampAng(P.yaw,Math.atan2(mx,mz),11,dt)}
+  g.prompt=null;if(!g.busy&&!P.riding)for(const o of g.inter)if(Math.hypot(o.x-P.pos.x,o.z-P.pos.z)<(o.r||2.5)&&(!o.cond||o.cond())){g.prompt=o;break}if(g.prompt&&!g.bot&&I.hit('interact'))g.prompt.act();if(!g.mini&&!logic){$('h').hidden=!g.prompt;if(g.prompt)$('h').textContent='E  '+g.prompt.text}
+  g.ctx=g.ctx||{player:P,camera,onHit(){},onDeath(){},onStep(){}};g.ctx.night=g.night;g.ctx.time=world.time;if(!g.noDino)g.dinos.update(dt,g.ctx);acts.update(dt);if(P.a){const s=P.s;s.speed=Math.hypot(P.vel.x,P.vel.z);s.grounded=P.grounded?1:0;s.vy=P.vel.y;s.glide=P.glide?1:0;s.swim=P.swim?1:0;s.pose=P.pose;s.ride=P.riding?1:0;P.a.root.position.copy(P.pos);P.a.root.rotation.y=P.yaw;P.a.update(dt,s)}g.fx.tick(dt,g)}
+ g.camUpdate(dt);camera.updateMatrixWorld();I.e={}};
+g.draw=()=>{world.update(.016,camera,P.pos);R.render(scene,camera);return{calls:R.info.render.calls,tris:R.info.render.triangles}};
+g.go=(x,z,yaw=0)=>{P.pos.set(x,world.h(x,z),z);P.vel.set(0,0,0);P.grounded=true;P.yaw=g.cam.yaw=yaw;P.pose=null;P.swim=false};g.steps=(n,dt=1/30)=>{for(let i=0;i<n;i++)g.tick(dt)};
+// ------------------------------------------------------------------------------------------------ scripted players
+const face=(x,z)=>{g.cam.yaw=Math.atan2(x-P.pos.x,z-P.pos.z)},press=k=>{I.e[k]=1},zero=()=>{I.move.x=I.move.y=0;I.fire=I.interact=I.jump=I.run=false;I.lx=I.ly=0};
+const BOT={fish(r,good){if(r.state==='ready')press('fire');if(r.state==='bite'&&good)press('fire');if(r.state==='reel')I.fire=good?r.n<r.c:true},
+ race(r,good){if(r.state==='go'&&good){const q=acts.rings[0].position;face(q.x,q.z);I.move.y=1;I.run=true}},ring(r,good){if(r.state==='fly'){const q=acts.rings[0].position;good?face(q.x,q.z):(g.cam.yaw=r.s.yaw+Math.PI);I.move.y=1}},
+ dig(r,good){if(r.state==='seek'){const m=r.s.mounds[good==='worm'&&!(r.worms>=1)?(r.right+1)%3:r.right];if(good===false)return;face(m.x,m.z);I.move.y=1;if(Math.hypot(P.pos.x-m.x,P.pos.z-m.z)<1.7){I.move.y=0;g.prompt?.act()}}else if(r.state==='dig')press('fire')},
+ nest(r,good){if(!good)return;let b=null,d=1e9;for(const q of r.raiders)if(q.on&&!q.run){const l=q.egg>=0?0:Math.hypot(q.x-r.s.x,q.z-r.s.z);if(l<d){d=l;b=q}}if(b){face(b.x,b.z);I.move.y=1;I.run=true}},
+ baby(r,good){const b=r.baby;if(r.state!=='lead')return;const d=Math.hypot(P.pos.x-b.pos.x,P.pos.z-b.pos.z);if(good){if(d<7){face(r.s.to[0],r.s.to[1]);I.move.y=1}}else{face(r.s.to[0]+400,r.s.to[1]);I.move.y=1;I.run=true}},
+ cook(r,good){if(r.state==='pick')press('fire');else if(r.state==='play'&&good)for(const q of r.notes)if(!q.hit&&Math.abs(q.t-r.now)<.03)press(['interact','fire','jump'][q.k])},
+ star(r,good){if(r.state==='look'&&good&&r.next){const dx=r.next[0]-r.cur.x,dy=r.next[1]-r.cur.y,l=Math.hypot(dx,dy)||1;I.move.x=dx/l*Math.min(1,l*8);I.move.y=dy/l*Math.min(1,l*8)}},
+ tune(r,good){const s=r.s;if(r.state!=='play'){if(Math.hypot(P.pos.x-s.x,P.pos.z-s.z)>.5){face(s.x,s.z);I.move.y=.8}r.ph=0;return}const w=good?r.want:(r.want+1)%5;if(r.k!==w+'|'+r.want+r.ph){}const p=r.pads[w],on=Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<.9;const home=Math.hypot(P.pos.x-s.x,P.pos.z-s.z);if(r.back){if(home<1.2)r.back=0;else{face(s.x,s.z);I.move.y=1}}else{face(p.x,p.z);I.move.y=1;if(on)r.back=1}},
+ skip(r,good){if(r.state==='aim'&&(good?Math.abs(r.n-.62)<.03&&r.t>.3:r.n<.1&&r.t>.6))press('fire')}};
+function play(id,mode,max=200,hook){// returns what happened; mode: true success, false fail, 'worm'
+ const s=acts.by[id],[x,z]=acts.spotOf(s);zero();g.go(x,z,s.yaw||0);if(s.k==='star')world.setTime(.93),world.time=.93;g.bot=()=>{zero();if(acts.run)BOT[s.k](acts.run,mode)};g.steps(9);const before={r:g.rewards.length,m:g.mated.length,n:acts.S.n[id]||0,inter:g.inter.length},pr=g.prompt;acts.last=null;if(!pr)return{id,err:'no prompt',busy:g.busy,inter:g.inter.map(i=>i.id)};pr.act();if(!acts.run&&!acts.last&&!['note','bloom','falls'].includes(s.k))return{id,err:'did not start'};
+ let t=0;const locked=g.locked;while(acts.run&&t<max){g.tick(1/30);t+=1/30;hook?.(t,acts.run)}const L=acts.last,out={id,t:+t.toFixed(1),ok:L?.ok,medal:L?.medal,title:L?.title||L?.text,paid:g.rewards.length-before.r,mats:g.mated.length-before.m,n:(acts.S.n[id]||0)-before.n,free:!g.locked&&!g.busy&&P.pose===null&&g.mini===null&&!g.camHold,locked};out.stuck=!!acts.run;if(out.stuck)acts.cancel('stuck');g.bot=()=>zero();g.steps(20);out.late=g.rewards.length-before.r-out.paid;return out}
+window.play=play;window.BOT=BOT;
+if(logic){const out=[],bad=[],want=(c,m)=>{if(!c)bad.push(m)};g.noDino=false;
+ const chk=(o,ok,name)=>{out.push(o);want(!o.err,name+': '+o.err);want(o.ok===ok,name+': expected ok='+ok+' got '+o.ok+' '+o.title);want(o.free,name+': control not restored');want(!o.stuck&&!o.late,name+': still running or paid late');if(ok){want(o.n===1,name+': counted '+o.n);want(o.paid+Math.min(1,o.mats)>=1,name+': nothing paid');want(o.paid<=1+(g.rewards.at(-1)?.[0]==='Friend of the whole island'?1:0),name+': paid '+o.paid)}else want(o.paid===0&&o.mats===0&&o.n===0,name+': paid on failure')};
+ const only=q.get('logic');const kinds=only?only.split(','):['fish','race','ring','dig','nest','baby','cook','star','tune','skip'];
+ for(const k of kinds){const l=SITES.filter(s=>s.k===k).map(s=>s.id),one=l[0];chk(play(one,true),true,k+' win');if(k==='baby')acts.by[one].rest=0,g.go(0,300),g.steps(20);chk(play(k==='baby'?l[1]:one,false),false,k+' fail');
+  if(k==='baby'){acts.by[l[1]].rest=0;g.go(0,300);g.steps(20)}
+  // hurt in the middle, walking away, the quit button, a boss arena, and a menu that only pauses
+  if(!['race','ring','baby'].includes(k))chk(play(k==='baby'?l[1]:one,true,200,t=>{if(t>.9&&t<.94)P.hurt(20)}),false,k+' hurt');P.shield=60;
+  if(k==='baby')acts.by[l[1]].rest=0;chk(play(one,true,200,(t,r)=>{if(t>.8&&t<.84)g.arena={x:0,z:0,r:9};else g.arena=null}),false,k+' arena');g.arena=null;if(k==='baby')acts.by[one].rest=0;
+  chk(play(one,k==='race'||k==='ring'?true:true,200,(t,r)=>{if(t>1&&t<1.04){if(r.locked&&!r.noQuit)I.e.dodge=1;else P.pos.x+=k==='baby'?80:300}if(t>1&&r&&r.locked&&!r.noQuit)I.e.dodge=1}),false,k+' leave');if(k==='baby')acts.by[one].rest=0;
+  P.swim=false;if(!only)continue}
+ // every other place once, plus replay pays again but small
+ if(!only)for(const s of SITES){if(['bloom','note','falls'].includes(s.k)||s.id===SITES.find(x=>x.k===s.k).id)continue;if(s.k==='baby')s.rest=0,acts.by[s.id].rest=0;const mode=s.id==='dig_ponds'?'worm':true;let o=play(s.id,mode);if(s.k==='fish'&&!o.ok)o=play(s.id,mode);chk(o,true,s.id)}
+ if(!only){const a=play('fish_lake',true);chk(a,true,'fish again');const r0=g.rewards.length;for(const s of SITES)if(['note','bloom','falls'].includes(s.k)){const [x,z]=acts.spotOf(acts.by[s.id]);g.go(x,z);g.bot=zero;g.steps(12);const p=g.prompt;want(p,s.id+': no prompt');p?.act();g.steps(3);await new Promise(r=>setTimeout(r,s.k==='falls'?800:1));want(!g.prompt||g.prompt.id!=='act_'+s.id,s.id+': can be taken twice')}
+  want(acts.S.letters===8,'letters '+acts.S.letters);want(g.rewards.length-r0===4,'small finds paid '+(g.rewards.length-r0));out.push({finds:g.rewards.slice(r0).map(r=>r[0]),letters:acts.S.letters});
+  for(let i=0;i<2;i++)play('star_home',true),play('star_burrow',true),play('star_north',true);want(acts.S.skyAll===1,'sky not complete');want(acts.S.allround===1,'allround reward missing');want(g.rewards.filter(r=>r[0]==='Friend of the whole island').length===1,'allround paid more than once');
+  // pause: a menu stops the clock
+  g.go(acts.by.nest_plains.x,acts.by.nest_plains.z);g.bot=zero;g.steps(9);g.prompt.act();const t0=acts.run.t;g.busyN=1;g.steps(30);want(Math.abs(acts.run.t-t0)<.05,'chat did not pause');g.busyN=0;acts.cancel();
+  // rainbow after the ash
+  world.time=.45;world.weather=.8;g.steps(3);world.weather=0;g.steps(60);want(acts.bowT>70&&acts.bow.visible,'no rainbow');
+  // a new game swaps the save object
+  g.S={...g.S,act:{}};g.steps(12);want(acts.S.letters===0&&[...g.marks.keys()].length<12,'new game kept old marks '+g.marks.size);JSON.stringify(g.S)}
+ want(!fail.length,'errors: '+fail.join(' | '));window.result={bad,out,saveKB:+(JSON.stringify(g.S.act).length/1024).toFixed(1)};window.ready=1}
+else{const s=acts.by[q.get('go')];if(s){const[x,z]=acts.spotOf(s);g.go(x,z,s.yaw||0)}else g.go(24,468,Math.PI);window.ready=1;if(!q.has('hold')){let l=performance.now();R.setAnimationLoop(t=>{const dt=Math.min(.05,(t-l)/1000);l=t;if(dt>0){g.tick(dt);g.draw()}})}}
+</script>

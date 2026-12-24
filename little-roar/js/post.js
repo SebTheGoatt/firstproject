@@ -62,24 +62,24 @@ export class Post{
  fit(){this.u.uAsp.value=this.w/Math.max(1,this.h);if(!this.full)return;const W=Math.max(8,Math.round(this.w*this.pr*this.scale)),H=Math.max(8,Math.round(this.h*this.pr*this.scale));this.rt.setSize(W,H);this.u.px.value.set(1/W,1/H);let a=W,b=H;for(let i=0;i<LV;i++){a=Math.max(2,a>>1);b=Math.max(2,b>>1);this.b[i].setSize(a,b);if(i===1)this.sh.setSize(a,b)}}
  pass(m,to){this.q.material=m;this.r.setRenderTarget(to);this.r.render(this.qs,this.qc)}
  render(dt,s={}){const r=this.r,U=this.u,n=s.night||0,dk=s.dusk||0,w=s.weather||0,morn=G.uSun.value.x>0?1:0,ga=dk*(1-morn),mo=dk*morn;
-  U.uHurt.value=s.hurt||0;U.uWater.value=s.underwater||0;U.uFlash.value=s.flash||0;U.uBars.value=(s.bars||0)*.115;U.uVig.value=lerp(.26,.42,Math.max(n,ga*.5));
+  U.uHurt.value=s.hurt||0;U.uWater.value=s.underwater||0;U.uFlash.value=s.flash||0;U.uBars.value=(s.bars||0)*.095;U.uVig.value=lerp(.17,.40,Math.max(n,ga*.5));
   if(!this.full){r.toneMappingExposure=lerp(.92,1.25,n);r.setRenderTarget(null);r.render(this.scene,this.camera);if(U.uHurt.value+U.uWater.value+U.uFlash.value+U.uBars.value>.004){const ac=r.autoClear;r.autoClear=false;this.pass(this.m5,null);r.autoClear=ac}return}
-  const sa=r.shadowMap.autoUpdate;r.setRenderTarget(this.rt);r.render(this.scene,this.camera);r.shadowMap.autoUpdate=false;
+  const sa=r.shadowMap.autoUpdate;r.setRenderTarget(this.rt);if(G.uSkyA)G.uSkyA.value=0;r.render(this.scene,this.camera);if(G.uSkyA)G.uSkyA.value=1;r.shadowMap.autoUpdate=false;
   // bloom
   const B=this.b;this.m1.uniforms.t.value=this.rt.texture;this.m1.uniforms.px.value.copy(U.px.value);this.m1.uniforms.uTh.value.set(lerp(1.25,.42,n),lerp(.5,.25,n));this.pass(this.m1,B[0]);
   for(let i=1;i<LV;i++){this.m2.uniforms.t.value=B[i-1].texture;this.m2.uniforms.px.value.set(1/B[i-1].width,1/B[i-1].height);this.pass(this.m2,B[i])}
   // sun shafts, only while the sun is in or near the frame
   const S=this.sun.copy(G.uSun.value).multiplyScalar(500).add(this.camera.position).project(this.camera);const e=this.camera.matrixWorld.elements,fr=-(e[8]*G.uSun.value.x+e[9]*G.uSun.value.y+e[10]*G.uSun.value.z);
-  const vis=fr>0?smooth(1.75,.85,Math.max(Math.abs(S.x),Math.abs(S.y)))*smooth(.05,.35,fr):0,k=vis*lerp(lerp(.16,.46,dk),.30,n)*(1-w*.7)*(1-(s.underwater||0)*.5);U.uShaft.value=k;
+  const vis=fr>0?smooth(1.75,.85,Math.max(Math.abs(S.x),Math.abs(S.y)))*smooth(.05,.35,fr):0,k=vis*lerp(lerp(.08,.16,dk),.12,n)*(1-w*.7)*(1-(s.underwater||0)*.5);U.uShaft.value=k;
   if(k>.003){this.m4.uniforms.t.value=B[1].texture;this.m4.uniforms.uS.value.set(S.x*.5+.5,S.y*.5+.5);this.m4.uniforms.uA.value=U.uAsp.value;this.pass(this.m4,this.sh)}
   U.uShaftC.value.copy(G.uSunCol.value).multiplyScalar(n>.5?2.2:1);
   const ac=r.autoClear;r.autoClear=false;for(let i=LV-1;i>0;i--){this.m3.uniforms.t.value=B[i].texture;this.m3.uniforms.px.value.set(.5/B[i].width,.5/B[i].height);this.m3.uniforms.k.value=.92;this.pass(this.m3,B[i-1])}r.autoClear=ac;
   // colour script: fresh morning, clear noon, honey evening, moonlit night
   const mix4=(o,a,b,c,d)=>{const j=(1-n)*(1-dk),g=(1-n)*ga,m=(1-n)*mo;o.setRGB(a[0]*m+b[0]*j+c[0]*g+d[0]*n,a[1]*m+b[1]*j+c[1]*g+d[1]*n,a[2]*m+b[2]*j+c[2]*g+d[2]*n)};
   mix4(U.uLift.value,LIFT[0],LIFT[1],LIFT[2],LIFT[3]);mix4(U.uGain.value,GAIN[0],GAIN[1],GAIN[2],GAIN[3]);mix4(U.uMidT.value,MID[0],MID[1],MID[2],MID[3]);
-  U.uExp.value=lerp(lerp(1.0,1.06,dk),1.75,n)*(this.exposure||1);U.uBloom.value=lerp(lerp(.050,.085,dk),.12,n);U.uSat.value=lerp(lerp(1.05,1.10,dk),.95,n)*(1-w*.25);U.uCon.value=lerp(.26,.20,n);U.uNightV.value=n;
+  U.uExp.value=lerp(lerp(1.0,.92,ga),2.35,n)*(this.exposure||1);U.uBloom.value=lerp(lerp(.050,.085,dk),.12,n);U.uSat.value=lerp(lerp(1.05,1.10,dk),.95,n)*(1-w*.25);U.uCon.value=lerp(lerp(.30,.42,dk),.30,n);U.uNightV.value=n;
   U.uLow.value=s.health===undefined?0:smooth(.35,.05,s.health);U.uAds.value=s.ads||0;U.uSharp.value=this.Q.msaa?.45:.60;
   this.pass(this.m5,null);r.shadowMap.autoUpdate=sa}
  dispose(){if(this.full){this.rt.dispose();this.sh.dispose();for(const b of this.b)b.dispose();for(const m of[this.m1,this.m2,this.m3,this.m4])m.dispose()}this.m5.dispose();this.q.geometry.dispose()}
 }
-const LIFT=[[.96,1.0,1.10],[.96,1.0,1.05],[1.04,.96,1.02],[.80,1.0,1.18]],GAIN=[[1.05,1.0,.97],[1.02,1.0,.97],[1.09,1.0,.86],[.94,1.0,1.10]],MID=[[1.01,1.01,1.02],[1.0,1.012,.99],[1.03,1.0,.955],[.97,1.0,1.06]];
+const LIFT=[[.96,1.0,1.10],[.96,1.0,1.05],[1.04,.96,1.02],[.80,1.0,1.18]],GAIN=[[1.05,1.0,.97],[1.02,1.0,.97],[1.05,1.0,.93],[.94,1.0,1.10]],MID=[[1.01,1.01,1.02],[1.0,1.012,.99],[1.02,1.0,.975],[.97,1.0,1.06]];

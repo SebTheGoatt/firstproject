@@ -2,13 +2,13 @@
 // LITTLE ROAR performance run. Opens the real game in a headless browser, plays a fixed 40 s route in exact 1/60 s steps with scripted input,
 // and reports PROCESSOR time per frame by system plus how much work is sent to the GPU. The browser here draws in software, so frame rates and GPU
 // times mean nothing and are not reported.
-//   node tools/perf_run.js [--sizes 960x540,812x375] [--seconds 40] [--q low|medium|high] [--draw 60] [--profile] [--load] [--json file] [--stub all]
+//   node tools/perf_run.js [--sizes 960x540,812x375] [--seconds 40] [--q low|medium|high] [--draw 8] [--profile] [--load] [--json file] [--stub all]
 // Modules that are not on disk yet are replaced by tiny stand-ins (listed in the report), so it runs while the game is being written.
 const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i<0?d:(process.argv[i+1]||'').startsWith('--')||process.argv[i+1]===undefined?true:process.argv[i+1]};
-const ROOT=path.resolve(__dirname,'..'),PORT=+arg('port',8219),SECS=+arg('seconds',40),DRAWS=+arg('draw',60),Q=arg('q','medium'),SIZES=String(arg('sizes','960x540')).split(',').map(s=>s.split('x').map(Number));
+const ROOT=path.resolve(String(arg('root',path.join(__dirname,'..')))),PORT=+arg('port',8219),SECS=+arg('seconds',40),DRAWS=+arg('draw',8),Q=arg('q','medium'),SIZES=String(arg('sizes','960x540')).split(',').map(s=>s.split('x').map(Number));
 const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg','.glb':'model/gltf-binary','.txt':'text/plain'};
-const B="import * as T from 'three';const box=(h=1)=>{const g=new T.Group(),m=new T.Mesh(new T.BoxGeometry(.4,h,.4).translate(0,h/2,0),new T.MeshStandardMaterial({color:0x997755}));m.castShadow=true;g.add(m);return g};const obj=(p)=>{const o=new T.Object3D();p.add(o);return o};const any=n=>new Proxy(function(){},{get:(t,k)=>k==='then'?undefined:k===Symbol.toPrimitive?()=>0:any(k),apply:()=>undefined});const actor=(h=1)=>{const root=box(h);return{root,height:h,update(){},hand:obj(root),head:obj(root),back:obj(root),turnPage(){},setFood(){}}};";
+const B="import * as T from 'three';const box=(h=1)=>{const g=new T.Group(),m=new T.Mesh(new T.BoxGeometry(.4,h,.4).translate(0,h/2,0),new T.MeshStandardMaterial({color:0x997755}));m.castShadow=true;g.add(m);return g};const obj=(p)=>{const o=new T.Object3D();p.add(o);return o};const any=n=>new Proxy(function(){},{get:(t,k)=>k==='then'?undefined:k===Symbol.toPrimitive?()=>0:any(k),apply:()=>undefined,construct:()=>any(n)});const actor=(h=1)=>{const root=box(h);return{root,height:h,update(){},hand:obj(root),head:obj(root),back:obj(root),turnPage(){},setFood(){}}};";
 const STUB={'js/post.js':B+"export class Post{constructor(r,s,c){Object.assign(this,{r,s,c})}setSize(){}render(){this.r.render(this.s,this.c)}dispose(){}}",
  'js/chars.js':B+"export const makeToddler=()=>actor(1),makeBram=()=>actor(1.8),makeMom=()=>actor(1.7),makePup=()=>actor(.8),makeToy=()=>actor(.7),makeFood=()=>box(.25),makeProp=()=>{const g=box(2);g.userData={solids:[],update(){},open(){},lit(){}};return g};",
  'js/weapons.js':B+"export const makeWeapon=()=>{const root=box(.1);return{root,muzzle:obj(root),kick(){},update(){}}};",
@@ -18,10 +18,13 @@ const STUB={'js/post.js':B+"export class Post{constructor(r,s,c){Object.assign(t
 // a file somebody is still writing counts as missing until it exports what main.js needs
 const NEED={'js/post.js':/export class Post\b/,'js/chars.js':/makeProp/,'js/weapons.js':/makeWeapon/,'js/ui.js':/export class UI\b/,'js/bible.js':/export class BibleReader\b/,'js/boss.js':/export class Bosses\b/,'js/activities.js':/export class Activities\b/,'js/dino.js':/export class Dinos\b/};
 const missing=(u,f)=>!fs.existsSync(f)||NEED[u]&&!NEED[u].test(fs.readFileSync(f,'utf8'));
+// any other module that main.js imports and that does not exist yet: export quiet do-nothing objects under the imported names
+const guess=u=>{if(!/^js\/\w+\.js$/.test(u)||fs.existsSync(path.join(ROOT,u)))return;const names=new Set();for(const f of fs.readdirSync(path.join(ROOT,'js'))){const t=fs.readFileSync(path.join(ROOT,'js',f),'utf8');for(const m of t.matchAll(/import\s*\{([^}]+)\}\s*from\s*'\.\/([\w.]+)'/g))if('js/'+m[2]===u)m[1].split(',').forEach(n=>names.add(n.trim().split(/\s+as\s+/)[0]))}
+ STUB[u]=B+[...names].filter(Boolean).map(n=>`export const ${n}=any('${n}');`).join('')};
 const stubbed=new Set(),reqs=[];const t00=Date.now();
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/,'')||'index.html',f=path.join(ROOT,u);if(!f.startsWith(ROOT)){r.writeHead(403);return r.end()}
  const h={'Content-Type':TYPES[path.extname(f)]||'application/octet-stream','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp','Cache-Control':'no-store'};
- let b;if(STUB[u]&&(arg('stub')==='all'&&u!=='js/dino.js'||missing(u,f))){stubbed.add(u);b=Buffer.from(STUB[u])}else{try{b=fs.readFileSync(f)}catch(e){r.writeHead(404,h);r.end();reqs.push([Date.now(),u,0,404]);return}}reqs.push([Date.now(),u,b.length,200]);
+ let b;if(!STUB[u])guess(u);if(STUB[u]&&(arg('stub')==='all'&&u!=='js/dino.js'||missing(u,f))){stubbed.add(u);b=Buffer.from(STUB[u])}else{try{b=fs.readFileSync(f)}catch(e){r.writeHead(404,h);r.end();reqs.push([Date.now(),u,0,404]);return}}reqs.push([Date.now(),u,b.length,200]);
  const m=/bytes=(\d+)-(\d*)/.exec(q.headers.range||'');if(m){const a=+m[1],e=m[2]?+m[2]:b.length-1;r.writeHead(206,{...h,'Content-Range':`bytes ${a}-${e}/${b.length}`,'Accept-Ranges':'bytes'});return r.end(b.subarray(a,e+1))}r.writeHead(200,h);r.end(b)});
 
 const setup=()=>{const g=window.game,P=window.__perf={stack:[],self:{},calls:{},tot:0};g.rdr.setAnimationLoop(null);
@@ -36,6 +39,7 @@ const loop=async({ticks,every,time})=>{const g=window.game,P=window.__perf,R={ti
   else if(i%30===29)await new Promise(r=>setTimeout(r))}
  const S={};for(const[,,s]of R.worst)for(const k in s)S[k]=(S[k]||0)+s[k];for(const k in S)S[k]/=R.worst.length;const D={};for(const s of R.dself||[])for(const k in s)D[k]=(D[k]||0)+s[k]/R.dself.length;R.worst.sort((a,b)=>b[0]-a[0]);
  return{tick:R.tick,draw:R.draw,gl:R.gl,sys:S,dsys:D,worst:R.worst.slice(0,6).map(([d,n,s])=>[+d.toFixed(1),n,Object.entries(s).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]+' '+e[1].toFixed(1)).join(', ')]),pos:[g.player.pos.x|0,g.player.pos.z|0],dinos:g.dinos.list.length,scene:(()=>{let n=0,a=0,m=0;g.scene.traverse(o=>{n++;if(o.matrixAutoUpdate)a++;if(o.isMesh)m++});return{objects:n,autoMatrix:a,meshes:m}})()}};
+const say=t=>process.stderr.write(`[${((Date.now()-t00)/1000).toFixed(1)}s] ${t}\n`);
 const pct=(a,q)=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.min(b.length-1,b.length*q|0)]:0},avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
 
 (async()=>{await new Promise(r=>srv.listen(PORT,r));const out=[];
@@ -44,20 +48,20 @@ const pct=(a,q)=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.min(b.l
   await pg.addInitScript(q=>{let s=12345;Math.random=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};window.__long=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries())__long.push([Math.round(e.startTime),Math.round(e.duration)])}).observe({type:'longtask',buffered:true})}catch(e){}
    addEventListener('error',e=>{window.__boom=1});try{localStorage.clear();if(q!=='auto')localStorage.setItem('little-roar-1',JSON.stringify({v:1,set:{quality:q}}))}catch(e){}},Q);
   await pg.goto(`http://localhost:${PORT}/index.html`);const res={size:w+'x'+h,q:Q};
-  try{await pg.waitForFunction(()=>window.game&&(game.titleOn||game.failed)||window.__boom,null,{timeout:+arg('timeout',90000),polling:250});if(await pg.evaluate(()=>window.__boom))throw 0}catch(e){res.error='title never appeared';res.errors=errs.slice(0,6);out.push(res);await pg.close();continue}
+  try{await pg.waitForFunction(()=>window.game&&(game.titleOn||game.failed)||window.__boom,null,{timeout:+arg('timeout',90000),polling:250});if(await pg.evaluate(()=>window.__boom))throw 0}catch(e){res.error='title never appeared';res.missing=reqs.filter(r=>r[3]===404).map(r=>r[1]);res.lastFiles=reqs.slice(-3).map(r=>r[1]);res.errors=errs.slice(0,6);out.push(res);await pg.close();continue}
   res.titleMs=Date.now()-T0;res.loadLong=await pg.evaluate(()=>__long.filter(l=>l[1]>100));res.bytes=reqs.reduce((a,r)=>a+r[2],0);res.requests=reqs.length;res.loadOrder=reqs.map(r=>[r[0]-T0,r[1],r[2]]);
-  await pg.evaluate(setup);await pg.evaluate(loop,{ticks:120,every:60});await pg.evaluate(()=>{__perf.wrapAll();__long.length=0});
-  const ticks=SECS*60,M=await pg.evaluate(loop,{ticks,every:Math.max(1,Math.round(ticks/DRAWS)),time:true});
-  const G=M.gl;Object.assign(res,{tickMs:{mean:avg(M.tick),p50:pct(M.tick,.5),p95:pct(M.tick,.95),p99:pct(M.tick,.99),max:Math.max(...M.tick)},drawCpuMs:{p50:pct(M.draw,.5),p95:pct(M.draw,.95)},systems:M.sys,drawSystems:M.dsys,worst:M.worst,gl:['calls','triangles','points','programs','textures','geometries'].reduce((o,k,i)=>(o[k]=[Math.round(avg(G.map(r=>r[i]))),Math.max(...G.map(r=>r[i]))],o),{}),scene:M.scene,dinos:M.dinos,end:M.pos});
+  say('title up');await pg.evaluate(setup);await pg.evaluate(loop,{ticks:120,every:60});await pg.evaluate(()=>{__perf.wrapAll();__long.length=0});
+  say('warmed');const ticks=SECS*60,M=await pg.evaluate(loop,{ticks,every:Math.max(1,Math.round(ticks/DRAWS)),time:true});
+  say('route done');const G=M.gl;Object.assign(res,{tickMs:{mean:avg(M.tick),p50:pct(M.tick,.5),p95:pct(M.tick,.95),p99:pct(M.tick,.99),max:Math.max(...M.tick)},drawCpuMs:{p50:pct(M.draw,.5),p95:pct(M.draw,.95)},systems:M.sys,drawSystems:M.dsys,worst:M.worst,gl:['calls','triangles','points','programs','textures','geometries'].reduce((o,k,i)=>(o[k]=[Math.round(avg(G.map(r=>r[i]))),Math.max(...G.map(r=>r[i]))],o),{}),scene:M.scene,dinos:M.dinos,end:M.pos});
   // allocation: sample every object made during 10 more seconds of play, with the timing wrappers removed
   await pg.evaluate(()=>{for(const f of __perf.un.splice(0))f()});const cdp=await pg.context().newCDPSession(pg);await pg.evaluate(()=>gc());const h0=await pg.evaluate(()=>performance.memory.usedJSHeapSize);await cdp.send('HeapProfiler.startSampling',{samplingInterval:2048,includeObjectsCollectedByMajorGC:true,includeObjectsCollectedByMinorGC:true});
   const AT=600;await pg.evaluate(loop,{ticks:AT,every:0});const prof=(await cdp.send('HeapProfiler.stopSampling')).profile;const alloc={};(function walk(n){const f=n.callFrame;let b=0;for(const s of prof.samples||[])if(s.nodeId===n.id)b+=s.size;if(b&&!/perf_run|^$/.test(f.url)||b&&f.functionName){const k=(f.functionName||'(anon)')+' '+path.basename(f.url||'native')+':'+(f.lineNumber+1);alloc[k]=(alloc[k]||0)+b}n.children.forEach(walk)})(prof.head);
   const skip=/drive|loop|evaluate/;res.allocPerTickKB=Object.entries(alloc).filter(e=>!skip.test(e[0])).reduce((a,e)=>a+e[1],0)/AT/1024;res.allocTop=Object.entries(alloc).filter(e=>!skip.test(e[0])).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([k,b])=>[k,Math.round(b/AT)]);
-  await pg.evaluate(()=>gc());res.heapMB=[h0/1048576,(await pg.evaluate(()=>performance.memory.usedJSHeapSize))/1048576];
+  say('alloc done');await pg.evaluate(()=>gc());res.heapMB=[h0/1048576,(await pg.evaluate(()=>performance.memory.usedJSHeapSize))/1048576];
   if(arg('profile')){await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:200});await cdp.send('Profiler.start');await pg.evaluate(loop,{ticks:900,every:90});const p=(await cdp.send('Profiler.stop')).profile,self={},dt=p.timeDeltas,by={};p.nodes.forEach(n=>by[n.id]=n);p.samples.forEach((id,i)=>{const f=by[id].callFrame,k=(f.functionName||'(anon)')+' '+path.basename(f.url||'')+':'+(f.lineNumber+1);self[k]=(self[k]||0)+dt[i]/1000});res.cpuTop=Object.entries(self).filter(e=>!/idle|\(program\)/.test(e[0])).sort((a,b)=>b[1]-a[1]).slice(0,20).map(([k,v])=>[k,+v.toFixed(0)])}
   res.longTasks=(await pg.evaluate(()=>__long)).length;res.errors=errs.slice(0,6);out.push(res);await pg.close()}}
  finally{await br.close();srv.close()}
- const f=x=>(+x).toFixed(2);for(const r of out){console.log(`\n== ${r.size}  quality ${r.q}`);if(r.error){console.log(r.error,r.errors);continue}
+ const f=x=>(+x).toFixed(2);for(const r of out){console.log(`\n== ${r.size}  quality ${r.q}`);if(r.error){console.log(r.error,r.errors,'404:',r.missing,'last files:',r.lastFiles);continue}
   console.log(`load: ${r.requests} files, ${(r.bytes/1e6).toFixed(1)} MB before the title; long tasks while loading (ms): ${r.loadLong.map(l=>l[1]).sort((a,b)=>b-a).slice(0,8).join(' ')}`);
   console.log(`game step CPU ms: p50 ${f(r.tickMs.p50)}  p95 ${f(r.tickMs.p95)}  p99 ${f(r.tickMs.p99)}  max ${f(r.tickMs.max)}   |  draw submit CPU ms: p50 ${f(r.drawCpuMs.p50)}  p95 ${f(r.drawCpuMs.p95)}`);
   console.log('step by system (mean ms):',Object.entries(r.systems).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>.004).map(([k,v])=>k+' '+v.toFixed(3)).join(' | '));

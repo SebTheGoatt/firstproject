@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><title>dev: platform + perf</title><style>body{margin:0;background:#000;color:#fff}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./assets/lib/three.module.min.js","three/addons/":"./assets/lib/jsm/"}}</script>
+<script type="module">
+// Small stand-alone check of js/platform.js and js/perf.js (no game assets). window.result holds what happened.
+import * as T from 'three';import {detect,support,benchGPU} from './js/platform.js';import {Governor,Overlay,warmup,guardContext} from './js/perf.js';
+const R=window.result={support:support()};const r=new T.WebGLRenderer();r.setSize(320,180);document.body.append(r.domElement);r.shadowMap.enabled=true;r.toneMapping=T.ACESFilmicToneMapping;R.bench=benchGPU(r.getContext());r.resetState();R.info=detect(r);
+const mk=()=>{const s=new T.Scene(),c=new T.PerspectiveCamera(60,16/9,.1,100);c.position.z=9;const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.position.set(3,5,4);s.add(sun,new T.HemisphereLight());for(let i=0;i<8;i++){const m=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({color:i*0x202020,transparent:i%2===0,side:i%3?0:2}));m.position.x=i*1.2-4;m.castShadow=m.receiveShadow=true;m.visible=i!==5;s.add(m)}const im=new T.InstancedMesh(new T.SphereGeometry(.2),new T.MeshStandardMaterial(),50);im.count=0;s.add(im);return{s,c,im}};
+const rt=new T.WebGLRenderTarget(320,180,{type:T.HalfFloatType}),a=mk();const n=()=>r.info.programs.length;
+await r.compileAsync(a.s,a.c);R.compiledToScreen=n();r.setRenderTarget(rt);r.render(a.s,a.c);R.afterDrawToTarget=n();
+const b=mk(),spare=new T.Mesh(new T.SphereGeometry(),new T.MeshPhongMaterial({map:new T.DataTexture(new Uint8Array([255,0,0,255]),1,1)}));const before=n();r.setRenderTarget(null);R.warm=await warmup(r,b.s,b.c,[spare],{hdr:true});const w=n();b.s.children.forEach(o=>o.visible=true);b.im.count=5;b.s.add(spare);r.setRenderTarget(rt);r.render(b.s,b.c);R.newProgramsAfterWarmup=n()-w;R.restored=b.c.layers.mask===1&&b.s.children.every(o=>o.layers.mask===1)&&r.shadowMap.autoUpdate;
+const G=new Governor({gl:r.getContext(),fps:60,apply:()=>{}});R.hz=await G.measureRefresh(10);const O=new Overlay(G,r);O.toggle(true);let k=0;r.setRenderTarget(null);
+const guard=guardContext(r,{onRestored:()=>{R.contextRestored=true;r.render(b.s,b.c);R.errAfter=r.getContext().getError()}});
+r.setAnimationLoop(t=>{if(!G.begin(t))return;G.gpuBegin();r.render(b.s,b.c);G.gpuEnd();G.end();O.tick();if(++k===20){R.stats={cpu:G.cpuMs,gpu:G.gpuMs??null,timer:!!G.x};const x=r.getContext().getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>{R.lost=guard.lost;x.restoreContext()},300);setTimeout(()=>window.done=1,1200)}});
+</script>
