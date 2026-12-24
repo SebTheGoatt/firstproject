@@ -213,10 +213,10 @@ rifle:{muz:[0,.086,.425],sup:[0,.044,.262],en:[1,.6,.2],rec:[.032,.085],build(k)
   k.b('sight').m(M.brass).ringTube([0,.128,-.02],.0125,.003);k.m(M.brass).at([0,.111,-.02],null,1,()=>k.box(.008,.01,.006,{bv:.0015}));k.b()},
  anim(w,dt,s){// after MCRP 3-01A 3006: the drum comes out, a full one goes in and is tugged, and on an empty rifle the bolt waits at the rear for the bolt catch
   const r=s.reload,B=w.B,dry=w.dryR,on=r>0;w.da=(w.da||0)+((w.shots*TAU/6)-(w.da||0))*(1-Math.exp(-26*dt));B.drum.rotation.z=-w.da;
-  let y=0,z=0,vis=true;if(on){const D=dry?[.09,.17,.30,.62,.67,.69,.735,.77]:[.40,.44,.50,.54,.60,.625,.66,.69],tug=.016*hump(r,D[4]+.01,D[5]+.02,D[6]-.01,D[7]);
+  let y=0,z=0,vis=true;if(on){const D=dry?[.10,.11,.28,.63,.66,.675,.71,.735]:[.40,.44,.50,.54,.60,.625,.66,.69],tug=.016*hump(r,D[4]+.01,D[5]+.02,D[6]-.01,D[7]);
    if(r<D[1])y=-.05*seg(r,D[0],D[1]);else if(r<D[2]){const q=(r-D[1])/(D[2]-D[1]);if(dry){y=-.05-.62*q*q;z=2.4*q}else vis=false}else if(r<D[4])vis=false;y-=tug}
   B.drop.scale.setScalar(vis?1:.001);off(B.drop,0,y,0);B.drop.rotation.x=z;
-  const held=w.empty&&!(on&&r>.86)?1:w.empty&&r<=.885?1-seg(r,.86,.885):0,b=Math.max(cyc(w.since,.085),held);off(B.bolt,0,0,-.034*b);B.sight.rotation.x=(1-w.aim)*-1.35}},
+  const held=w.empty&&!(on&&r>.80)?1:w.empty&&r<=.82?1-seg(r,.80,.82):0,b=Math.max(cyc(w.since,.085),held);off(B.bolt,0,0,-.034*b);B.sight.rotation.x=(1-w.aim)*-1.35}},
 
 shotgun:{muz:[0,.082,.452],sup:[0,.036,.215],en:[1,.6,.2],rec:[.075,.2],build(k,g){
   k.bone('brl',[0,.047,.068]).bone('pump',[0,.05,.22],'brl').bone('shell',[0,.082,.08],'brl').bone('needle',[0,.1335,-.0355]);
@@ -501,7 +501,7 @@ export const LEGENDS={
 // New samples to add to the list in audio.js; everything else is already loaded there.
 export const WEAPON_SAMPLES='w_click w_sub w_tail w_rifle w_thump w_marble w_star w_twang w_bow w_draw w_ready w_stone w_zap w_arc w_ember w_emberhit w_drum w_breech w_marbles w_crank w_vent'.split(' ');
 export const WEAPON_SND={
- rifle:{shot:[['w_rifle',.62,1,0],['rifle',.16,1.1,0]],tail:['w_tail',.18],reload:[['w_click',.55,.9,.42],['w_breech',.55,1.15,.595],['w_click',.4,1.4,.65],['w_drum',.3,1.3,.84]],reloadDry:[['w_click',.55,.9,.09],['w_drum',.35,1.1,.29],['w_breech',.55,1.15,.665],['w_click',.4,1.4,.735],['w_click',.9,.75,.87]]},
+ rifle:{shot:[['w_rifle',.62,1,0],['rifle',.16,1.1,0]],tail:['w_tail',.18],reload:[['w_click',.55,.9,.42],['w_breech',.55,1.15,.595],['w_click',.4,1.4,.65],['w_drum',.3,1.3,.84]],reloadDry:[['w_click',.55,.9,.10],['w_drum',.35,1.1,.28],['w_breech',.55,1.15,.655],['w_click',.4,1.4,.70],['w_click',.9,.75,.81]]},
  shotgun:{shot:[['w_thump',.95,1,0],['shotgun',.32,.95,0],['pump',.5,1,.24]],tail:['w_tail',.5],reload:[['w_breech',.8,.9,.03],['wood',.6,1,.5],['w_click',.6,.7,.7],['pump',.6,1,.78]]},
  marble:{shot:[['w_marble',.9,1,0],['w_sub',.4,1.1,0],['w_click',.4,.8,.34]],tail:['w_tail',.6],reload:[['w_click',.6,.8,.05],['w_marbles',.8,1,.24],['w_click',.7,.9,.86]]},
  star:{shot:[['w_star',.55,1,0]],vent:['w_vent',.6],reload:[['w_vent',.7,1,.05],['w_click',.5,1.2,.9]]},
@@ -525,8 +525,10 @@ export const RELOADS={
  // The two reloads of MCRP 3-01A, Rifle Marksmanship, para 3006 (U.S. Marine Corps, public domain), played with a drum of acorns.
  // Condition 1 reload: draw a full one, same hand takes the part-used one out, insert, tug, stow the part-used one.
  rifle:{tilt:[-.10,.14,.34],hits:[.6,.665],vis:(o,r)=>{o.children[0].visible=r>.17&&r<.60;o.children[0].position.z=.088*seg(r,.3,.4);o.children[1].visible=r>.44&&r<.84},k:[[0,'s'],[.11,'b',...PZ,.4],[.17,'b',...PZ,.95],[.30,'g',.06,-.10,.07,.95],[.37,'g',.02,-.105,.142,.9],[.41,'g',.012,-.046,.142,.75],[.44,'g',.012,-.046,.142,.95],[.50,'g',.02,-.135,.142,.95],[.54,'g',.012,-.12,.054,.95],[.60,'g',.012,-.036,.054,.95],[.63,'g',.012,-.036,.054,.95],[.655,'g',.012,-.052,.054,.95],[.69,'g',.012,-.044,.054,.9],[.82,'b',...PZ,.95],[.86,'b',...PZ,.4],[1,'s']]},
- // Dry reload: the empty one goes to the deck, insert a full one, tug, hit the bolt catch and watch the round go in.
- rifle_dry:{tilt:[-.10,.14,.34],hits:[.67,.74,.87],vis:(o,r)=>{o.children[0].visible=r>.37&&r<.67;o.children[0].position.z=0;o.children[1].visible=false},k:[[0,'s'],[.09,'g',.012,-.039,.142,.9],[.17,'g',.03,-.12,.142,.5],[.31,'b',...PZ,.4],[.37,'b',...PZ,.95],[.51,'g',.06,-.10,.07,.95],[.55,'g',.06,-.09,.08,.95],[.61,'g',.012,-.12,.142,.95],[.67,'g',.012,-.036,.142,.95],[.70,'g',.012,-.036,.142,.95],[.735,'g',.012,-.052,.142,.95],[.77,'g',.012,-.039,.142,.6],[.84,'g',.075,.055,.03,.3],[.87,'g',.045,.06,.025,.25],[.92,'g',.06,.055,.04,.3],[1,'s']]},
+ // Dry reload: the empty one falls to the deck, insert a full one, tug, hit the bolt catch and watch the round go in.
+ // Beats follow a Marine's real-time speed reload, last shot to back on target in about 2.0 s: release .10, empty clear .25, pouch .40,
+ // full one out .50, into the well .60, seated and tugged .70, bolt catch .80, hand back on the fore-end .90. Stock stays up, eyes glance down only to seat it.
+ rifle_dry:{tilt:[.05,.10,.44],drop:.62,eyes:[.50,.58,.70,.80],hits:[.10,.66,.81],vis:(o,r)=>{o.children[0].visible=r>.45&&r<.66;o.children[0].position.z=0;o.children[1].visible=false},k:[[0,'s'],[.09,'s'],[.24,'g',.10,-.11,.09,.35],[.39,'b',...PZ,.4],[.45,'b',...PZ,.95],[.50,'b',...PZ,.95],[.595,'g',.012,-.115,.142,.95],[.66,'g',.012,-.036,.142,.95],[.68,'g',.012,-.036,.142,.95],[.705,'g',.012,-.052,.142,.95],[.73,'g',.012,-.039,.142,.6],[.785,'g',.075,.055,.03,.3],[.81,'g',.045,.06,.025,.25],[.83,'g',.05,.058,.03,.3],[.90,'s'],[1,'s']]},
  shotgun:{tilt:[-.22,.16,.30],hits:[.12,.54,.72,.84],show:[.28,.51],k:[[0,'s'],[.1,'g',.02,.03,.2,.7],[.26,'b',...PZ,.5],[.33,'b',...PZ,.95],[.47,'g',.02,.115,.01,.95],[.54,'g',.012,.11,.05,.6],[.63,'g',.01,-.015,.2,.6],[.72,'g',.01,.03,.21,.8],[.77,'s'],[.84,'g',0,.036,.165,.9],[.92,'s'],[1,'s']]},
  marble:{tilt:[-.12,.18,.42],hits:[.08,.9],show:[.18,.72],k:[[0,'s'],[.16,'b',...PZ,.5],[.23,'b',...PZ,.95],[.34,'g',.07,.17,-.02,.9],[.66,'g',.07,.165,.14,.9,1],[.72,'g',.09,.14,.16,.7],[.84,'s'],[1,'s']]},
  galeclaw:{tilt:[-.12,.12,.15],hits:[.12,.5,.8],show:[.58,.86],k:[[0,'s'],[.09,'g',-.045,.09,.055,.8],...turns(.12,.48,3,-.045,.066,.055,.028),[.58,'b',...PZ,.95],[.71,'g',.012,.13,.12,.9],[.86,'g',.012,.12,.15,.6],[1,'s']]},

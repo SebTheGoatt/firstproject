@@ -352,7 +352,7 @@ class Person{
   const am=W.aim,pt=clamp(s.pitch||0,-1.2,1.2);if(am>.01){P[10]-=.22*am;P[13]-=.16*am;P[16]-=.24*am;nw+=.62*am;P[12]-=pt*.28*am-.05*am;P[15]-=pt*.30*am;np-=pt*.35*am-.05*am;nr-=.07*am;const i2=am*idle*(1-W.ride)*(1-W.crouch*.5);this.leg(0,.10,0,-.17,.0,.45,i2,.4);this.leg(1,.04,0,.16,0,.0,i2,.1);P[7]-=.05*i2}
   const rel=clamp(s.reload||0),RL=s.rl,rk=rel>0&&rel<1?smooth(0,.12,rel)*smooth(1,.87,rel):0,tl=RL?.tilt||[.32,-.15,.45];
   let jl=0;if(RL&&rk>0)for(const h of RL.hits){const q=rel-h;if(q>0&&q<.16)jl+=sin(q/.16*PI*2)*(1-q/.16)}
-  if(rk>.01){np+=.26*rk;nw-=.22*rk;P[12]+=.05*rk+.02*jl;P[17]+=.05*rk;P[7]-=.012*jl}
+  if(rk>.01){const ey=RL?.eyes?.2+.8*smooth(RL.eyes[0],RL.eyes[1],rel)*smooth(RL.eyes[3],RL.eyes[2],rel):1;np+=.26*rk*ey;nw-=.22*rk*ey;P[12]+=.05*rk+.02*jl;P[17]+=.05*rk;P[7]-=.012*jl}
   const it=RL&&s.item?s.item(RL):null;if(this.rit&&this.rit!==it){this.rit.visible=false}if(it){if(it.parent!==this.handL)this.handL.add(it);it.visible=true;if(RL.vis)RL.vis(it,rel);else it.visible=rel>=RL.show[0]&&rel<RL.show[1]}this.rit=it;
   // look target
   let ly=0,lp=0;if(s.look){mI.copy(this.root.matrixWorld).invert();v1.copy(s.look).applyMatrix4(mI);v1.y-=c.hc[1];ly=clamp(Math.atan2(v1.x,v1.z),-1.15,1.15);lp=clamp(-Math.atan2(v1.y,hypot(v1.x,v1.z)),-.7,.7);this.lk=damp(this.lk,1,6,dt)}else this.lk=damp(this.lk,0,5,dt);this.ly=damp(this.ly,ly,7,dt);this.lp=damp(this.lp,lp,7,dt);const lw=this.lk*(1-W.pray)*(1-rd)*(1-W.sleep)*(1-am);nw=lerp(nw,this.ly*.8,lw);np=lerp(np,this.lp*.75-P[9]*.6,lw);
@@ -363,7 +363,7 @@ class Person{
   // ── arms: positions ride on the chest, the aim pose is anchored to the right shoulder and the look pitch
   const qc=B.Q[ix.chest],wc=B.W[ix.chest];vS.set(0,c.shY-c.chestY,c.shZ||0);
   for(let a=0;a<2;a++){const M_=this.arms[a],o=M_.o,sd=M_.s;vT.set(sd*P[o]*L,P[o+1]*L,P[o+2]*L).add(vS).applyQuaternion(qc).add(wc);qT.setFromEuler(eA.set(P[o+3],sd*P[o+4],sd*P[o+5],'YXZ')).premultiply(qc);vP.set(sd*P[o+6],P[o+7],P[o+8]).applyQuaternion(qc);let cu=P[o+9];
-   if(a===0){if(am>.01){tA.copy(b[M_.l.u].position).applyQuaternion(qc).add(wc);qG.copy(B.Q[ix.body]).multiply(qR.setFromEuler(eA.set(-pt*(1-.6*rk)+rk*tl[0]+jl*.07,rk*tl[1],.02+rk*tl[2]+jl*.05,'YXZ')));v1.set((c.aimO[0]+(RL?.14*rk:0))*L,(c.aimO[1]-.40*rk+jl*.05)*L,(c.aimO[2]+(RL?.04:-.10)*rk)*L).applyQuaternion(qG).add(tA);vT.lerp(v1,am);qT.slerp(qG,am);v2.set(-1,-.75,-.25);vP.lerp(v2,am);cu=lerp(cu,1,am)}
+   if(a===0){if(am>.01){tA.copy(b[M_.l.u].position).applyQuaternion(qc).add(wc);qG.copy(B.Q[ix.body]).multiply(qR.setFromEuler(eA.set(-pt*(1-.6*rk)+rk*tl[0]+jl*.07,rk*tl[1],.02+rk*tl[2]+jl*.05,'YXZ')));v1.set((c.aimO[0]+(RL?.14*rk:0))*L,(c.aimO[1]-.40*rk*(RL?.drop??1)+jl*.05)*L,(c.aimO[2]+(RL?.04:-.10)*rk)*L).applyQuaternion(qG).add(tA);vT.lerp(v1,am);qT.slerp(qG,am);v2.set(-1,-.75,-.25);vP.lerp(v2,am);cu=lerp(cu,1,am)}
     else if(rk>.01){qT.multiply(qR.setFromEuler(eA.set(-.25*rk,0,.5*rk,'YXZ')))}
     M_.P.copy(vT);M_.Q.copy(qT)}
    else{const sup=s.support,sw=sup?max(am,W.two)*(1-W.eat)*(1-W.drink):am*.9;if(sw>.01){const R=this.arms[0];
