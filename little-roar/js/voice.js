@@ -7,7 +7,7 @@ export class Voice{
  /** true while a line is loading (briefly) or being heard */
  get on(){const c=this.s.ctx;if(!c||c.state!=='running')return false;return performance.now()<this.wait||c.currentTime<this.end}
  load(id){let p=this.buf.get(id);if(!p){const[,k,o,l]=VOX[id];p=this.pack(k).then(b=>new Promise((y,n)=>this.s.ctx.decodeAudioData(b.slice(o,o+l),y,n)));p.catch(()=>this.buf.delete(id));this.buf.set(id,p);if(this.buf.size>28)this.buf.delete(this.buf.keys().next().value)}return p}
- pack(k){return this.packs[k]||=fetch('assets/voice/v'+k+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{delete this.packs[k];throw e})}
+ pack(k){return this.packs[k]||=fetch('assets/voice/v'+k+'.mp3',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{delete this.packs[k];throw e})}
  warm(lines){if(this.s.ctx&&this.s.vol.voice>0)for(const[w,t]of lines||[])if(this.has(w,t))this.load(vid(w,t)).catch(()=>{})}
  say(who,text){this.stop();const c=this.s.ctx,id=vid(who,text);if(!c||!(id in VOX)||!(this.s.vol.voice>0))return false;const n=++this.n,t0=performance.now();this.wait=t0+2500;
   this.load(id).then(b=>{if(n!==this.n)return;this.wait=0;if(performance.now()-t0>2600)return;const s=this.src=c.createBufferSource();s.buffer=b;s.connect(this.s.vox);s.start();this.end=c.currentTime+b.duration;this.s.duck(b.duration)}).catch(()=>{if(n===this.n)this.wait=0});return true}
