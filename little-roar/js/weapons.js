@@ -498,19 +498,19 @@ export const LEGENDS={
  emberheart:{name:'Emberheart',desc:'Slow, glowing embers that burst with warmth.',dmg:66,rpm:72,mag:6,reload:2.4,spread:.9,bloom:.3,adsSpread:.35,kick:[.055,.016],snd:['w_ember'],vol:.9,fov:48,bolt:44,gravity:7,splash:3,range:110,crit:1.4,ammo:'Embers',legend:1,special:'Hearth glow: every ember leaves a warm patch for 4 seconds that heals friends standing in it and slows angry dinos.',power:{type:'hearth',radius:3,time:4,heal:6,slow:.7}}};
 
 // ───────── sound recipes: [sample, volume, rate, delay s]. reload cues: [sample, volume, rate, at 0..1 of the reload] ─────────
-// New samples to add to the list in audio.js; everything else is already loaded there.
+// Toy sounds on purpose (tools/sounds/make_toys.py): this is a game for small children, nothing here may sound like a real gun.
 export const WEAPON_SAMPLES='w_click w_sub w_tail w_rifle w_thump w_marble w_star w_twang w_bow w_draw w_ready w_stone w_zap w_arc w_ember w_emberhit w_drum w_breech w_marbles w_crank w_vent'.split(' ');
 export const WEAPON_SND={
- rifle:{shot:[['w_rifle',.62,1,0],['rifle',.16,1.1,0]],tail:['w_tail',.18],reload:[['w_click',.55,.9,.42],['w_breech',.55,1.15,.595],['w_click',.4,1.4,.65],['w_drum',.3,1.3,.84]],reloadDry:[['w_click',.55,.9,.10],['w_drum',.35,1.1,.28],['w_breech',.55,1.15,.655],['w_click',.4,1.4,.70],['w_click',.9,.75,.81]]},
- shotgun:{shot:[['w_thump',.95,1,0],['shotgun',.32,.95,0],['pump',.5,1,.24]],tail:['w_tail',.5],reload:[['w_breech',.8,.9,.03],['wood',.6,1,.5],['w_click',.6,.7,.7],['pump',.6,1,.78]]},
- marble:{shot:[['w_marble',.9,1,0],['w_sub',.4,1.1,0],['w_click',.4,.8,.34]],tail:['w_tail',.6],reload:[['w_click',.6,.8,.05],['w_marbles',.8,1,.24],['w_click',.7,.9,.86]]},
- star:{shot:[['w_star',.55,1,0]],vent:['w_vent',.6],reload:[['w_vent',.7,1,.05],['w_click',.5,1.2,.9]]},
+ rifle:{shot:[['t_pop',.8,1,0]],reload:[['t_tock',.5,.9,.42],['t_tock',.55,1.15,.595],['t_tock',.5,1.35,.65],['t_ding',.35,1.1,.84]],reloadDry:[['t_tock',.5,.9,.10],['t_wind',.35,1.1,.28],['t_tock',.55,1.15,.655],['t_tock',.5,1.35,.70],['t_ding',.45,1.1,.81]]},
+ shotgun:{shot:[['t_foomp',.95,1,0],['t_tock',.4,.8,.24]],reload:[['t_tock',.6,.8,.03],['t_wind',.5,.9,.4],['t_tock',.6,.9,.7],['t_ding',.4,.85,.8]]},
+ marble:{shot:[['t_plink',.9,1,0]],reload:[['t_tock',.5,.8,.05],['w_marbles',.7,1,.24],['t_ding',.4,1.2,.86]]},
+ star:{shot:[['t_pew',.5,1,0]],vent:['w_vent',.45],reload:[['t_zip',.5,.8,.05],['t_ding',.5,1.2,.9]]},
  axe:{shot:[['swing',.7,1,0]]},net:{shot:[['swing',.6,1.25,0]]},hammer:{shot:[['swing',.7,.85,0]]},
- galeclaw:{shot:[['w_twang',.8,1,0],['swing',.25,1.5,0],['w_crank',.35,1.3,.16]],reload:[['w_crank',.7,1,.12],['w_crank',.6,1.1,.34],['w_click',.5,1.3,.73],['w_click',.5,1.45,.79],['w_click',.5,1.6,.85]]},
- duskbow:{draw:['w_draw',.55],ready:['w_ready',.4],shot:[['w_bow',.85,1,0]],tail:['w_tail',.2],reload:[['w_click',.35,1.5,.7]]},
- stonefist:{shot:[['w_stone',1,1,0],['stomp',.4,.8,.055],['w_crank',.45,.9,.3]],tail:['w_tail',.45],reload:[['w_crank',.8,.8,.08],['w_crank',.8,.85,.34],['w_crank',.8,.9,.6],['w_click',.8,.6,.88]]},
- thunderhorn:{shot:[['w_zap',.62,1,0]],hop:['w_arc',.5],vent:['w_vent',.5]},
- emberheart:{shot:[['w_ember',.9,1,0],['w_sub',.35,.9,0]],hit:['w_emberhit',.8],tail:['w_tail',.3],reload:[['w_click',.5,.7,.05],['w_vent',.4,.7,.2],['w_ember',.25,1.3,.4],['w_ember',.3,1.4,.66],['w_click',.6,.8,.92]]}};
+ galeclaw:{shot:[['t_zip',.7,1,0]],reload:[['t_wind',.6,1,.12],['t_wind',.5,1.15,.34],['t_tock',.5,1.3,.73],['t_tock',.5,1.45,.79],['t_ding',.4,1.3,.85]]},
+ duskbow:{draw:['t_wind',.4],ready:['t_ding',.35],shot:[['t_zip',.7,.8,0],['t_sparkle',.3,1.2,0]],reload:[['t_tock',.35,1.5,.7]]},
+ stonefist:{shot:[['t_boing',1,.8,0],['t_foomp',.5,.7,.03]],reload:[['t_wind',.6,.8,.08],['t_wind',.6,.9,.34],['t_wind',.6,1,.6],['t_ding',.45,.7,.88]]},
+ thunderhorn:{shot:[['t_pew',.5,1.35,0]],hop:['w_arc',.4],vent:['w_vent',.45]},
+ emberheart:{shot:[['t_foomp',.7,1.3,0],['t_sparkle',.3,.8,0]],hit:['t_poof',.6],reload:[['t_tock',.5,.7,.05],['t_zip',.35,.7,.2],['t_sparkle',.25,1.3,.5],['t_ding',.45,.9,.92]]}};
 // plays a layered shot through the game's Sound: opts {at, v, tail}
 export function playShot(sound,id,{at,v=1,tail=true}={}){const w=WEAPON_SND[id];if(!w)return;for(const l of w.shot)l[3]?setTimeout(()=>sound.play(l[0],{at,v:l[1]*v,r:l[2]}),l[3]*1000):sound.play(l[0],{at,v:l[1]*v,r:l[2]});if(tail&&w.tail)sound.play(w.tail[0],{at,v:w.tail[1]*v,gap:.22})}
 // call every frame while reloading with last and current progress; fires each cue once

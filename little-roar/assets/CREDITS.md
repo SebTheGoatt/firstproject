@@ -15,3 +15,5 @@
 **Weapon sounds**: made for this game, with layers from 80 CC0 RPG SFX by rubberduck (CC0).
 **Characters, props, weapons, story, prayers and icons**: made for this game (the Lord's Prayer comes from the Bible text).
 **Engine**: three.js (MIT, see `lib/THREE-LICENSE.txt`).
+
+**Toy weapon sounds** (`t_*.mp3`): drawn from scratch for this game with `tools/sounds/make_toys.py`.

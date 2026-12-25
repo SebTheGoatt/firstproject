@@ -4,5 +4,5 @@ const mod=async s=>import('data:text/javascript;base64,'+Buffer.from(s).toString
 const st=await mod(rd('story.js').replace(/^import .*$/m,'const POI={};')),sc=await mod(rd('script.js')),out=[];
 for(const s of st.STEPS)for(const m of typeof s.say==='function'?[true,false]:[0])out.push(...(typeof s.say==='function'?s.say({S:{flags:{mercy:m}}}):s.say||[]));
 for(const m of rd('main.js').matchAll(/this\.person\('(\w+)',.*?,(\[(?:'(?:[^'\\]|\\.)*',?)+\])\)/g))for(const t of eval(m[2]))out.push([m[1],t]);
-for(const k in st.TOWER_TIPS)out.push(['narr',st.TOWER_TIPS[k]]);out.push(...sc.allLines());
+for(const k in st.TOWER_TIPS)out.push(['narr',st.TOWER_TIPS[k]]);out.push(...sc.allLines(),...(await mod(rd('lessons.js'))).allLessons());
 const seen=new Set;console.log(JSON.stringify(out.filter(l=>!seen.has(l.join('|'))&&seen.add(l.join('|')))));

@@ -11,3 +11,11 @@ You play Wren, a small explorer carrying the First Light across a Jurassic islan
 - Rifle reloads follow the two procedures in MCRP 3-01A, *Rifle Marksmanship*, para 3006 (U.S. Marine Corps, public domain): Condition 1 reload and dry reload. The hand keyframes are `RELOADS` in `js/weapons.js`.
 - `dev-*.html` are test pages for single modules.
 - Licences of the models, sounds and textures: `assets/CREDITS.md`.
+
+## Learning (the heart of the game)
+`js/lessons.js` holds what is taught (26 letters, numbers 1 to 10, 10 colors) and every spoken sentence; `js/learn.js` runs it.
+- **Where:** bubbles to walk into or pop, stars to count, chest questions, the first letter of each new dinosaur friend, colors at the Toybox gate, spelling WREN at the beacon. Pods, eggs and gears are counted out loud.
+- **Memory:** each item sits in a box 0 to 5. A right first try moves it up and it returns later and later (time away counts); a miss brings it back soon. New items wait until fewer than three are still shaky. Look-alikes (B/D, 6/9, red/orange) are kept apart at first.
+- **Reward:** berries and healing each time, food for remembering, stars in the ABC 123 book, +5 health for every three items known.
+- **Grown-ups:** the ABC 123 page lists what is remembered and practiced; a first name typed there puts its letters first. It stays on the device and survives New game.
+- New sentences: add them to `allLessons()` and run `tools/voices/make_voices.py`. Toy weapon sounds: `tools/sounds/make_toys.py`.

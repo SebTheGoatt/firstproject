@@ -1,6 +1,6 @@
 // All sound: recorded samples (assets/audio), looping music with crossfade, and synthesised ambience/UI tones.
 import {clamp,rand,pick} from './util.js';
-const N='rifle rifle2 marble shotgun star reload pump boom roar_big roar_mid roar_mid2 raptor raptor2 herb herb2 bronto bite hurt die stomp bark toy kid ouch eat munch drink burp snore grunt bram wood stone pick craft chest click quest swing step1 step2 step3 stepr1 stepr2 stepr3 spit splash block tree zip gear fire happy w_click w_sub w_tail w_rifle w_thump w_marble w_star w_twang w_bow w_draw w_ready w_stone w_zap w_arc w_ember w_emberhit w_drum w_breech w_marbles w_crank w_vent'.split(' ');
+const N='rifle rifle2 marble shotgun star reload pump boom roar_big roar_mid roar_mid2 raptor raptor2 herb herb2 bronto bite hurt die stomp bark toy kid ouch eat munch drink burp snore grunt bram wood stone pick craft chest click quest swing step1 step2 step3 stepr1 stepr2 stepr3 spit splash block tree zip gear fire happy w_click w_sub w_tail w_rifle w_thump w_marble w_star w_twang w_bow w_draw w_ready w_stone w_zap w_arc w_ember w_emberhit w_drum w_breech w_marbles w_crank w_vent t_pop t_foomp t_plink t_pew t_boing t_zip t_sparkle t_poof t_tock t_wind t_ding'.split(' ');
 export class Sound{
  constructor(){this.buf={};this.raw={};this.vol={sfx:.9,music:.45,voice:1};this.music={};this.cur=null;this.L={x:0,y:0,z:0,yaw:0};this.last={}}
  load(tick){return Promise.all(N.map(async n=>{try{this.raw[n]=await(await fetch('assets/audio/'+n+'.mp3')).arrayBuffer()}catch(e){}tick?.()}))}

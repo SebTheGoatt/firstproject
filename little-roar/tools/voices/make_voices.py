@@ -12,7 +12,7 @@ CAST={
  'juniper':({'bf_emma':1},.88,.93,''),'pip':({'am_puck':1},1.0,1.25,''),'moose':({'am_fenrir':1},.90,.84,'equalizer=f=120:t=q:w=1:g=3'),
  'tinwick':({'bm_george':.6,'bm_fable':.4},.94,1.04,'aecho=.8:.6:9|17:.30|.18'),'buttons':({'af_nicole':.25,'bf_isabella':.75},.92,1.12,''),
  'quill':({'am_puck':1},.86,1.10,'')}
-SAY={'corazón':'kˌoɹɑsˈoʊn','horchata':'ɔɹtʃˈɑɾə','Pozole':'posˈoʊleɪ'}
+SAY={'corazón':'kˌoɹɑsˈoʊn','horchata':'ɔɹtʃˈɑɾə','Pozole':'posˈoʊleɪ','pozole':'posˈoʊleɪ','elote':'ɛlˈoʊɾeɪ','Dilophosaurus':'daɪlˌoʊfəsˈɔːɹəs'}
 def vid(w,t):
     h=2166136261
     for c in w+'|'+t:h=((h^ord(c))*16777619)&0xffffffff
@@ -21,6 +21,11 @@ def vid(w,t):
     return s or '0'
 def clean(t):
     t=t.strip('"').replace('HALT','Halt').replace('THUMP','Thump');return re.sub(r'\.\.\.\s*','... ',t).strip()
+def after_pause(a,sr):
+    fr=int(.02*sr);q=[np.abs(a[i:i+fr]).max()<.012 for i in range(0,len(a)-fr,fr)];i=int(.5/.02)
+    while i<len(q) and not all(q[i:i+6]):i+=1
+    while i<len(q) and q[i]:i+=1
+    assert i<len(q)-8,'no pause found';return a[max(0,i-2)*fr:]
 def main():
     m,v=sys.argv[1:3];K=Kokoro(m,v);L=json.loads(subprocess.check_output(['node',str(R/'tools/voices/collect.mjs')]))
     part=sys.argv[sys.argv.index('--part')+1:][:2] if '--part' in sys.argv else (0,1);unpack()
@@ -32,7 +37,11 @@ def main():
         ph=K.tokenizer.phonemize(clean(t),lang)
         for k,p in SAY.items():
             if k in t:ph=ph.replace(K.tokenizer.phonemize(k,lang).strip(),p)
+        if t.startswith('A! A is'):ph=ph.replace('! ɐ ','! ˈeɪ ')
+        lead=w=='narr' and re.match(r'\w+!( |$)',t)  # a very short first word gets a stray 'uh' in front: say it after a lead-in, then cut that away
+        if lead:ph='hˈɪɹ ɪt kˈʌmz... '+ph
         a,sr=K.create(ph,voice=st,speed=sp/pi,lang=lang,is_phonemes=True)
+        if lead:a=after_pause(a,sr)
         with tempfile.NamedTemporaryFile(suffix='.wav') as x:
             sf.write(x.name,a,sr)
             af=[f'asetrate={int(sr*pi)},aresample=24000','silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.04','areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.10,areverse',fx,'highpass=f=70','loudnorm=I=-17:TP=-2:LRA=9','aresample=24000']
