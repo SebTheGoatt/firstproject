@@ -19,3 +19,9 @@ You play Wren, a small explorer carrying the First Light across a Jurassic islan
 - **Reward:** berries and healing each time, food for remembering, stars in the ABC 123 book, +5 health for every three items known.
 - **Grown-ups:** the ABC 123 page lists what is remembered and practiced; a first name typed there puts its letters first. It stays on the device and survives New game.
 - New sentences: add them to `allLessons()` and run `tools/voices/make_voices.py`. Toy weapon sounds: `tools/sounds/make_toys.py`.
+
+## Little Explorer (about 2 to 4)
+`js/tot.js`: a second game on the title screen with its own save (`little-roar-explorer-1`) and the same learning book. Touch the ground to walk
+(hold to lead), one big button (roar, hug, ride, get down), the camera turns by itself. No fighting, no bosses, no meat-eaters, nobody is shy, `hurt()` does
+nothing, and `fence()` turns her around before deep water or 88 m from camp. Lessons start with four colors and counting to 3, two bubbles at
+most; after 9 seconds or a miss the right bubble bounces and Pip runs to it. The pause button needs a long press, so small hands stay in the game.

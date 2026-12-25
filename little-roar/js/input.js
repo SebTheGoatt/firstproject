@@ -12,7 +12,7 @@ export class Input{
   addEventListener('wheel',e=>{if(g.playing&&!g.panel)this.wheel+=Math.sign(e.deltaY)},{passive:true});
   document.addEventListener('pointerlockchange',()=>{const w=this.locked;this.locked=document.pointerLockElement===el;if(w&&!this.locked&&g.playing&&!g.panel&&!g.cine.on&&!this.want)g.openPause()});
   document.addEventListener('pointerlockerror',()=>{this.failed=true});addEventListener('touchstart',()=>{this.dev='touch'},{passive:true})}
- lock(){if(this.dev==='touch')return;try{const p=this.el.requestPointerLock?.();p?.catch?.(()=>{this.failed=true})}catch(e){this.failed=true}}
+ lock(){if(this.dev==='touch'||this.noLock)return;try{const p=this.el.requestPointerLock?.();p?.catch?.(()=>{this.failed=true})}catch(e){this.failed=true}}
  unlock(){if(this.locked){this.want=1;document.exitPointerLock?.();setTimeout(()=>this.want=0,300)}}
  poll(dt,t){const m=this.move;let x=(this.d.right?1:0)-(this.d.left?1:0),y=(this.d.up?1:0)-(this.d.down?1:0);let fire=this.fireK,aim=this.aimK;this.lx=this.dx*.0022;this.ly=this.dy*.0022;this.dx=this.dy=0;this.analog=false;
   const gp=(navigator.getGamepads?.()||[]);for(const p of gp){if(!p)continue;const dz=v=>Math.abs(v)<.16?0:(v-Math.sign(v)*.16)/.84;const ax=dz(p.axes[0]||0),ay=dz(p.axes[1]||0),bx=dz(p.axes[2]||0),by=dz(p.axes[3]||0);if(ax||ay||bx||by||p.buttons.some(b=>b.pressed))this.dev='pad';if(this.dev!=='pad')break;if(ax||ay){x=ax;y=-ay}this.lx+=bx*Math.abs(bx)*3.1*dt;this.ly+=by*Math.abs(by)*2.2*dt;this.analog=true;aim=aim||(p.buttons[6]?.value>.3);const f=p.buttons[7]?.value>.3;if(f&&!this.pad.f)this.e.fire=1;this.pad.f=f;fire=fire||f;for(const b in PAD){const v=p.buttons[b]?.pressed;if(v&&!this.pad[b])this.e[PAD[b]]=1;if(v!==!!this.pad[b])this.d[PAD[b]]=v?1:0;this.pad[b]=v}break}

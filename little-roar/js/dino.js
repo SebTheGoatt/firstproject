@@ -403,7 +403,7 @@ Object.assign(Dino.prototype,{
   if(this.baby){const a=m.adult(this);if(a){cx=a.pos.x;cz=a.pos.z;R=3+a.len*.45;this.pace=Math.random()<.45?this.sp.run*.6*sqrt(this.scale):0}}
   else if(this.herd!=null){const h=m.herdOf(this);cx=h.gx;cz=h.gz;R=6+this.len*.9+h.n*1.2}
   for(let i=0;i<12;i++){const a=rand(TAU),r=R*sqrt(rand(.08,1));g.x=cx+sin(a)*r;g.z=cz+cos(a)*r;if(m.good(g.x,g.z,this)&&(i>6||m.clear(this.pos.x,this.pos.z,g.x,g.z)))return}g.x=this.pos.x;g.z=this.pos.z},
- sense(ctx,P){const m=this.m,sp=this.sp;this.tHunt-=this.tdt;if(!P||P.down){this.sus=max(0,this.sus-.2);this.sees=false;if(this.tg===P)this.tg=null;return}
+ sense(ctx,P){const m=this.m,sp=this.sp;if(m.calm){/* Little Explorer: nobody is shy or cross */this.sees=false;this.sus=0;this.tg=null;return}this.tHunt-=this.tdt;if(!P||P.down){this.sus=max(0,this.sus-.2);this.sees=false;if(this.tg===P)this.tg=null;return}
   const dx=P.pos.x-this.pos.x,dz=P.pos.z-this.pos.z,D=this.pd=hypot(dx,dz),n=ctx.night;let R=sp.see*(this.temper==='fierce'||this.wild?1.15:1);if(P.crouch)R*=.42;R*=n>.5?(sp.nightSee||.75):1;if(this.state==='sleep')R*=.25;if(P.vel&&hypot(P.vel.x,P.vel.z)>4.5)R*=1.25;if(dx*sin(this.yaw)+dz*cos(this.yaw)<0)R*=.6;if(P.riding)R*=1.15;
   this.sus=clamp(this.sus+(D<R?(1.25-D/R)*1.5:-.4)*this.tdt,0,2);if(m.isSafe(P.pos))this.sus=min(this.sus,.3);this.sees=this.sus>.5;const s=this.state;
   if(herb(this)){// a hunter close by

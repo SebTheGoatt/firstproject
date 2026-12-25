@@ -21,4 +21,6 @@ export const HOWMANY=[N,'How many stars did you count?'];
 export const starts=k=>[N,`What letter does ${SPECIES_NAME[k]} start with?`];
 export const KEEP=[N,'You remembered!'],HEART=[N,'You know it by heart. A new star for your book!'],GROW=[N,'Your light is growing stronger!'],AGAIN=[N,'Good try. Let us look again.'];
 export const LOCK={chest:[N,'This chest opens for someone who remembers.'],gate:[N,'The gate is asleep. Wake it up with its colors!'],beacon:[N,'The light needs a name. Spell Wren!'],done:[W,'I did it!']};
-export const allLessons=()=>{const o=[];for(const k in ORDER)for(const v of ORDER[k]){const id=k+':'+v;o.push(find(id),yes(id),isA(id))}for(let n=1;n<=10;n++)o.push(count(n));for(let n=2;n<=10;n++)o.push(countTo(n));for(const k in SPECIES_NAME)o.push(starts(k));o.push(HOWMANY,KEEP,HEART,GROW,AGAIN,...Object.values(LOCK));return o};
+// Little Explorer
+export const TOT={hello:[N,'Hello, little explorer! Touch where you want to go.'],touch:[N,'Touch the ground, and Wren will walk there.'],look:[N,'Look! A dinosaur! Go and say hello.'],friend:[N,'You made a new friend!'],ride:[N,'Hop on! Let us go for a ride.'],edge:[N,'That is far enough. Let us play over here.'],roar:[W,'Roar!']};
+export const allLessons=()=>{const o=[];for(const k in ORDER)for(const v of ORDER[k]){const id=k+':'+v;o.push(find(id),yes(id),isA(id))}for(let n=1;n<=10;n++)o.push(count(n));for(let n=2;n<=10;n++)o.push(countTo(n));for(const k in SPECIES_NAME)o.push(starts(k));o.push(HOWMANY,KEEP,HEART,GROW,AGAIN,...Object.values(LOCK),...Object.values(TOT));return o};

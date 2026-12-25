@@ -238,3 +238,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#16241a;overscroll-beh
 .dots{display:flex;flex-wrap:wrap;justify-content:center;width:56px}.gl .dots{margin-bottom:-4px}.lesson{z-index:21}.lr:has(.choice) .toasts{visibility:hidden}
 @media(max-height:520px),(max-width:600px){.lc .gl b{font-size:38px}.dots{width:44px;gap:3px}.dots i{width:6px;height:6px}}
 @media(max-width:600px){.jt .tab .bi{display:none}.lr .jt .tab{padding:4px 9px;font-size:17px}.book2 .top{gap:4px;padding:8px 6px 0 10px}}
+/* Little Explorer */
+.is-tot :is(.hud,.touch,.toasts,.crosshair){display:none!important}.totpad{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+.lr .totb{position:absolute;right:calc(22px + var(--sr));bottom:calc(22px + var(--sb));width:124px;height:124px;border-radius:50%;background:var(--ember2);color:var(--cream);box-shadow:0 0 0 6px var(--cream),0 8px 0 6px #7a2b0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 20px/1.1 var(--read);pointer-events:auto;touch-action:none}.totb .bi{width:52px;height:52px}.totb:active{transform:translateY(5px)}
+.lr .toth{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));min-height:44px;padding:6px 14px 6px 8px;border-radius:22px;display:flex;align-items:center;gap:6px;color:var(--cream);background:linear-gradient(90deg,var(--ember) 50%,rgba(19,33,26,.72) 50%) 100% 0/200% 100%;font:700 14px/1 var(--read);pointer-events:auto;touch-action:none}.toth .bi{width:22px;height:22px}.toth.dn{background-position:0 0;transition:background-position 1.1s linear}
+.is-panel :is(.totb,.toth,.totpad),.is-cine :is(.totb,.toth,.totpad),.is-title :is(.totb,.toth){display:none}
+.lr .exp{display:grid;grid-template-columns:auto 1fr;column-gap:12px;text-align:left;align-items:center}.exp .bi{grid-row:1/3}.exp small{grid-column:2;font:600 15px/1.25 var(--read);color:var(--ink2)}
+@media(max-width:600px) and (orientation:portrait){.is-tot .lesson{top:calc(70px + var(--st))}}
+.is-tot .pmenu :is([data-f=new],[data-f=controls]){display:none}
+@media(max-height:480px) and (orientation:landscape){.is-tot .lesson{top:calc(8px + var(--st))!important}.title .logo{font-size:16vh}.title .tcol:has([data-f=new]) .menu{display:grid;grid-template-columns:auto auto;justify-content:start}.title .menu>:is(.exp,.mrow){grid-column:1/3}.title .menu>:is([data-f=go],[data-f=new]){min-width:158px}}
+.is-tot.is-panel .lesson{visibility:hidden}

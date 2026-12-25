@@ -42,6 +42,8 @@ has to be re-explained. Keep it current: when the owner makes a new standing dec
   **Centered on learning (owner, Dec 2026):** letters, numbers and colors are the heart of the game: hear it, see it, use it,
   remember it, get rewarded (`js/lessons.js` content, `js/learn.js` memory boxes). A wrong answer is never punished, no reading
   is needed, and lesson text uses plain letter shapes, never the storybook font. Weapons sound like toys, never like real guns.
+  **Little Explorer (owner, Dec 2026):** a mode for about ages 2–4 (`js/tot.js`): touch to walk, one big button, no fighting, nothing scary or lost,
+  never stuck, its own save with shared learning progress. New features must keep it that way.
 
 ## Code map (all code is in `property-dispatch/`)
 - FastAPI app: `app/main.py`. Data: Supabase in production, `MemoryRepository` in tests.
