@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gig driver tax log</title>
-<meta name="claude:search" content="A personal tax log and planner for 1099 delivery drivers on apps like Walmart Spark, Amazon Flex and DoorDash. Scan the odometer to log miles, add pay, gas and expenses, and see the 2026 or 2027 federal refund or amount owed. Snap receipts and track write-offs. Slide a goal by year, month, week or day to see hours, miles, gas, car wear, tax and take-home next to what the bills need. A short setup tailors it to each driver. Lavender app, also known as a mileage tracker or gig tax calculator.">
+<meta name="claude:search" content="A personal tax log and planner for 1099 delivery drivers on apps like Walmart Spark, Amazon Flex and DoorDash. Scan the odometer to log miles, add pay, gas and expenses, and see the 2026 or 2027 federal refund or amount owed. Snap receipts, track write-offs, and see the child tax credit and earned income credit. Slide a goal by year, month, week or day to see hours, miles, gas, car wear, tax and take-home next to what the bills need. A short setup tailors it to each driver. Lavender app, also known as a mileage tracker or gig tax calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -157,6 +157,12 @@ nav a[aria-current]{background:var(--go);color:#fff}
 .key.of-key{grid-template-columns:repeat(3,auto);justify-content:start;gap:10px 24px}.of-do{background:var(--panel);border-radius:18px;padding:20px}.of-do .row{margin:10px 0}.of-snap{width:100%}.of-do h3+ul{margin-top:0}
 .wo{list-style:none;margin:0;padding:0}.wo li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.wo b{font-weight:600}.wo small{display:block;color:var(--mute);font-size:14px;line-height:1.35}.wo-v{font:700 18px "Plus Jakarta Sans",Inter,sans-serif;font-variant-numeric:tabular-nums}.wo-a{display:flex;gap:4px;align-items:center;justify-content:end}.wo-a .link{min-height:44px;font-size:14px}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;font-weight:600;text-decoration:none;color:var(--ink)}#woF{display:block;background:none;padding:0;margin:0;border:0}#woF p:empty{display:none}#woF p{margin:0}#woF #woS{margin:6px 0 14px}#woF label{margin:0}#woF #woW{margin-top:12px}.wo-a .link{color:var(--mute)}@media(max-width:600px){#ofBills li{grid-template-columns:minmax(0,1fr) auto}#ofBills .wo-a{grid-column:1/-1;justify-content:start}}#woF fieldset{border:0;margin:0;padding:0}#woF legend{padding:0;font-weight:600;font-size:14px;margin-bottom:6px}#woF .pick{display:inline-flex;gap:8px;align-items:center;min-height:44px;margin-inline-end:14px}#woF .pick input{width:20px;height:20px;min-height:0;margin:0}#woF [hidden]{display:none}#woF>.row{margin-top:14px}.sc-rc{margin-top:10px}
+.cr-c{border-bottom:1px solid var(--line);padding:18px 0}.cr-c p{margin:8px 0 10px}.cr-h{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.cr-h h3{margin:0}.cr-h b{font:800 26px "Plus Jakarta Sans",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cr-m{height:12px;border-radius:6px;background:var(--line);margin-top:10px;overflow:hidden}.cr-m[hidden]{display:none}.cr-m i{display:block;height:100%;background:var(--c4);border-radius:6px}
+#crTry{background:var(--panel);border-radius:18px;padding:20px;align-self:start}.cr-r{display:flex;gap:14px;align-items:center}.cr-r input{flex:1;min-width:0;min-height:44px;accent-color:var(--vio)}.cr-r b{font:700 20px "Plus Jakarta Sans",Inter,sans-serif;min-width:4.5em;text-align:end;font-variant-numeric:tabular-nums}
+#crCv{display:block;width:100%;height:210px;cursor:pointer}.cr-tx{font:600 13px Inter,sans-serif;fill:var(--mute)}#crTry .key{margin-top:10px}
+.cr-t{text-align:end}.cr-t b{display:block;font:700 18px "Plus Jakarta Sans",Inter,sans-serif;font-variant-numeric:tabular-nums}.cr-t small{white-space:normal;max-width:9em}
+@media(max-width:600px){.cr-l li{grid-template-columns:minmax(0,1fr) auto}.cr-l .wo-a{grid-column:1/-1;justify-content:start}}
 /* home */
 .home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.home .scan{grid-column:1}.h-tax{grid-column:2;grid-row:1/3}.home .readout .big{font-size:clamp(48px,7vw,76px)}
 .h-goal{display:grid;gap:8px;background:var(--panel);border-radius:20px;padding:18px;text-decoration:none}.hg-n b{font:700 32px/1 "Plus Jakarta Sans",Inter,sans-serif}.h-goal .meter{background:var(--line);height:14px;border-radius:999px;display:block}.h-goal .meter i{border-radius:999px}#hgSub{text-decoration:underline;text-underline-offset:3px;font-size:15px}
@@ -263,6 +269,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
       <span class="big" id="roBig">$0</span>
       <span id="roSub">Add your earnings and miles to see your estimate.</span>
       <div class="due" id="roDue"></div>
+      <div class="due" id="roCr" hidden></div>
       <a href="#sit" class="ro-a">See why, and answer for your situation</a>
     </div>
     <details class="more"><summary>The numbers behind it</summary><div class="strips" id="strips"></div></details></div>
@@ -387,6 +394,38 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
       <p class="hint">Federal return only. Not included: state returns, rental property, crypto and stock sales that need Form 8949 detail, partnership income, foreign income, actual-expense depreciation, late-payment penalties, and refunds the IRS keeps for past-due child support or federal debts. If one of those is you, use tax software or a free VITA site. The full line-by-line math is in <a href="#tax">Tax details</a>.</p>
     </div>
   </div>
+</section>
+
+<section id="v-cr" hidden>
+  <h2>Credits come straight off your tax</h2>
+  <p class="se-lead">A write-off makes the taxed part smaller. A credit is better: $100 of credit is $100. Some are paid to you even if you owe nothing.</p>
+  <div class="cols se">
+    <div>
+      <div class="readout"><span class="lbl" id="crLbl"></span><span class="big" id="crBig"></span><span id="crSub"></span></div>
+      <section class="cr-c" aria-labelledby="crKT"><div class="cr-h"><h3 id="crKT">Child tax credit</h3><b id="crK"></b></div>
+        <div class="cr-m" id="crKB" aria-hidden="true"><i></i></div><p id="crKS"></p><a class="btn" href="#sit" data-top="siMe" id="crKA"></a></section>
+      <section class="cr-c" aria-labelledby="crET"><div class="cr-h"><h3 id="crET">Earned income credit</h3><b id="crE"></b></div><p id="crES"></p></section>
+    </div>
+    <div id="crTry">
+      <h3 style="margin-top:0">See your credits at any profit</h3>
+      <label for="crR">Profit from the apps, after miles and costs</label>
+      <div class="cr-r"><input type="range" id="crR" min="0" step="500"><b id="crRV"></b></div>
+      <svg id="crCv" role="img" aria-label="Your child tax credit and earned income credit as profit rises. The slider reads out each point."></svg>
+      <div class="key se-key"><div><span><em class="sw" style="background:var(--c4)"></em>Child tax credit</span><b id="crRk"></b></div><div><span><em class="sw" style="background:var(--c1)"></em>Earned income credit</span><b id="crRe"></b></div></div>
+      <p id="crRS" role="status"></p><button type="button" class="link" id="crRb">Back to my number</button>
+    </div>
+  </div>
+  <h3>Other credits, and what each is worth to you</h3>
+  <ul class="wo cr-l" id="crL"></ul>
+  <h3>Money for kids outside your refund</h3>
+  <p style="max-width:68ch"><b>$1,000 to start a Trump Account.</b> For children born from 2025 through 2028 who are U.S. citizens with a Social Security number. You have to ask for it on Form 4547, online or with your return. <a href="https://www.irs.gov/newsroom/heres-how-to-claim-trump-account-seed-money-for-your-child">How to claim it</a></p>
+  <h3>Good to know</h3>
+  <details class="more"><summary>Did you miss these in an earlier year?</summary><p>You usually have three years to go back for them. For most people, <b>April 15, 2027</b> is the last day to claim a 2023 refund. If you never filed that year, file the 2023 return. If you filed and left a credit off, fix it on Form 1040-X.</p></details>
+  <details class="more"><summary>Which children count?</summary><ul><li>Under 17 on December 31, for the child tax credit.</li><li>They lived with you more than half the year.</li><li>They have a Social Security number that is valid for work, issued before the return is due. You need one too, or your spouse does on a joint return.</li><li>Only one household can claim a child. If you share custody, agree on it before anyone files.</li></ul></details>
+  <details class="more"><summary>When does the money arrive?</summary><p>With your refund, after you file. If you claim the earned income credit or the refundable part of the child tax credit, the IRS can't send any of your refund before mid-February.</p></details>
+  <details class="more"><summary>Does VA disability count?</summary><p>No. It isn't taxed and it isn't earned income. It won't lower these credits, and it can't unlock them either. Your profit and wages do that.</p></details>
+  <details class="more"><summary>How to keep these credits safe</summary><ul><li>Report all your pay and all your real costs. Leaving either out to get a bigger credit is not allowed.</li><li>Keep school or doctor records that show your child's address.</li><li>Keep your mileage log and receipts.</li><li>A wrong claim made carelessly can block you from these credits for two years, and fraud for ten.</li></ul></details>
+  <p class="hint">Not figured here: the adoption credit, and state credits. Many states add their own child or earned income credit. Sources: <a href="https://www.irs.gov/credits-deductions/individuals/child-tax-credit-and-credit-for-other-dependents">IRS, child tax credit</a>; <a href="https://www.irs.gov/publications/p596">IRS Publication 596, earned income credit</a>.</p>
 </section>
 
 <section id="v-off" hidden>
@@ -1097,6 +1136,69 @@ function needCalc(c){
   let lo=0,hi=2e6;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(parts(m).cash<gap*12)lo=m;else hi=m}
   const G=hi,P=parts(G),wk=Math.max(1,n('weeks')),days=Math.max(1,n('days'));
   return {parts,otherPay,va,b,n,bills,essentials,efGap,efMonthly,saving,monthly,gap,G,P,perMile,runCpm,gasCpm,real,wk,days,hours:G/wk/Math.max(1,n('hourly'))}}
+/* ---------- credits ---------- */
+/* the year the credits are figured on: the log once there is pay in it, otherwise a year at the goal */
+function crBase(c){const plan=!c.gross&&!(c.R.wg>0),s=c.s;if(!plan)return {plan,s,x:c.x,p:c.profit};const g=goalCalc(c);return {plan,s,x:{...c.x,tips:0},p:Math.max(0,g.G-g.want.mi*.76)}}
+const crTax=(b,p,o)=>tax(o?{...b.s,...o}:b.s,{...b.x,profit:p,tips:Math.min(b.x.tips,pos(p))},TY(),true);
+const kidCr=(b,p)=>{const r=crTax(b,p,{odc:0,ekOld:Math.max(cnt(b.s.ekOld),0)});return r.ctcN+r.actc};
+function renderKids(c){const k=cnt(c.s.kids),el=$('roCr');el.hidden=!k;if(!k)return;const b=crBase(c),r=crTax(b,b.p),v=kidCr(b,b.p)+r.eic;
+  el.innerHTML=v>=1?`Includes <b>${money(v)}</b> in child tax and earned income credits. <a href="#cr">See your credits</a>`:'Your child tax credit starts once your profit passes $2,500. <a href="#cr">See your credits</a>'}
+const CRL=[['odc','siMe','Other people you support','Kids 17 and up, or a parent. $500 each',s=>({odc:cnt(s.odc)+1})],
+ ['care','t_care','Child care','Daycare, after-school or day camp so you could work',s=>{const n=Math.min(2,Math.max(1,cnt(s.kids)));return {careKids:n,care:3000*n}}],
+ ['school','t_school','College or job classes','Yours, your spouse\'s or your child\'s',()=>({aotc:4000,aotcN:1})],
+ ['ret','t_ret','Saving for retirement','IRA, Roth or 401(k)',()=>({ret:2000})],
+ ['kid17','t_kid17','An older child at home','17 or 18, a full-time student under 24, or disabled',s=>({ekOld:cnt(s.ekOld)+1,odc:cnt(s.odc)+1})],
+ ['mk','t_mk','Health plan from HealthCare.gov','Depends on your plan and income',null]];
+let crP=null;
+function renderCr(c){const b=crBase(c),s=b.s,Y=TY(),R=crTax(b,b.p),kids=cnt(s.kids),sm=isSample(),ctc=kidCr(b,b.p),mx=kids*Y.ctc,eic=R.eic,all=R.ctcN+R.actc+R.eic+R.care+R.edu+R.aotcR+R.saver+pos(R.ptcNet);
+  $('crLbl').textContent=(sm?'Sample driver · ':'')+(b.plan?'Your credits for a year at your goal':`Your credits for ${YEAR} so far`);$('crBig').textContent=money(all);
+  $('crSub').textContent=all>=.5?`Taken straight off your tax.${R.fed<-.5?` ${money(-R.fed)} is left over after all of it is paid, and comes to you.`:''}`:kids?'They start once your profit passes $2,500. Log your shifts and watch this grow.':'None yet. Check the list below for ones that fit you.';
+  const none=kids&&s.itin&&s.status!=='mfj';
+  $('crK').textContent=kids?money(ctc):'';$('crKB').hidden=!kids||none;$('crKB').firstElementChild.style.width=mx?`${Math.min(100,ctc/mx*100)}%`:0;
+  let t;if(!kids)t=`Up to ${money(Y.ctc)} for each child under 17. Add your children to see yours.`;
+  else if(none)t='You need a Social Security number that is valid for work to claim it.';
+  else{t=`${kids===1?'1 child':kids+' children'}, up to ${money(mx)}. `;
+    if(ctc>=mx-1)t+='You get all of it.';
+    else{let hi=null;for(let p=Math.max(0,Math.ceil(b.p/500)*500);p<=2e5;p+=500)if(kidCr(b,p)>=mx-1){hi=p;break}
+      const above=R.agi>(s.status==='mfj'?4e5:2e5);
+      t+=above?'It shrinks at higher incomes.':`${money(mx-ctc)} more is waiting. ${ctc<1?'It starts when profit passes $2,500. ':''}${hi?`You get all of it at about ${money(hi)} in profit${b.p>0?`, and you're at ${money(b.p)}`:''}. `:''}Up to ${money(Y.ref)} a child is paid even if you owe no income tax. The rest needs income tax to cancel.`}}
+  $('crKS').textContent=t;$('crKA').textContent=kids?'Change my family':'Add my children';
+  $('crE').textContent=money(eic);const ek=R.ek,E=Y.eic[ek],J=s.status==='mfj';let e;
+  if(s.status==='mfs')e='Married people filing separately usually can\'t get it. Filing together often pays more.';
+  else if(s.itin)e='Everyone on the return needs a Social Security number that is valid for work.';
+  else if(!ek&&eic<1&&(s.age==='under25'||s.age==='65'))e='Without a child, you need to be 25 to 64 to get it.';
+  else e=`${ek?`With ${ek===3?'3 or more children':ek===1?'1 child':'2 children'}`:'Without children'}, it can reach ${money(E[2])}. It peaks when you earn between ${money(E[0])} and ${money(J?E[5]:E[4])}, counting wages, then slowly shrinks. You always get to keep most of what you earn past that.`;
+  $('crES').textContent=e;
+  /* the other credits: what is claimed, or what a typical amount would really add for this driver */
+  const no=settings.woNo||[],rows=CRL.filter(r=>!(r[0]==='care'&&!kids&&!cnt(s.odc))).map(([k,to,n,h,f])=>{
+    const got={odc:()=>pos(crTax(b,b.p,{odc:0}).fed-R.fed),care:()=>R.care,school:()=>R.edu+R.aotcR,ret:()=>R.saver,kid17:()=>cnt(s.ekOld)?pos(crTax(b,b.p,{ekOld:0}).fed-R.fed):0,mk:()=>pos(R.ptcNet)}[k](),on={odc:cnt(s.odc),care:n0(s.care),school:n0(s.aotc)+n0(s.llc),ret:n0(s.ret)+n0(s.retSp),kid17:cnt(s.ekOld),mk:n0(s.mkA)}[k]>0;
+    let v=0,tag;if(on)tag=got>=1?`<b>${money(got)}</b>`:'<small>No gain at this income</small>';
+    else if(k==='ret'&&!Y.sav){tag='<small>Now a match</small>';h='For 2027 this became a match paid into your account, not your refund'}
+    else if(!f)tag='';else{v=pos(R.fed-crTax(b,b.p,f(s)).fed);tag=k==='care'&&s.status==='mfj'&&!(n0(s.w2)+pos(b.p)>0&&n0(s.w2sp)+n0(s.spSE)>0)?'<small>Needs both of you to have work income</small>':v>=1?`<small>could add</small><b>${money(v)}</b>`:'<small>No gain at this income</small>'}
+    return {k,on,v:on?1e6+got:v,h:no.includes('cr_'+k)&&!on?'':`<li class="${on?'on':''}"><div><b>${n}</b><small>${!on&&k==='care'?`${h}. Shown for ${money(f(s).care)} spent`:!on&&k==='school'?`${h}. Shown for $4,000 in a degree's first four years`:!on&&k==='ret'&&Y.sav?`${h}. Shown for $2,000 saved`:h}</small></div><span class="cr-t">${tag}</span><span class="wo-a"><a class="btn" href="#sit" data-top="${to}" aria-label="${on?'Change':'Add'}: ${n}">${on?'Change':'Add'}</a>${on?'':`<button type="button" class="link" data-no="cr_${k}" aria-label="${n}: not for me">Not me</button>`}</span></li>`}}).sort((x,y)=>y.v-x.v);
+  let hoh='';if(s.status==='single'&&(kids||cnt(s.odc))){const v=pos(R.fed-crTax(b,b.p,{status:'hoh'}).fed);hoh=`<li><div><b>Head of household</b><small>For unmarried people who pay more than half the cost of a home for a child or parent. You chose Single</small></div><span class="cr-t">${v>=1?`<small>could save</small><b>${money(v)}</b>`:''}</span><span class="wo-a"><a class="btn" href="#sit" data-top="siMe" aria-label="Check head of household">Check</a></span></li>`}
+  $('crL').innerHTML=hoh+rows.map(r=>r.h).join('')+(no.some(k=>k.startsWith('cr_'))?'<li><button type="button" class="link" data-no="">Show hidden ones again</button></li>':'');
+  /* try a profit */
+  const top=Math.max(8e4,Math.ceil(b.p*1.25/1e4)*1e4),r=$('crR');r.max=top;if(crP==null||+r.dataset.y!==Y.yr){crP=null;r.dataset.y=Y.yr}drawCr(b,top)}
+let crPts=null;
+function drawCr(b,top){const svg=$('crCv'),W=svg.clientWidth||340,H=210,l=8,rr=8,t=22,bt=24,N=80,Y=TY();
+  const P=crPts=Array.from({length:N+1},(_,i)=>{const p=top*i/N;return [p,kidCr(b,p),crTax(b,p).eic]});
+  const my=Math.max(1000,...P.map(q=>q[1]+q[2])),X=p=>l+p/top*(W-l-rr),V=v=>H-bt-v/my*(H-t-bt),pt=(q,v)=>`${X(q[0]).toFixed(1)},${V(v).toFixed(1)}`,area=(lo,hi)=>`<path d="M${P.map(q=>pt(q,hi(q))).join('L')}L${[...P].reverse().map(q=>pt(q,lo(q))).join('L')}Z"`;
+  const pk=P.reduce((a,q)=>q[1]+q[2]>a[1]+a[2]?q:a),px=X(pk[0]);
+  let h=`<line x1="${l}" x2="${W-rr}" y1="${H-bt}" y2="${H-bt}" stroke="var(--line)"/>`+area(()=>0,q=>q[1])+' fill="var(--c4)"/>'+area(q=>q[1],q=>q[1]+q[2])+' fill="var(--c1)" stroke="var(--bg)" stroke-width="2"/>';
+  if(pk[1]+pk[2]>0)h+=`<text x="${Math.min(W-60,Math.max(60,px))}" y="14" text-anchor="middle" class="cr-tx">Most: ${money(pk[1]+pk[2])}</text>`;
+  for(let i=0;i<=4;i++){const p=top*i/4;h+=`<text x="${X(p)}" y="${H-6}" text-anchor="${i?i===4?'end':'middle':'start'}" class="cr-tx">${p?`$${Math.round(p/1000)}k`:"$0"}</text>`}
+  h+='<g id="crMk"></g>';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;
+  const mark=()=>{const p=crP??Math.min(top,pos(b.p)),q=crTax(b,p),k=kidCr(b,p),x=X(p);$('crR').value=p;$('crR').setAttribute('aria-valuetext',money(p)+' profit');$('crRV').textContent=money(p);$('crRk').textContent=money(k);$('crRe').textContent=money(q.eic);
+    $('crRS').textContent=`${crP==null?'You are here. ':''}${money(k+q.eic)} in credits. After all tax, ${q.fed<0?`${money(-q.fed)} comes back to you`:`you owe ${money(q.fed)}`}, before counting tax you already paid.`;$('crRb').hidden=crP==null;
+    $('crMk').innerHTML=`<line x1="${x}" x2="${x}" y1="${t}" y2="${H-bt}" stroke="var(--ink)" stroke-width="2"/><circle cx="${x}" cy="${V(k+q.eic)}" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`};
+  drawCr.mark=mark;mark()}
+$('crR').addEventListener('input',()=>{crP=+$('crR').value;drawCr.mark?.()});$('crRb').addEventListener('click',()=>{crP=null;drawCr.mark?.();$('crR').focus()});
+$('crCv').addEventListener('pointerdown',e=>{const v=$('crCv'),b=v.getBoundingClientRect(),top=+$('crR').max;crP=Math.round(Math.min(1,Math.max(0,(e.clientX-b.left-8)/(b.width-16)))*top/500)*500;drawCr.mark?.()});
+new ResizeObserver(()=>{if(lastC&&!$('v-cr').hidden)renderCr(lastC)}).observe($('v-cr').querySelector('#crTry'));
+/* "Add" goes straight to that question in Refund or owe, switched on */
+document.addEventListener('click',e=>{const a=e.target.closest('[data-top]');if(!a)return;e.preventDefault();const id=a.dataset.top;location.hash='#sit';route();const d=$(id),x=d.querySelector('[data-t]');if(x&&!x.checked)x.click();setTimeout(()=>{const n=$(id),f=id==='siMe'?$('q_kids')||n:n.querySelector('.si-g input,.si-g select')||n;n.scrollIntoView({block:'center'});f.focus?.({preventScroll:true})},60)});
+
 /* ---------- write-offs ---------- */
 /* key, hint while empty, line on the return, usually monthly */
 const WO={car:[['mi','Log every trip. This is the big one','Schedule C line 9'],['park','Tolls, garages and meters while working','Schedule C line 9'],['loan','The work share, on top of your miles','Schedule C lines 16b and 23']],
@@ -1407,7 +1509,7 @@ function applyYear(){const y=YEARS.includes(String(settings.year))?String(settin
   for(const el of document.querySelectorAll('.yr'))el.textContent=YEAR;const sel=$('taxYear');if(document.activeElement!==sel)sel.value=YEAR;
   $('yrNote').hidden=YEAR!=='2027';$('yrNote').innerHTML=YEAR==='2027'?`<b>2027 estimate.</b> Brackets, standard deduction ($16,600 single, $33,200 married), the $2,300 child tax credit and the $192,300 Social Security wage base are the announced 2027 figures. ${RATE27_FINAL?'':'The IRS hasn\'t announced the 2027 mileage rate yet (it usually comes in late December): 76¢ a mile is used until it does. '}Every bracket and credit is from the IRS's 2027 tables (Rev. Proc. 2026-35). Quarterly payments for 2027: Apr 15, Jun 15 and Sep 15, 2027 and Jan 18, 2028.`:'';
   if(!VD&&settings.car&&settings.car.row!=null&&settings.car.row!=='')loadVehicles()}
-function render(){applyYear();renderScan();const c=compute();showWelcome();renderTop(c);renderTax(c);renderSit(c);renderLog();renderSe(c);renderOff(c);renderNeed(c);renderWeeks(c);renderHard(c);renderCar(c);lastC=c;renderGoal(c);renderHome(c)}
+function render(){applyYear();renderScan();const c=compute();showWelcome();renderTop(c);renderTax(c);renderSit(c);renderLog();renderSe(c);renderOff(c);if(curV==='cr')renderCr(c);renderNeed(c);renderWeeks(c);renderHard(c);renderCar(c);lastC=c;renderGoal(c);renderKids(c);renderHome(c)}
 
 /* ---------- storage ---------- */
 function showWelcome(){$('demoBar').hidden=!isSample();$('rsWhat').textContent=`Deletes ${entries.length?`your ${entries.length} log ${entries.length===1?'entry':'entries'}, `:''}your answers and your photos.`}
@@ -1449,7 +1551,7 @@ const obBills=()=>ob.d.bmode==='one'?num(ob.d.total):BILLS.reduce((a,[k])=>a+num
 const OB=[
  {t:'Make this app yours',p:'',b:()=>`<ul class="ob-l"><li>Seven quick questions. Skip anything you don't know.</li><li>You get your own daily number, your hours, and your tax.</li><li>Your answers stay private. They save to your own Claude account, or only on this device if that isn't available. Whoever shared this app can't see them.</li></ul>${ob.first?'<button type="button" class="link" id="obDemo">Look around with a sample driver first</button>':'<p class="hint">Your earlier answers are filled in. Your log stays as it is.</p>'}`,next:'Start'},
  {t:'Which apps do you drive for?',p:'Tap all that apply.',b:()=>`<div class="ob-chips">${APPS.map(a=>`<label><input type="checkbox" data-app="${a}"${ob.d.apps.includes(a)?' checked':''}><span>${a}</span></label>`).join('')}</div><label class="ob-w" for="ob_oapp">Another one?<input type="text" id="ob_oapp" data-o="oapp" maxlength="60" value="${esc(ob.d.oapp)}" placeholder="Name of the app"></label>`},
- {t:'Who is on your tax return?',p:'This sets your brackets and credits.',b:()=>seg('status',[['single','Single'],['mfj','Married, filing together'],['hoh','Single and supporting a child or parent'],['mfs','Married, filing separately']])+fld('kids','Children under 17','With a Social Security number')+fld('odc','Other people you support','Kids 17 and up, a parent')},
+ {t:'Who is on your tax return?',p:'This sets your brackets and credits.',b:()=>seg('status',[['single','Single'],['mfj','Married, filing together'],['hoh','Single and supporting a child or parent'],['mfs','Married, filing separately']])+fld('kids','Children under 17','With a Social Security number')+fld('odc','Other people you support','Kids 17 and up, a parent')+'<p class="ob-r" id="obKid" role="status"></p>'},
  {t:'Do you get VA disability?',p:"It's tax-free, and it counts toward your bills.",b:()=>seg('vet',[['0','No'],['1','Yes']])+(ob.d.vet==='1'?`<label class="ob-f" for="ob_vaRating"><span>Your rating</span><select id="ob_vaRating" data-o="vaRating">${[10,20,30,40,50,60,70,80,90,100].map(r=>`<option value="${r}"${+ob.d.vaRating===r?' selected':''}>${r}%</option>`).join('')}</select></label>${+ob.d.vaRating>=30?`<label class="ob-c"><input type="checkbox" id="ob_vaSpouse" data-o="vaSpouse"${ob.d.vaSpouse?' checked':''}><span>My spouse is on my award</span></label>${fld('vaKids','Children under 18 on your award')}${fld('vaSchool','Children 18 to 23 in school')}`:''}<p class="ob-r" id="obVa" role="status"></p>`:'')},
  {t:'What do you drive?',p:'Its MPG sets your gas cost. Not sure? Skip it and an average is used.',b:()=>`<div class="ob-g">${[['year','Year'],['make','Make'],['model','Model'],['row','Version']].map(([k,l])=>`<label for="ob_${k}">${l}<select id="ob_${k}" data-car="${k}"></select></label>`).join('')}</div>${fld('gas','Gas price a gallon','','$','2.95')}<p class="ob-r" id="obCar" role="status"></p>`},
  {t:'How do you work?',p:"Best guess is fine. Once you log 10 hours, your real pay per hour takes over.",b:()=>`<p class="ob-q">Days a week on the apps</p>${seg('days',[1,2,3,4,5,6,7].map(n=>[n,n])).replace('ob-seg"','ob-seg ob-n"')}${fld('hourly','What the apps pay you an hour','Before gas','$','22')}<p class="ob-q">Do you${ob.d.status==='mfj'?' or your spouse':''} also have a paycheck job?</p>${seg('job',[['0','No'],['1','Yes']])}${ob.d.job==='1'?fld('w2','Your wages this year','Before tax','$')+(ob.d.status==='mfj'?fld('w2sp',"Your spouse's wages this year",'','$'):'')+fld('with','Federal tax taken out this year','On the last pay stub','$')+fld('otherPay','Take-home from those jobs, a month','','$'):''}`},
@@ -1479,7 +1581,7 @@ function obCars(){const d=ob.d;if(!VD){$('obCar').textContent='Loading the car l
   opt($('ob_year'),[['','Year'],...ys.map(y=>[y,y])],d.year);opt($('ob_make'),[['','Make'],...(d.year?nm(1,r=>r[0]===+d.year):[])],d.make);opt($('ob_model'),[['','Model'],...(d.make!==''?nm(2,r=>r[0]===+d.year&&r[1]===+d.make):[])],d.model);
   const vs=d.model!==''?rs.map((r,i)=>[i,r]).filter(([i,r])=>r[0]===+d.year&&r[1]===+d.make&&r[2]===+d.model).map(([i,r])=>[i,`${r[3]} ${r[5]==='E'?'MPGe':'MPG'} · ${rowDesc(r)}`]):[];opt($('ob_row'),vs.length?vs:[['','Version']],d.row);if(vs.length&&!vs.some(x=>String(x[0])===String(d.row)))d.row=vs[0][0];
   const r=d.row!==''&&rs[+d.row];$('obCar').textContent=r?`${r[0]} ${VD.makes[r[1]]} ${VD.models[r[2]]}: ${r[3]} ${r[5]==='E'?'MPGe':'MPG'}`:''}
-function obLive(){const d=ob.d;if($('obVa')){const m=vaMonthly({vaRating:d.vaRating,vaSpouse:d.vaSpouse,vaKids:d.vaKids,vaSchool:d.vaSchool});$('obVa').textContent=`About ${money(m,1)} a month, tax-free`}if($('obSum')){const t=obBills()+num(d.save);$('obSum').textContent=t?`${money(t)} a month in all`:''}}
+function obLive(){const d=ob.d;if($('obVa')){const m=vaMonthly({vaRating:d.vaRating,vaSpouse:d.vaSpouse,vaKids:d.vaKids,vaSchool:d.vaSchool});$('obVa').textContent=`About ${money(m,1)} a month, tax-free`}if($('obKid')){const k=cnt(d.kids),o=cnt(d.odc);$('obKid').textContent=k||o?`Worth up to ${money(k*TY().ctc+o*500)} a year in credits`:''}if($('obSum')){const t=obBills()+num(d.save);$('obSum').textContent=t?`${money(t)} a month in all`:''}}
 $('obB').addEventListener('input',e=>{const t=e.target,d=ob.d;
   if(t.dataset.app){d.apps=t.checked?[...d.apps,t.dataset.app]:d.apps.filter(a=>a!==t.dataset.app);return}
   if(t.dataset.car){const o=['year','make','model','row'],i=o.indexOf(t.dataset.car);d[o[i]]=t.value;for(const k of o.slice(i+1))d[k]='';obCars();return}
@@ -1626,14 +1728,14 @@ $('copyCsv').addEventListener('click',async()=>{try{await navigator.clipboard.wr
   $('dlCsv').addEventListener('click',()=>go(`mileage-log-${YEAR}.csv`,mileCsv()));$('dlAll').addEventListener('click',()=>go(`gig-tax-log-${YEAR}.csv`,allCsv()))}catch(e){}})();
 
 /* ---------- views ---------- */
-const TABS={home:[['home','Home']],log:[['add','Add entry'],['log','All entries'],['weeks','Weekly']],goal:[['goal','Goal'],['need','What I need'],['pace','By the day'],['car','My car']],tax:[['sit','Refund or owe'],['off','Write-offs'],['se','Self-employment'],['tax','Tax details']],more:[['setup','My setup'],['guide','Tax guide']]};
+const TABS={home:[['home','Home']],log:[['add','Add entry'],['log','All entries'],['weeks','Weekly']],goal:[['goal','Goal'],['need','What I need'],['pace','By the day'],['car','My car']],tax:[['sit','Refund or owe'],['cr','Credits'],['off','Write-offs'],['se','Self-employment'],['tax','Tax details']],more:[['setup','My setup'],['guide','Tax guide']]};
 const VIEWS=Object.values(TABS).flat().map(v=>v[0]);let curV='';
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home',tab=Object.keys(TABS).find(t=>TABS[t].some(q=>q[0]===v)),moved=curV&&curV!==v;curV=v;
   for(const x of VIEWS)$('v-'+x).hidden=x!==v;
   for(const a of document.querySelectorAll('nav a'))a.dataset.tab===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   const list=TABS[tab];$('sub').hidden=list.length<2;$('sub').firstElementChild.innerHTML=list.map(([k,l])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${l}</a>`).join('');
   $('sub').querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});
-  if(moved)scrollTo(0,0);if(v==='goal'&&lastC)renderGoal(lastC)}
+  if(moved)scrollTo(0,0);if(v==='goal'&&lastC)renderGoal(lastC);if(v==='cr'&&lastC)renderCr(lastC)}
 addEventListener('hashchange',()=>{const was=curV;route();if(location.hash==='#car'&&was!=='car'){loadVehicles();render()}});
 const go=new ResizeObserver(()=>{if(lastC&&!$('v-goal').hidden)drawGoal(goalCalc(lastC))});go.observe($('gCv'));
 
@@ -1752,8 +1854,8 @@ function renderSit(c){const S=SY(),T=taxS(),J=S.status==='mfj',R=c.R,bal=R.fed-c
   $('siLbl').textContent=(sm?'Sample driver · ':'')+(bal>=0?`You owe for ${YEAR}`:`Your refund for ${YEAR}`);$('siBig').textContent=money(Math.abs(bal));
   $('siSub').textContent=sm?'These are a sample driver\'s numbers.':!c.gross&&!g.miles?'Your log is empty, so this only counts what you type below. It grows with every shift you log.':`From ${money(c.gross)} earned and ${g.miles.toLocaleString('en-US',{maximumFractionDigits:0})} business miles in your log.`;
   const L=[['Self-employment tax','Social Security and Medicare, on profit after miles and costs',R.se+R.addl],['Income tax',`After your ${R.useItm?'itemized':'standard'} deduction${R.tipsDed?', tips':''} and the 20% business deduction`,R.inc],['Investment tax','',R.niit],['Early withdrawal penalty','10%',R.pen],['Marketplace credit to pay back','More was paid in advance than you qualify for',Math.max(0,-R.ptcNet)],
-    ['Child tax credit','',-(R.ctcN+R.actc)],['Earned income credit','',-R.eic],['Child care credit','',-R.care],['College credits','',-(R.edu+R.aotcR)],["Saver's credit",'',-R.saver],['Marketplace health credit','',-Math.max(0,R.ptcNet)],['Tax withheld','',-num(T.with)],['Estimated payments','',-num(T.est)]];
-  $('siL').tBodies[0].innerHTML=L.filter(r=>Math.abs(r[2])>=.5).map(r=>`<tr><td>${esc(r[0])}${r[1]?`<br><span class="hint">${esc(r[1])}</span>`:''}${r[0]==='Self-employment tax'?'<br><a href="#se" class="wh">What is this?</a>':''}</td><td class="n">${r[2]<0?'−':'+'}${esc(money(Math.abs(r[2])))}</td></tr>`).join('')+`<tr class="total"><td>${bal>=0?'You owe':'Refund'}</td><td class="n">${esc(money(Math.abs(bal)))}</td></tr>`;
+    ['Child tax credit',cnt(T.kids)?'<a href="#cr" class="wh">See how it works</a>':'',-(R.ctcN+R.actc)],['Earned income credit','',-R.eic],['Child care credit','',-R.care],['College credits','',-(R.edu+R.aotcR)],["Saver's credit",'',-R.saver],['Marketplace health credit','',-Math.max(0,R.ptcNet)],['Tax withheld','',-num(T.with)],['Estimated payments','',-num(T.est)]];
+  $('siL').tBodies[0].innerHTML=L.filter(r=>Math.abs(r[2])>=.5||r[0]==='Child tax credit'&&cnt(T.kids)).map(r=>`<tr><td>${esc(r[0])}${r[1]?`<br><span class="hint">${r[1][0]==='<'?r[1]:esc(r[1])}</span>`:''}${r[0]==='Self-employment tax'?'<br><a href="#se" class="wh">What is this?</a>':''}</td><td class="n">${r[2]<0?'−':'+'}${esc(money(Math.abs(r[2])))}</td></tr>`).join('')+`<tr class="total"><td>${bal>=0?'You owe':'Refund'}</td><td class="n">${esc(money(Math.abs(bal)))}</td></tr>`;
   const C=[],add=(t,d,fix)=>C.push([t,d,fix]),T0=k=>onT(S,TL.find(t=>t[0]===k)),end=today()>YEAR+'-12-31';
   if(sm)add('Your own log is empty','The number above belongs to a sample driver.',1);
   else{if(!g.miles)add('No miles logged',"Without miles you'd pay tax on money that went into your car. Scan your odometer or add trips.",1);
