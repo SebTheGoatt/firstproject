@@ -148,6 +148,12 @@ nav a[aria-current]{background:var(--go);color:#fff}
 .ob-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}.ob-q{font-weight:600;margin:20px 0 8px}.ob-q:first-child{margin-top:0}.ob-r{font-weight:600;margin:16px 0 0;min-height:24px}.ob-w{font-size:16px}
 .ob-big{display:grid;gap:6px;background:#3b2f7a;color:#fff;border-radius:20px;padding:22px;margin:14px 0 20px}.ob-big b{font:800 clamp(32px,9vw,44px)/1.05 "Plus Jakarta Sans",Inter,sans-serif}
 @media(max-width:600px){#ob{width:100vw;height:100dvh;border-radius:0;margin:0}}
+.se-lead{font-size:18px;max-width:62ch;margin:0 0 18px}.se .dayline{margin-top:16px}.dayline[hidden],.se-tip[hidden]{display:none}.key.se-key{grid-template-columns:1fr 1fr}
+.se-st{list-style:none;margin:0;padding:0}.se-st li{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:9px 0}.se-st b{font-variant-numeric:tabular-nums}.se-st i{grid-column:1/-1;height:10px;border-radius:0 5px 5px 0;min-width:2px}
+.se-tip{background:var(--band);border-radius:14px;padding:14px 16px;margin:12px 0 0}
+.se-vs{display:grid;gap:14px;margin-bottom:10px}.se-vs small{display:inline;margin-inline-start:8px;color:var(--mute);font-size:14px}.se-vs span{font-weight:600}.se-vs small{font-weight:400}.se-b{display:flex;gap:2px;margin-top:6px}.se-b i{font-style:normal;font-weight:600;font-size:15px;background:var(--go);color:#fff;padding:11px 12px;border-radius:8px}.se-b .o{background:var(--line);color:var(--ink)}
+.se-cr{display:flex;gap:14px;align-items:center}.se-cr p{margin:0}.pips{display:grid;grid-template-columns:repeat(2,20px);gap:5px;flex:none}.pips i{width:20px;height:20px;border-radius:50%;border:2px solid var(--c4)}.pips i.on{background:var(--c4)}
+.se-g{padding-inline-start:1.1em;margin:14px 0 0}.se-g li{margin-bottom:8px}.wh{display:inline-block;padding:6px 0;font-size:14px;font-weight:600;color:var(--vio)}
 /* home */
 .home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.home .scan{grid-column:1}.h-tax{grid-column:2;grid-row:1/3}.home .readout .big{font-size:clamp(48px,7vw,76px)}
 .h-goal{display:grid;gap:8px;background:var(--panel);border-radius:20px;padding:18px;text-decoration:none}.hg-n b{font:700 32px/1 "Plus Jakarta Sans",Inter,sans-serif}.h-goal .meter{background:var(--line);height:14px;border-radius:999px;display:block}.h-goal .meter i{border-radius:999px}#hgSub{text-decoration:underline;text-underline-offset:3px;font-size:15px}
@@ -378,6 +384,40 @@ nav a[aria-current]{background:var(--go);color:#fff}
   </div>
 </section>
 
+<section id="v-se" hidden>
+  <h2>Self-employment tax is your Social Security and Medicare</h2>
+  <p class="se-lead">On a regular job, this money comes out of every check and the boss pays half. On the apps nobody takes it out, so you pay both halves yourself.</p>
+  <div class="cols se">
+    <div>
+      <div class="readout"><span class="lbl" id="seLbl"></span><span class="big" id="seBig"></span><span id="seSub"></span></div>
+      <div class="dayline" id="seLine" aria-hidden="true"></div>
+      <div class="key se-key"><div><span><em class="sw" style="background:var(--c4)"></em>Social Security, 12.4%</span><b id="seSS"></b></div><div><span><em class="sw" style="background:var(--c1)"></em>Medicare, 2.9%</span><b id="seMed"></b></div></div>
+      <h3>How it's figured</h3>
+      <ol class="se-st" id="seSt"></ol>
+      <p class="se-tip" id="seTip"></p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Who pays, on $100</h3>
+      <div class="se-vs"><div><span>Paycheck job<small>$100 of wages</small></span><div class="se-b" role="img" aria-label="You pay $7.65 and the boss pays $7.65"><i style="width:50%">You $7.65</i><i class="o" style="width:50%">Boss $7.65</i></div></div>
+      <div><span>Delivery apps<small>$100 of profit</small></span><div class="se-b" role="img" aria-label="You pay all $14.13"><i style="width:92.35%">You $14.13</i></div></div></div>
+      <p class="hint">Why $14.13 and not $15.30: the IRS charges it on 92.35% of your profit, to stand in for the half a boss would cover. You also deduct half of the tax before income tax is figured.</p>
+      <h3>What you get for it</h3>
+      <div class="se-cr"><span class="pips" id="sePips" aria-hidden="true"></span><p id="seCr"></p></div>
+      <ul class="se-g"><li><b>Retirement:</b> a monthly check once you have 40 credits, about 10 years of work.</li><li><b>Medicare at 65:</b> hospital coverage with no monthly premium, usually with the same 40 credits.</li><li><b>If you can't work:</b> disability pay. Younger workers need fewer credits.</li><li><b>Your family:</b> your spouse and kids can get survivor benefits.</li></ul>
+    </div>
+  </div>
+  <h3>Questions drivers ask</h3>
+  <details class="more"><summary>Is this the same as income tax?</summary><p>No, they're two separate taxes on one return. Income tax starts after your standard deduction, so many drivers owe little or none. Self-employment tax starts at the first dollar of profit once your net earnings reach $400.</p></details>
+  <details class="more"><summary>I owe no income tax. Why do I still owe this?</summary><p>The standard deduction doesn't lower self-employment tax. Only business costs do, and your miles are the biggest one.</p></details>
+  <details class="more"><summary>Can my refund or kids' credits cover it?</summary><p>Yes. The earned income credit and part of the child tax credit can pay it off and still leave a refund. See yours in <a href="#sit">Refund or owe</a>.</p></details>
+  <details class="more"><summary>Does "no tax on tips" lower it?</summary><p>No. That deduction only lowers income tax. Tips from customers still count toward Social Security and Medicare.</p></details>
+  <details class="more"><summary>Do I pay it on VA disability?</summary><p>No. VA disability pay isn't taxed at all. Social Security disability is a separate program, and you can qualify for both.</p></details>
+  <details class="more"><summary>I also have a paycheck job. Do I pay twice?</summary><p>Not on the same dollars. Your job covers its wages, and you cover your app profit. The Social Security part stops once your wages and app earnings together reach <span id="seCap"></span> for the year. Medicare has no limit.</p></details>
+  <details class="more"><summary>When do I pay it?</summary><p>The apps don't take anything out, so it's paid with your quarterly estimates and settled when you file, on Schedule SE. Your dates are in <a href="#tax">Tax details</a>.</p></details>
+  <details class="more"><summary>What if I don't report it?</summary><p>The IRS gets copies of your 1099s and can add penalties and interest. You also lose the Social Security credit for that work, and there are only about three years to add self-employment income to your record.</p></details>
+  <p class="hint">Sources: <a href="https://www.ssa.gov/pubs/EN-05-10022.pdf">SSA, If You Are Self-Employed</a>; <a href="https://www.ssa.gov/cola/factsheets/2027.html">SSA 2027 fact sheet</a>; <a href="https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes">IRS, Self-employment tax</a>.</p>
+</section>
+
 <section id="v-tax" hidden>
   <h2 id="taxHead">Your 2026 tax estimate</h2>
   <div class="cols">
@@ -565,7 +605,7 @@ nav a[aria-current]{background:var(--go);color:#fff}
   <p>With the standard rate you <b>can't also deduct gas</b>, oil, repairs, tires, insurance or depreciation: the rate covers them. Parking and tolls are extra under either method. Logging gas still pays: it shows your real cost per mile (often a fraction of what the IRS lets you deduct) and lets you compare the actual-expense method.</p>
   <p>Pick the standard rate in the first year you use the car for the apps to keep the freedom to switch later. Once you've used actual expenses with accelerated depreciation on that car, you can't go back to the standard rate for it.</p></details>
 <details class="more"><summary>Self-employment tax: the one people miss</summary>
-  <p>No employer pays half your Social Security and Medicare, so you pay both: <b>15.3% on 92.35% of your net profit</b> (12.4% Social Security up to $184,500 of combined wages and self-employment earnings in 2026, plus 2.9% Medicare on all of it). It applies once net self-employment earnings reach $400, even if you owe no income tax. Half of it is deductible.</p></details>
+  <p>No employer pays half your Social Security and Medicare, so you pay both: <b>15.3% on 92.35% of your net profit</b> (12.4% Social Security up to $184,500 of combined wages and self-employment earnings in 2026, plus 2.9% Medicare on all of it). It applies once net self-employment earnings reach $400, even if you owe no income tax. Half of it is deductible. <a href="#se">See yours, step by step</a>.</p></details>
 <details class="more"><summary>New deductions from the 2025 tax law</summary>
   <ul>
     <li><b>No tax on tips:</b> up to $25,000 of qualified tips off your taxable income (Schedule 1-A), 2025–2028. "Goods delivery people" are on the Treasury's list. For the self-employed it can't exceed your net profit, it phases out above $150,000 of income ($300,000 joint), and self-employment tax still applies to tips.</li>
@@ -1007,6 +1047,16 @@ function needCalc(c){
   let lo=0,hi=2e6;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(parts(m).cash<gap*12)lo=m;else hi=m}
   const G=hi,P=parts(G),wk=Math.max(1,n('weeks')),days=Math.max(1,n('days'));
   return {parts,otherPay,va,b,n,bills,essentials,efGap,efMonthly,saving,monthly,gap,G,P,perMile,runCpm,gasCpm,real,wk,days,hours:G/wk/Math.max(1,n('hourly'))}}
+/* self-employment tax explained with the driver's own numbers: the log once there is pay in it, otherwise a year at the goal */
+function renderSe(c){const Y=TY(),plan=!c.gross,g=plan?goalCalc(c):null,gross=plan?g.G:c.gross,profit=plan?g.G-g.want.mi*.76:c.profit,w=num(taxS().w2),q=seTax(profit,w,Y),qc=Y.yr===2027?1970:1890,cred=Math.min(4,Math.floor((q.nese+w)/qc));
+  $('seLbl').textContent=(isSample()?'Sample driver · ':'')+(plan?'Yours for a year at your goal':`Yours for ${YEAR} so far`);$('seBig').textContent=money(q.se);
+  $('seSub').textContent=q.on?`About ${money(q.se/gross*100)} of every $100 the apps ${plan?'would pay':'paid'} you.`:profit>0?"You're under $400 in net earnings, so none is due yet.":'No profit after miles and costs, so none is due.';
+  $('seLine').innerHTML=q.se?`<i style="width:${q.ss/q.se*100}%;background:var(--c4)"></i><i style="width:${q.med/q.se*100}%;background:var(--c1)"></i>`:'';$('seLine').hidden=!q.se;$('seSS').textContent=money(q.ss);$('seMed').textContent=money(q.med);
+  const pf=Math.max(0,profit),top=Math.max(1,gross);
+  $('seSt').innerHTML=[['The apps pay you',gross,'--c4'],['Take off miles and costs',profit-gross,'--c2'],['Your profit',profit,'--c4'],['The part that counts, 92.35%',pf*.9235,'--c4'],['Tax on that, up to 15.3%',q.se,'--c3']].map(([l,v,k])=>`<li><span>${l}</span><b>${money(v)}</b><i style="width:${Math.min(100,Math.abs(v)/top*100)}%;background:var(${k})"></i></li>`).join('');
+  const sv=q.on?q.se-seTax(profit-100*RATE(today()),w,Y).se:0;$('seTip').innerHTML=sv>.5?`<b>Every 100 miles you log cuts this by about ${money(sv)}.</b> Income tax drops too if you owe any.`:'';$('seTip').hidden=!(sv>.5);
+  $('sePips').innerHTML=[0,1,2,3].map(i=>`<i class="${i<cred?'on':''}"></i>`).join('');
+  $('seCr').innerHTML=`<b>${cred} of 4 credits</b> ${plan?'in a year at your goal':`for ${YEAR} so far`}${w?', job wages included':''}. Each ${money(qc)} of net earnings is one credit, up to four a year.`;$('seCap').textContent=money(Y.ss)}
 function renderNeed(c){
   const x=needCalc(c),{G,P}=x;
   $('nBig').textContent=money(G);
@@ -1279,7 +1329,7 @@ function applyYear(){const y=YEARS.includes(String(settings.year))?String(settin
   for(const el of document.querySelectorAll('.yr'))el.textContent=YEAR;const sel=$('taxYear');if(document.activeElement!==sel)sel.value=YEAR;
   $('yrNote').hidden=YEAR!=='2027';$('yrNote').innerHTML=YEAR==='2027'?`<b>2027 estimate.</b> Brackets, standard deduction ($16,600 single, $33,200 married), the $2,300 child tax credit and the $192,300 Social Security wage base are the announced 2027 figures. ${RATE27_FINAL?'':'The IRS hasn\'t announced the 2027 mileage rate yet (it usually comes in late December): 76¢ a mile is used until it does. '}Every bracket and credit is from the IRS's 2027 tables (Rev. Proc. 2026-35). Quarterly payments for 2027: Apr 15, Jun 15 and Sep 15, 2027 and Jan 18, 2028.`:'';
   if(!VD&&settings.car&&settings.car.row!=null&&settings.car.row!=='')loadVehicles()}
-function render(){applyYear();renderScan();const c=compute();showWelcome();renderTop(c);renderTax(c);renderSit(c);renderLog();renderNeed(c);renderWeeks(c);renderHard(c);renderCar(c);lastC=c;renderGoal(c);renderHome(c)}
+function render(){applyYear();renderScan();const c=compute();showWelcome();renderTop(c);renderTax(c);renderSit(c);renderLog();renderSe(c);renderNeed(c);renderWeeks(c);renderHard(c);renderCar(c);lastC=c;renderGoal(c);renderHome(c)}
 
 /* ---------- storage ---------- */
 function showWelcome(){$('demoBar').hidden=!isSample();$('rsWhat').textContent=`Deletes ${entries.length?`your ${entries.length} log ${entries.length===1?'entry':'entries'}, `:''}your answers and your odometer photos.`}
@@ -1454,7 +1504,7 @@ $('copyCsv').addEventListener('click',async()=>{try{await navigator.clipboard.wr
   $('dlCsv').addEventListener('click',()=>go(`mileage-log-${YEAR}.csv`,mileCsv()));$('dlAll').addEventListener('click',()=>go(`gig-tax-log-${YEAR}.csv`,allCsv()))}catch(e){}})();
 
 /* ---------- views ---------- */
-const TABS={home:[['home','Home']],log:[['add','Add entry'],['log','All entries'],['weeks','Weekly']],goal:[['goal','Goal'],['need','What I need'],['pace','By the day'],['car','My car']],tax:[['sit','Refund or owe'],['tax','Tax details']],more:[['setup','My setup'],['guide','Tax guide']]};
+const TABS={home:[['home','Home']],log:[['add','Add entry'],['log','All entries'],['weeks','Weekly']],goal:[['goal','Goal'],['need','What I need'],['pace','By the day'],['car','My car']],tax:[['sit','Refund or owe'],['se','Self-employment'],['tax','Tax details']],more:[['setup','My setup'],['guide','Tax guide']]};
 const VIEWS=Object.values(TABS).flat().map(v=>v[0]);let curV='';
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home',tab=Object.keys(TABS).find(t=>TABS[t].some(q=>q[0]===v)),moved=curV&&curV!==v;curV=v;
   for(const x of VIEWS)$('v-'+x).hidden=x!==v;
@@ -1581,7 +1631,7 @@ function renderSit(c){const S=SY(),T=taxS(),J=S.status==='mfj',R=c.R,bal=R.fed-c
   $('siSub').textContent=sm?'These are a sample driver\'s numbers.':!c.gross&&!g.miles?'Your log is empty, so this only counts what you type below. It grows with every shift you log.':`From ${money(c.gross)} earned and ${g.miles.toLocaleString('en-US',{maximumFractionDigits:0})} business miles in your log.`;
   const L=[['Self-employment tax','Social Security and Medicare, on profit after miles and costs',R.se+R.addl],['Income tax',`After your ${R.useItm?'itemized':'standard'} deduction${R.tipsDed?', tips':''} and the 20% business deduction`,R.inc],['Investment tax','',R.niit],['Early withdrawal penalty','10%',R.pen],['Marketplace credit to pay back','More was paid in advance than you qualify for',Math.max(0,-R.ptcNet)],
     ['Child tax credit','',-(R.ctcN+R.actc)],['Earned income credit','',-R.eic],['Child care credit','',-R.care],['College credits','',-(R.edu+R.aotcR)],["Saver's credit",'',-R.saver],['Marketplace health credit','',-Math.max(0,R.ptcNet)],['Tax withheld','',-num(T.with)],['Estimated payments','',-num(T.est)]];
-  $('siL').tBodies[0].innerHTML=L.filter(r=>Math.abs(r[2])>=.5).map(r=>`<tr><td>${esc(r[0])}${r[1]?`<br><span class="hint">${esc(r[1])}</span>`:''}</td><td class="n">${r[2]<0?'−':'+'}${esc(money(Math.abs(r[2])))}</td></tr>`).join('')+`<tr class="total"><td>${bal>=0?'You owe':'Refund'}</td><td class="n">${esc(money(Math.abs(bal)))}</td></tr>`;
+  $('siL').tBodies[0].innerHTML=L.filter(r=>Math.abs(r[2])>=.5).map(r=>`<tr><td>${esc(r[0])}${r[1]?`<br><span class="hint">${esc(r[1])}</span>`:''}${r[0]==='Self-employment tax'?'<br><a href="#se" class="wh">What is this?</a>':''}</td><td class="n">${r[2]<0?'−':'+'}${esc(money(Math.abs(r[2])))}</td></tr>`).join('')+`<tr class="total"><td>${bal>=0?'You owe':'Refund'}</td><td class="n">${esc(money(Math.abs(bal)))}</td></tr>`;
   const C=[],add=(t,d,fix)=>C.push([t,d,fix]),T0=k=>onT(S,TL.find(t=>t[0]===k)),end=today()>YEAR+'-12-31';
   if(sm)add('Your own log is empty','The number above belongs to a sample driver.',1);
   else{if(!g.miles)add('No miles logged',"Without miles you'd pay tax on money that went into your car. Scan your odometer or add trips.",1);
