@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gig driver tax log</title>
-<meta name="claude:search" content="A personal tax log and planner for 1099 delivery drivers on apps like Walmart Spark, Amazon Flex and DoorDash. Scan the odometer to log miles, add pay, gas and expenses, and see the 2026 or 2027 federal refund or amount owed. Slide a goal by year, month, week or day to see hours, miles, gas, car wear, tax and take-home next to what the bills need. Lavender app with Home, Log, Goal, Taxes and More. Also known as a mileage tracker, gig tax calculator, Stride alternative.">
+<meta name="claude:search" content="A personal tax log and planner for 1099 delivery drivers on apps like Walmart Spark, Amazon Flex and DoorDash. Scan the odometer to log miles, add pay, gas and expenses, and see the 2026 or 2027 federal refund or amount owed. Slide a goal by year, month, week or day to see hours, miles, gas, car wear, tax and take-home next to what the bills need. A short setup tailors it to each driver. Lavender app, also known as a mileage tracker or gig tax calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -99,8 +99,6 @@ dialog .cols{gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220p
 .si-d{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:4px 0}
 @media(max-width:899px){.cols.si{display:flex;flex-direction:column;gap:14px}.si-r{display:contents}.si-r .readout{order:-1;margin:0}}
 .yrsw{display:grid;gap:4px;justify-items:start;font-size:14px}.yrsw label{font-weight:600}.yrsw select{width:auto;min-width:15em}
-.welcome{background:var(--panel);border:2px solid var(--vio);border-radius:16px;padding:18px 20px;margin-top:20px;display:grid;gap:8px}
-.welcome[hidden]{display:none}.welcome h2{margin:0}.welcome p,.welcome ol{margin:0;max-width:80ch}.welcome ol{display:grid;gap:6px;padding-inline-start:1.3em}.welcome a{color:var(--ink)}
 .note.warn{border:1px solid var(--red)}
 .wstats{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .paces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
@@ -134,10 +132,25 @@ nav a[aria-current]{background:var(--go);color:#fff}
 .more summary::-webkit-details-marker{display:none}.more summary::after{content:"";position:absolute;right:8px;top:19px;width:9px;height:9px;border:solid var(--vio);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.more[open]>summary::after{transform:rotate(-135deg);top:24px}
 .more>:last-child{margin-bottom:16px}.msg:empty{min-height:0}
 .pills{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}.pills button{flex:1;border:0;background:none;padding:0 6px;min-height:44px;color:var(--mute)}.pills button[aria-pressed=true]{background:var(--go);color:#fff}
+.demo{background:var(--ink);color:var(--bg)}.demo[hidden]{display:none}.demo .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:8px;font-size:15px}
+.rst{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding:12px 0;max-width:640px}.rst p{margin:2px 0 0}.rst button{flex:none}
+.rst-c{border:1px solid var(--red);border-radius:14px;padding:14px;margin-top:12px;max-width:640px}.rst-c[hidden]{display:none}.rst-c p{margin:0 0 12px}.dng{background:#b8175a;border-color:#b8175a;color:#fff}
+#ob{padding:0;border:0;width:min(560px,100vw);height:min(780px,100dvh);max-width:none;max-height:none;border-radius:24px;overflow:hidden}#ob[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.ob-top{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--band);padding:12px 14px}.ob-top .link{color:var(--ink);min-height:44px}.ob-bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.ob-bar i{display:block;height:100%;background:var(--c4);transition:width .2s}
+#obF{display:block;background:none;border-radius:0;padding:26px 22px;overflow-y:auto}#obF h2{font-size:clamp(28px,7vw,36px);margin:0 0 8px;outline:0}#obP{margin:0 0 20px;color:var(--mute)}#obP[hidden]{display:none}
+.ob-foot{padding:12px 22px calc(14px + env(safe-area-inset-bottom,0px))}.ob-foot button{width:100%;min-height:56px;font-size:18px}
+.ob-l{list-style:none;margin:18px 0 20px;padding:0;display:grid;gap:14px;font-size:17px}.ob-l li{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ob-chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}.ob-seg{display:grid;gap:8px;margin-bottom:16px}.ob-n{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+:is(.ob-chips,.ob-seg) label{display:block;position:relative}:is(.ob-chips,.ob-seg) input{position:absolute;opacity:0;width:1px;height:1px}
+:is(.ob-chips,.ob-seg) span{display:grid;place-items:center;min-height:50px;padding:6px 18px;border:2px solid var(--line);border-radius:16px;font-size:16px;font-weight:600;cursor:pointer;text-align:center}.ob-n span{padding:0}
+:is(.ob-chips,.ob-seg) input:checked+span{background:var(--go);border-color:var(--go);color:#fff}:is(.ob-chips,.ob-seg) input:focus-visible+span{outline:3px solid var(--vio);outline-offset:2px}
+.ob-f{grid-template-columns:minmax(0,1fr) 140px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:16px}.ob-f small{display:block}.ob-c{display:flex;gap:12px;align-items:center;min-height:52px;font-size:16px;border-bottom:1px solid var(--line)}
+.ob-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}.ob-q{font-weight:600;margin:20px 0 8px}.ob-q:first-child{margin-top:0}.ob-r{font-weight:600;margin:16px 0 0;min-height:24px}.ob-w{font-size:16px}
+.ob-big{display:grid;gap:6px;background:#3b2f7a;color:#fff;border-radius:20px;padding:22px;margin:14px 0 20px}.ob-big b{font:800 clamp(32px,9vw,44px)/1.05 "Plus Jakarta Sans",Inter,sans-serif}
+@media(max-width:600px){#ob{width:100vw;height:100dvh;border-radius:0;margin:0}}
 /* home */
 .home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.home .scan{grid-column:1}.h-tax{grid-column:2;grid-row:1/3}.home .readout .big{font-size:clamp(48px,7vw,76px)}
 .h-goal{display:grid;gap:8px;background:var(--panel);border-radius:20px;padding:18px;text-decoration:none}.hg-n b{font:700 32px/1 "Plus Jakarta Sans",Inter,sans-serif}.h-goal .meter{background:var(--line);height:14px;border-radius:999px;display:block}.h-goal .meter i{border-radius:999px}#hgSub{text-decoration:underline;text-underline-offset:3px;font-size:15px}
-.welcome{margin:0 0 16px;border:0}
 /* goal */
 .goal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px;align-items:start}.goal h3{margin:0 0 6px}.goal p{margin:0}.g-cv{grid-column:1/-1}
 .g-set{background:var(--band);border-radius:20px;padding:20px;display:grid;gap:14px}.g-set h2{margin:0;font-size:22px}.g-set h2 label{font:inherit}
@@ -206,20 +219,10 @@ nav a[aria-current]{background:var(--go);color:#fff}
 <div class="sub" id="sub" hidden><div class="wrap" role="navigation" aria-label="In this section"></div></div>
 
 
+<div class="demo" id="demoBar" hidden><div class="wrap"><span>You're looking at a <b>sample driver</b>.</span><button type="button" class="go" id="demoGo">Set up mine</button></div></div>
 <main class="wrap">
 <section id="v-home">
-<aside class="welcome" id="welcome" hidden aria-labelledby="wTitle">
-  <h2 id="wTitle">Welcome, driver. Here's how to start</h2>
-  <p>This app turns your miles, pay and gas into a tax estimate and tells you what a day on the apps has to bring in. Four steps, about ten minutes:</p>
-  <ol>
-    <li><a href="#sit"><b>Refund or owe</b></a>: tap what was true for you, or scan your tax forms. Veterans: add your VA rating in <a href="#setup">My setup</a>.</li>
-    <li><a href="#need"><b>What I need</b></a>: type over the example bills with yours. Set saving to what you really want; zero is fine.</li>
-    <li><a href="#add"><b>Add entry</b></a> after every shift: <b>Earnings</b> with the hours you were online, and your miles by tapping <b>Scan to start</b> before you drive and <b>Scan to finish</b> when you stop. Miles are your biggest write-off.</li>
-    <li><a href="#goal"><b>Goal</b></a>: slide to what you want to make and see the hours, miles, tax and what you keep.</li>
-  </ol>
-  <p class="hint">Your log is private. It saves to your own Claude account (or only on this device if it can't), and nobody else can see it, including whoever shared this app with you. Until you add entries, the charts show a sample year. These are estimates to plan with, not tax advice.</p>
-  <div class="row"><button type="button" class="go" id="wDone">Got it</button><a href="#guide" class="hint">Read the tax guide first</a></div>
-</aside>
+
 <div class="home">
   <section class="scan" id="scan" aria-labelledby="scTitle">
     <div class="sc-top" id="scIdle">
@@ -326,7 +329,7 @@ nav a[aria-current]{background:var(--go);color:#fff}
     <div class="full row"><button class="go">Save expense</button><span class="msg" id="xMsg"></span></div>
   </form>
 
-  <div class="note" id="sampleNote" hidden>You're looking at a sample year (weekly payouts from January to mid-November plus one detailed week) so you can see how it works. It disappears as soon as you save your first entry; nothing of it is saved.</div>
+  <div class="note" id="sampleNote" hidden>These are a sample driver's numbers. Save your first entry, or tap Set up mine, and they're gone.</div>
 </section>
 
 <section id="v-log" hidden>
@@ -419,6 +422,11 @@ nav a[aria-current]{background:var(--go);color:#fff}
     <label class="check"><input type="checkbox" id="sVaAuto"> Fill this in from my rating and dependents</label>
   </form>
   <p class="msg" id="sMsg"></p>
+  <h3>Start over</h3>
+  <div class="rst"><div><b>Go through setup again</b><p class="hint">Your answers are filled in to check or change. Your log stays.</p></div><button type="button" id="rsAgain">Run setup</button></div>
+  <div class="rst"><div><b>Erase everything</b><p class="hint" id="rsWhat"></p></div><button type="button" id="rsAsk">Erase…</button></div>
+  <div class="rst-c" id="rsC" hidden role="alertdialog" aria-labelledby="rsQ"><p id="rsQ"></p><div class="row"><button type="button" class="dng" id="rsYes">Yes, erase it all</button><button type="button" id="rsNo">Keep my data</button></div></div>
+  <p class="msg" id="rsMsg" role="status"></p>
 </section>
 
 <section id="v-weeks" hidden>
@@ -428,6 +436,7 @@ nav a[aria-current]{background:var(--go);color:#fff}
     <label>Show<select id="wRange"><option value="16">Last 16 weeks</option><option value="52">All of the year</option></select></label>
     <span class="hint">Dashed lines: your pace target and what you need each week</span>
   </div>
+  <p class="note" id="wEmpty" hidden>Your weekly chart starts with your first saved pay. Add it under <a href="#add">Add entry</a>, Earnings, with the hours you were online.</p>
   <svg id="wChart" role="img" aria-label="Weekly earnings by app" style="width:100%;height:300px;display:block"></svg>
   <div class="cols" style="margin-top:22px">
     <div><h3>Each app this year</h3><div id="wApps"></div></div>
@@ -666,6 +675,8 @@ nav a[aria-current]{background:var(--go);color:#fff}
 </section>
 </main>
 <dialog id="fmD" aria-labelledby="fmT"><h2 id="fmT">Check the form</h2><p class="hint" id="fmS"></p><div class="sc-rev"><img id="fmImg" alt="Your tax form photo"><div class="sc-form" id="fmB"></div></div><p class="sc-warn" id="fmW" role="alert" hidden></p><div class="row"><button type="button" class="go" id="fmAdd">Add to my taxes</button><button type="button" class="link" id="fmX">Cancel</button></div></dialog>
+<dialog id="ob" aria-labelledby="obT"><div class="ob-top"><button type="button" class="link" id="obBack">Back</button><div class="ob-bar" id="obBar" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="7"><i></i></div><button type="button" class="link" id="obSkip">Finish later</button></div>
+<form id="obF" novalidate><h2 id="obT" tabindex="-1"></h2><p id="obP"></p><div id="obB"></div></form><div class="ob-foot"><button type="button" class="go" id="obNext">Next</button></div></dialog>
 <dialog id="phD" aria-labelledby="phT"><h2 id="phT">Odometer photos</h2><p class="hint" id="phS"></p><div class="cols" id="phB"></div><button type="button" id="phX">Close</button></dialog>
 <footer><div class="wrap">Estimates only, for planning: not tax, legal or accounting advice. Figures: IRS tax years 2026 and 2027. Your log is private to your Claude account.</div></footer>
 
@@ -755,8 +766,8 @@ const SAMPLE=[
   {id:'sw'+w+'b',t:'trip',date:d,app:'Amazon Flex',mi:Math.round(126+30*q),note:'Week total from daily log'},
   {id:'sw'+w+'c',t:'earn',date:d,app:'Walmart Spark',pay:Math.round(238+55*v),tips:Math.round(74+18*v),hrs:+(12.5+2.5*v).toFixed(1),note:'Weekly payout'},
   {id:'sw'+w+'d',t:'earn',date:d,app:'Amazon Flex',pay:Math.round(204+46*q),tips:0,hrs:+(9+2*q).toFixed(1),note:'Block pay'}]}).flat()];
-const live=()=>entries.length?entries:(YEAR==='2026'?SAMPLE:SAMPLE.map(e=>({...e,date:YEAR+e.date.slice(4)})));
-const isSample=()=>!entries.length;
+const live=()=>entries.length?entries:!settings.demo?[]:(YEAR==='2026'?SAMPLE:SAMPLE.map(e=>({...e,date:YEAR+e.date.slice(4)})));
+const isSample=()=>!entries.length&&!!settings.demo;
 
 /* ---------- the math ---------- */
 function sum(list){
@@ -890,6 +901,8 @@ function renderTop(c){
   $('roSub').textContent=c.gross>0?`${c.gigTax>0?`Set aside about ${money(c.gigTax/c.gross*100)} of every $100 you earn on the apps.`:'Nothing to set aside right now: your credits are bigger than the tax on your app pay.'}`:'Add your earnings and miles to see your estimate.';
   const need=Math.max(0,c.req-c.paid);
   $('roDue').innerHTML=next?(need>0?`Pay <b>${money(need)}</b> by ${esc(fmtDate(next[1]))} (${next[0]} estimate) to stay in the safe harbor.`:`You're covered through the ${next[0]} due date, ${esc(fmtDate(next[1]))}.`):`All ${YEAR} estimate dates have passed: the rest is due with your return by April 15, ${YR1()}.`;
+  if(!isSample()&&!c.gross){const g=goalCalc(c),b=g.x.parts(g.G).R.fed-c.paid,set=b>0?b/g.G*100:0;$('roLbl').textContent=b>=0?'Tax to plan for in a year at your goal':'Refund to expect after a year at your goal';$('roBig').textContent=money(Math.abs(b));
+    $('roSub').textContent=set>=1?`Set aside about ${money(set)} of every $100 the apps pay you.`:'Your credits cover the tax at this income, so there is nothing to set aside.';$('roDue').textContent=`A forecast from your setup, for ${money(g.G)} a year from the apps. Log your first shift and this becomes your real ${YEAR} number.`}
   const rows=[['Earned on the apps',money(c.gross)],['Business miles',c.g.miles.toLocaleString('en-US',{maximumFractionDigits:1})],['Car deduction ('+(c.used==='standard'?'mileage rate':'actual')+')',money(c.car)],['Net profit (Schedule C)',money(c.profit)],['Self-employment tax',money(c.R.se+c.R.addl),1],['Income tax after credits',money(c.R.fed-c.R.se-c.R.addl)],['Gas: real cost per mile',c.cpm?money(c.cpm,1)+' vs '+money(RATE(today()),1)+' deducted':'Log 2 fill-ups with odometer']];
   $('strips').innerHTML=rows.map(r=>`<div class="strip${r[2]?' hot':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
   $('sampleNote').hidden=!isSample();
@@ -961,7 +974,7 @@ function renderLog(){
   const list=live().filter(e=>(!ty||e.t===ty)&&(!mo||e.date.startsWith(mo))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
   const key=ty+mo;if(key!==logKey){logKey=key;logN=30}
   $('logMore').hidden=list.length<=logN;$('logMore').textContent=`Show ${Math.min(50,list.length-logN)} more`;
-  $('logT').tBodies[0].innerHTML=list.slice(0,logN).map(e=>{const [a,d,m]=desc(e);return `<tr><td>${esc(fmtDate(e.date))}</td><td><span class="tag">${TYPE[e.t]}</span></td><td>${esc(a)}</td><td>${esc(d)}</td><td class="n">${esc(m)}</td><td>${isSample()?'':`${e.ph?`<button class="link" data-ph="${esc(e.id)}">Photos</button> `:''}<button class="link" data-del="${esc(e.id)}" aria-label="Delete this entry">Delete</button>`}</td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No entries match.</td></tr>';
+  $('logT').tBodies[0].innerHTML=list.slice(0,logN).map(e=>{const [a,d,m]=desc(e);return `<tr><td>${esc(fmtDate(e.date))}</td><td><span class="tag">${TYPE[e.t]}</span></td><td>${esc(a)}</td><td>${esc(d)}</td><td class="n">${esc(m)}</td><td>${isSample()?'':`${e.ph?`<button class="link" data-ph="${esc(e.id)}">Photos</button> `:''}<button class="link" data-del="${esc(e.id)}" aria-label="Delete this entry">Delete</button>`}</td></tr>`}).join('')||`<tr><td colspan="6" class="hint">${entries.length?'No entries match.':'Nothing here yet. Scan your odometer on Home before you drive, or tap Add entry after a shift.'}</td></tr>`;
   $('logCount').textContent=isSample()?'Sample entries: save your first entry to start your own log.':`${Math.min(logN,list.length)} of ${list.length} entries shown.`;
 }
 /* ---------- what you need ---------- */
@@ -969,7 +982,9 @@ const BILLS=[['rent','Rent or mortgage',1450],['carNote','Car payment',420],['ca
 const SAVES=[['retire','Retirement (IRA, solo 401(k))',200],['invest','Investing (brokerage)',100],['efMonths','Emergency fund goal, months of bills',3],['efHave','Emergency fund saved so far',500],['efBy','Build the rest within, months',12]];
 const WORK=[['otherPay','Other take-home pay a month (W-2 job, spouse)',0],['days','Days you drive a week',5],['hourly','What you gross an hour on the apps',22],['wear','Tires, oil, repairs per mile (¢)',10],['weeks','Weeks you work a year',50]];
 const BDEF=Object.fromEntries([...BILLS,...SAVES,...WORK].map(f=>[f[0],f[2]]));
-const B=()=>({...BDEF,...(settings.budget||{})});
+const BLANK={...Object.fromEntries(Object.keys(BDEF).map(k=>[k,0])),days:5,hourly:22,wear:10,weeks:50,efBy:12};
+/* sample bills belong to the sample driver, and to logs saved before setup existed; everyone else starts at zero */
+const B=()=>({...(isSample()||settings.budget&&!settings.fresh?BDEF:BLANK),...(settings.budget||{})});
 function fieldHTML(list){return list.map(([k,l])=>`<label>${esc(l)}<input type="number" min="0" step="any" inputmode="decimal" id="b_${k}" data-b="${k}"></label>`).join('')}
 $('needBills').innerHTML=fieldHTML(BILLS);$('needSave').innerHTML=fieldHTML(SAVES);$('needWork').innerHTML=fieldHTML(WORK);
 function fillBudget(){const b=B();for(const k in BDEF){const el=$('b_'+k);if(el&&document.activeElement!==el)el.value=b[k]}}
@@ -1010,8 +1025,9 @@ function renderNeed(c){
   checks.push(`<b>Saving</b> is ${sav.toFixed(0)}% of gross. 15% for retirement is the usual long-run target; with no employer match, you're the match.`);
   checks.push(`<b>Emergency fund:</b> ${money(x.efGap)} still to save (${money(x.efMonthly)} a month). Gig pay swings, so 3–6 months of essentials (${money(x.essentials)} a month) is the cushion.`);
   checks.push(`<b>Every mile</b> grosses ${money(x.perMile,1)} and costs ${money(x.runCpm,1)} to drive, so ${money(x.perMile-x.runCpm,1)} a mile is left before tax.${x.real?'':' (Sample rates: they switch to yours once you log earnings and miles.)'}`);
+  if(!x.monthly)checks.length=0,checks.push('Type your bills and the checks show up here.');
   $('nChecks').innerHTML=checks.map(t=>`<li>${t}</li>`).join('');
-  $('nSample').textContent=settings.budget?'':'Starting numbers are samples: type over them with yours. They save as you type.';
+  $('nSample').textContent=isSample()&&!settings.budget?'These bills belong to the sample driver.':'';
 }
 /* ---------- goal: what you want next to what you need ---------- */
 let lastC,gMax=0,gPts=[];
@@ -1035,7 +1051,7 @@ function renderGoal(c){
   $('gNeed').hidden=!d.G;$('gNeed').style.setProperty('--p',Math.min(1,g.val(d)/mx));$('gNeedT').textContent=`Need ${money(g.val(d))}`;
   for(const b of $('gUnit').children)b.setAttribute('aria-pressed',b.dataset.u===g.unit);for(const b of $('gMode').children)b.setAttribute('aria-pressed',b.dataset.m===g.mode);
   const diff=g.amt-g.val(d),same=Math.abs(diff)*g.per<Math.max(2,g.per/2+1);
-  $('gNeedLine').innerHTML=!d.G?'Your other pay already covers your bills, so all of this is extra.':same?`This is exactly what <a href="#need">your bills and saving</a> need.`:diff>0?`<b>${money(diff)} ${PER[g.unit]} more</b> than <a href="#need">your bills and saving</a> need.`:`<b>${money(-diff)} ${PER[g.unit]} short</b> of what <a href="#need">your bills and saving</a> need.`;
+  $('gNeedLine').innerHTML=!x.monthly?'<a href="#need">Add your bills</a> and this line will mark what you need.':!d.G?'Your other pay already covers your bills, so all of this is extra.':same?`This is exactly what <a href="#need">your bills and saving</a> need.`:diff>0?`<b>${money(diff)} ${PER[g.unit]} more</b> than <a href="#need">your bills and saving</a> need.`:`<b>${money(-diff)} ${PER[g.unit]} short</b> of what <a href="#need">your bills and saving</a> need.`;
   if(d.G&&g.unit==='day'){const yr=hmYear(),short=MONTHS.map((m,i)=>[driveDays(yr,i,g.dow).k,m]).sort((q,y)=>q[0]-y[0])[0],sg=g.solve(x.gap/short[0]*g.W*g.n),sp=g.plan(sg);
     if(g.amt>=g.val(sp)-.01)$('gNeedLine').innerHTML+=` It covers ${short[1]} too, your shortest month.`;else if(g.val(sp)>g.val(d)+.5)$('gNeedLine').innerHTML+=` To cover ${short[1]} on its own, your shortest month, make it <button type="button" class="inl" id="gShort" data-v="${Math.ceil(g.val(sp))}">${money(Math.ceil(g.val(sp)))} a day</button>.`}
   $('gWkT').textContent=`${hrs(w.hd)} hours and ${gShow(w.md)} miles a day, ${g.n} day${g.n>1?'s':''} a week`;
@@ -1050,7 +1066,7 @@ function renderGoal(c){
   $('gKey').innerHTML=seg.map(([l,v,k])=>`<div><span><em class="sw" style="background:var(${k})"></em>${l}</span><b>${money(v/g.per)}</b></div>`).join('');
   $('gCred').textContent=(cr?`Plus about ${money(w.back)} back when you file. It isn't counted as yours until it lands. `:'')+(x.otherPay>0?`On top of this you have ${money(x.otherPay*12/g.per)} ${PER[g.unit]} from ${x.va&&x.otherPay-x.va>1?'other pay and VA (VA is tax-free)':x.va?'VA disability, tax-free':'other pay'}.`:'');
   const dh=w.hw-d.hw,dk=w.net-d.net,per=dk/(dh*g.W);
-  $('gVs').innerHTML=!d.G?'':same?'Slide the goal up or down to see what the change costs you in time and what you keep of it.':dh>0?`The extra ${money(w.G-d.G)} a year takes <b>${hrs(dh)} more hours a week</b>. After gas, wear and tax${d.back-w.back>1?`, and a refund ${money(d.back-w.back)} smaller`:''}, you're ${money(dk)} ahead: <b>${money(per,1)} for each extra hour</b>.`:`You'd work <b>${hrs(-dh)} fewer hours a week</b> and end up ${money(-dk)} a year behind, refund included.`;
+  $('gVs').innerHTML=!x.monthly?'<a href="#need">Add your bills</a> to compare what you want with what you need.':!d.G?'Your other pay covers your bills, so the whole goal is extra.':same?'Slide the goal up or down to see what the change costs you in time and what you keep of it.':dh>0?`The extra ${money(w.G-d.G)} a year takes <b>${hrs(dh)} more hours a week</b>. After gas, wear and tax${d.back-w.back>1?`, and a refund ${money(d.back-w.back)} smaller`:''}, you're ${money(dk)} ahead: <b>${money(per,1)} for each extra hour</b>.`:`You'd work <b>${hrs(-dh)} fewer hours a week</b> and end up ${money(-dk)} a year behind, refund included.`;
   $('gT').hidden=!d.G;const sg=(v,f)=>Math.abs(v)<.5?'–':(v>0?'+':'−')+f(Math.abs(v)),nf=v=>gShow(v),mf=v=>money(v);
   $('gT').tBodies[0].innerHTML=[['Apps pay, a year',d.G,w.G,mf],['Hours a week',d.hw,w.hw,nf],['Miles a week',d.mw,w.mw,nf],['Gas and wear, a year',d.run,w.run,mf],['Tax, a year',d.tx,w.tx,mf],['You keep, a year',d.keep,w.keep,mf],['Back when you file',d.back,w.back,mf]].map(([l,p,q,f],i)=>`<tr${i===5?' class="total"':''}><td>${l}</td><td class="n">${f(p)}</td><td class="n">${f(q)}</td><td class="n">${sg(q-p,f)}</td></tr>`).join('');
   drawGoal(g)}
@@ -1130,7 +1146,7 @@ function renderHard(c){
   if(h.hrsDay>12)w.push(['warn',`<b>${hm(h.hrsDay)} a day is past what a body and a car can keep up.</b> Some apps make you go offline after about 12 hours, and tired driving is how wrecks happen. Add a day, lower the number, or find better-paying blocks.`]);
   else if(h.hrsDay>10)w.push(['warn',`<b>Long days.</b> ${hm(h.hrsDay)} on the road, ${h.d} days a week, wears down you and the car fast. Plan real breaks and one full day off.`]);
   if(credit)w.push(['',`At this income your credits (child tax credit, Earned Income Credit) outweigh the self-employment tax, so there's no tax to set aside, and about ${money(Math.abs(h.y.tx))} comes back when you file (${money(Math.abs(h.taxDay))} for each day you drove). Count on it only once it lands. Check it again each quarter as your pay changes.`]);
-  w.push(['',h.cover>=1?`This minimum covers everything in What I need, with ${money(h.pocketDay*h.D-h.x.gap*12)} a year to spare.`:`This minimum covers <b>${Math.round(h.cover*100)}%</b> of What I need. To cover all of it you'd keep about ${money(h.x.gap*12/h.D)} a day on these ${h.d} days.`]);
+  w.push(['',!h.x.monthly?'Add your bills in <a href="#need">What I need</a> to see whether this covers them.':h.cover>=1?`This minimum covers everything in What I need, with ${money(h.pocketDay*h.D-h.x.gap*12)} a year to spare.`:`This minimum covers <b>${Math.round(h.cover*100)}%</b> of What I need. To cover all of it you'd keep about ${money(h.x.gap*12/h.D)} a day on these ${h.d} days.`]);
   w.push(['',`Pay is your ${weekly().weeks.reduce((a,x)=>a+x.hrs,0)>=10&&!isSample()?'logged average':'hourly rate from What I need'}; miles come from ${money(h.x.perMile,1)} earned per mile; wear uses ${h.x.runCpm-h.x.gasCpm>0?money(h.x.runCpm-h.x.gasCpm,2):'$0'} a mile${carCost()?' for your car':''}. Hours count time online, not just driving.`]);
   const Y=hmYear(),need=h.x.gap,rows=MONTHS.map((m,i)=>({m,...driveDays(Y,i,h.dow)}));
   const yrDays=rows.reduce((a,r)=>a+r.k,0),avgPocket=h.pocketDay*yrDays/12,all7=h.d===7;
@@ -1138,7 +1154,7 @@ function renderHard(c){
   $('hmMonNote').innerHTML=`Months aren't all 30 days: ${Y} has seven 31-day months and a 28-day February${Y%4===0?' (29 this year)':''}. `+(all7?`Driving every day, ${esc(money(h.amt))} a day is <b>${esc(money(h.amt*28))} in February and ${esc(money(h.amt*31))} in a 31-day month</b>, not ${esc(money(h.amt*30))} every month: ${yrDays} days in the year, not 360.`:`On your ${h.d} day${h.d>1?'s':''} a week, a month holds <b>${Math.min(...rows.map(r=>r.k))} to ${Math.max(...rows.map(r=>r.k))} driving days</b>, depending on how the weekdays fall.`)+` Holidays and days off aren't taken out, so plan for the ones you'll skip. "Your monthly need" is from What I need, after your other pay and VA; a tax refund isn't counted in it.`;
   const cell=v=>`<td class="n">${money(v)}</td>`;
   $('hmMon').tBodies[0].innerHTML=rows.map(r=>{const pk=h.pocketDay*r.k,diff=pk-avgPocket,gap=pk-need;
-    return `<tr><td>${r.m}</td><td class="n">${r.k} <span class="hint">of ${r.n}</span></td>${cell(h.dayG*r.k)}${cell((h.gasDay+h.wearDay)*r.k)}${cell(Math.max(0,h.taxDay)*r.k)}<td class="n"><b>${money(pk)}</b></td><td class="n">${Math.abs(diff)<0.5?'–':(diff>0?'+':'−')+money(Math.abs(diff))}</td><td class="${need<=0||gap>=0?'okc':'short'}">${need<=0?'Covered':gap>=0?`Covers it, ${money(gap)} over`:`Short ${money(-gap)}`}</td></tr>`}).join('');
+    return `<tr><td>${r.m}</td><td class="n">${r.k} <span class="hint">of ${r.n}</span></td>${cell(h.dayG*r.k)}${cell((h.gasDay+h.wearDay)*r.k)}${cell(Math.max(0,h.taxDay)*r.k)}<td class="n"><b>${money(pk)}</b></td><td class="n">${Math.abs(diff)<0.5?'–':(diff>0?'+':'−')+money(Math.abs(diff))}</td><td class="${need<=0||gap>=0?'okc':'short'}">${!h.x.monthly?'–':need<=0?'Covered':gap>=0?`Covers it, ${money(gap)} over`:`Short ${money(-gap)}`}</td></tr>`}).join('');
   $('hmMon').tFoot.innerHTML=`<tr class="total"><td>${Y}</td><td class="n">${yrDays}</td>${cell(h.dayG*yrDays)}${cell((h.gasDay+h.wearDay)*yrDays)}${cell(Math.max(0,h.taxDay)*yrDays)}<td class="n">${money(h.pocketDay*yrDays)}</td><td class="n">avg ${money(avgPocket)}</td><td>${need>0?`Need ${money(need)} a month`:''}</td></tr>`;
   const shortM=rows.filter(r=>need>0&&h.pocketDay*r.k<need);
   if(shortM.length&&shortM.length<12)w.splice(w.length-1,0,['warn',`<b>${shortM.map(r=>r.m).join(', ')}</b> come${shortM.length>1?'':'s'} up short of your monthly need even though the year as a whole ${h.cover>=1?'covers it':'gets close'}. Bank the extra from the long months so the short ones are covered.`]);
@@ -1169,7 +1185,7 @@ function renderWeeks(c){
     <span class="big">${money(q.week)}<small style="font-size:15px;font-weight:500"> a week</small></span>
     <dl><dt>A year (${x.wk} weeks)</dt><dd>${money(q.G)}</dd><dt>Miles a week</dt><dd>${Math.round(q.miWeek).toLocaleString()}</dd><dt>Gas and wear a year</dt><dd>${money(q.run)}</dd><dt>${q.tx>=0?'Tax a year (2027 rules)':'Back at filing (2027)'}</dt><dd>${money(Math.abs(q.tx))}</dd><dt>In your pocket, a week</dt><dd>${money(q.netWeek)}</dd></dl>
     <div class="meter" aria-hidden="true"><i class="${q.cover>=1?'ok':''}" style="width:${pct}%"></i></div>
-    <span style="font-size:14px">${q.cover>=1?'Covers everything in What I need':`Covers ${Math.round(q.cover*100)}% of what you need`}</span></button>`}).join('');
+    <span style="font-size:14px">${!x.monthly?'Add your bills in What I need to compare':q.cover>=1?'Covers everything in What I need':`Covers ${Math.round(q.cover*100)}% of what you need`}</span></button>`}).join('');
   $('paceNote').textContent=`Based on ${money(P.hr,1)} an hour (${H>=10&&!isSample()?'your logged hours':'set in What I need'}), ${money(x.perMile,1)} earned per mile and ${money(x.runCpm,1)} a mile for gas and wear. 2027 rules from the IRS release; head-of-household brackets and the 0–2 child Earned Income Credit use 2026 figures until the full 2027 tables are read in.`;
   $('realData').innerHTML=REAL.map(([t,src,u])=>`<li>${t} <a href="${u}">${esc(src)}</a></li>`).join('');
 }
@@ -1186,7 +1202,7 @@ let ro;
 function drawWeeks(weeks,order,col,paceWeek,needWeek,paceName){
   const svg=$('wChart'),W=svg.clientWidth||600,H=300,padL=48,padB=26,padT=14;
   const n=+$('wRange').value,list=weeks.slice(-n);
-  if(!list.length){svg.innerHTML='';return}
+  $('wEmpty').hidden=!!list.length;svg.style.display=list.length?'block':'none';if(!list.length){svg.innerHTML='';return}
   const max=Math.max(paceWeek,needWeek,...list.map(w=>w.earn))*1.08,bw=(W-padL-8)/list.length,y=v=>padT+(H-padT-padB)*(1-v/max);
   let g='';for(let i=0;i<=4;i++){const v=max/4*i;g+=`<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${padL-6}" y="${y(v)+4}" text-anchor="end">$${Math.round(v)}</text>`}
   list.forEach((w,i)=>{let base=0;const x=padL+i*bw+bw*0.15;
@@ -1266,10 +1282,9 @@ function applyYear(){const y=YEARS.includes(String(settings.year))?String(settin
 function render(){applyYear();renderScan();const c=compute();showWelcome();renderTop(c);renderTax(c);renderSit(c);renderLog();renderNeed(c);renderWeeks(c);renderHard(c);renderCar(c);lastC=c;renderGoal(c);renderHome(c)}
 
 /* ---------- storage ---------- */
-function showWelcome(){$('welcome').hidden=!!settings.welcomed||entries.length>0}
+function showWelcome(){$('demoBar').hidden=!isSample();$('rsWhat').textContent=`Deletes ${entries.length?`your ${entries.length} log ${entries.length===1?'entry':'entries'}, `:''}your answers and your odometer photos.`}
 $('taxYear').addEventListener('change',e=>{settings.year=e.target.value;const f=document.activeElement;if(f&&f!==e.target&&f.closest('#setupF,#sitF'))f.blur();applyYear();fillSetup();saveSettings()});
-$('wDone').addEventListener('click',()=>{settings.welcomed=true;saveSettings();showWelcome();scrollTo(0,0)});
-function setState(){showWelcome(); $('saveState').textContent=mode==='db'?'Saved to your Claude account':'Saved in this browser only'}
+function setState(){showWelcome();if(settings.setupV){if(obAuto&&ob.step<1&&$('ob').open)$('ob').close()}else if(!settings.demo&&!obSeen){obSeen=true;obOpen(true)} $('saveState').textContent=mode==='db'?'Saved to your Claude account':'Saved in this browser only'}
 /* Entries not confirmed by the account yet. Kept on this device and sent again on the next connection, so a dead zone never loses one. */
 const PEND='gigtax.pending';let pend=new Set();try{pend=new Set(JSON.parse(localStorage.getItem(PEND)||'[]'))}catch(e){}
 function setPend(id,on){on?pend.add(id):pend.delete(id);try{localStorage.setItem(PEND,JSON.stringify([...pend]))}catch(e){}}
@@ -1278,8 +1293,81 @@ function pushPending(){for(const id of [...pend]){const e=entries.find(x=>x.id==
 addEventListener('online',pushPending);
 async function putEntry(e){entries.push(e);setPend(e.id,true);saveLocal();render();if(col)try{await pushEntry(e)}catch(err){flash('Saved on this device. It will sync when you have a connection.')}}
 async function delEntry(id){const i=entries.findIndex(e=>e.id===id);if(i<0)return;lastDeleted=entries[i];entries.splice(i,1);setPend(id,false);saveLocal();render();$('undo').hidden=false;if(col)try{await col(id).delete()}catch(err){}}
-let setTimer;function saveSettings(){saveLocal();render();clearTimeout(setTimer);setTimer=setTimeout(async()=>{if(col)try{await col('settings').set({id:'settings',kind:'settings',...settings});$('sMsg').textContent='Saved.'}catch(e){$('sMsg').textContent='Saved here, not synced yet.'}else $('sMsg').textContent='Saved in this browser.'},700)}
+/* answers not confirmed by the account yet: kept on this device, and never overwritten by the account's older copy */
+const DIRTY='gigtax.dirty';let dirty=false,setTimer;try{dirty=!!localStorage.getItem(DIRTY)}catch(e){}
+function setDirty(v){dirty=v;try{v?localStorage.setItem(DIRTY,'1'):localStorage.removeItem(DIRTY)}catch(e){}}
+let setRev=0;async function pushSettings(){clearTimeout(setTimer);if(!col){$('sMsg').textContent='Saved in this browser.';return}const r=setRev;try{await col('settings').set({id:'settings',kind:'settings',...settings});if(r===setRev)setDirty(false);$('sMsg').textContent='Saved.'}catch(e){$('sMsg').textContent='Saved here, not synced yet.'}}
+function saveSettings(){setRev++;setDirty(true);saveLocal();render();clearTimeout(setTimer);setTimer=setTimeout(pushSettings,700)}
+addEventListener('visibilitychange',()=>{if(document.hidden&&dirty&&col)pushSettings()});addEventListener('online',()=>{if(dirty&&col)pushSettings()});
 function flash(t){for(const id of['tMsg','eMsg','gMsg','xMsg'])$(id).textContent=t}
+
+/* ---------- start over ---------- */
+let wiping=false,obAuto=false,obSeen=false;const ob={step:0,d:null};
+function clearLocal(at){entries=[];settings={...DEFAULT_SET,wiped:at};pend=new Set();shift={open:false,rev:at};setDirty(false);scDone=null;lastDeleted=null;$('undo').hidden=true;for(const k of [LS,PEND,SHK])try{localStorage.removeItem(k)}catch(e){}try{indexedDB.deleteDatabase('gigtax-photos')}catch(e){}saveLocal()}
+async function eraseAll(){const at=Date.now(),ids=entries.map(e=>e.id);wiping=true;clearTimeout(setTimer);$('rsMsg').textContent='Erasing…';
+  if(col){try{await col('settings').set({id:'settings',kind:'settings',...DEFAULT_SET,wiped:at});await col('shift').set({id:'shift',kind:'shift',open:false,rev:at});for(let i=0;i<ids.length;i+=10)await Promise.all(ids.slice(i,i+10).map(id=>col(id).delete()))}
+    catch(e){wiping=false;$('rsMsg').textContent='Some of it could not be erased from your account. Check your connection and tap Erase again.';return}}
+  clearLocal(at);wiping=false;fillSetup();fillApps();render();$('rsMsg').textContent='';$('rsC').hidden=true;location.hash='#home';obOpen(true)}
+$('rsAgain').addEventListener('click',()=>obOpen());
+$('rsAsk').addEventListener('click',()=>{$('rsQ').textContent=`${$('rsWhat').textContent} This covers ${mode==='db'?'this device and your Claude account':'this device'} and can't be undone. If you may need your miles for taxes, download your log first under Log, All entries.`;$('rsC').hidden=false;$('rsNo').focus()});
+$('rsNo').addEventListener('click',()=>{$('rsC').hidden=true;$('rsAsk').focus()});
+$('rsYes').addEventListener('click',eraseAll);
+$('demoGo').addEventListener('click',()=>obOpen());
+/* ---------- setup: one question a screen ---------- */
+const APPS=['Walmart Spark','Amazon Flex','DoorDash','Uber Eats','Instacart','Shipt','Roadie','Grubhub','Uber','Lyft'];
+const seg=(k,opts)=>`<div class="ob-seg" role="radiogroup">${opts.map(([v,l])=>`<label><input type="radio" name="ob_${k}" data-o="${k}" value="${v}"${String(ob.d[k])===String(v)?' checked':''}><span>${l}</span></label>`).join('')}</div>`;
+const fld=(k,l,h='',pre='',ph='0')=>`<label class="ob-f" for="ob_${k}"><span>${l}${h?`<small>${h}</small>`:''}</span><span class="${pre?'pre':''}">${pre?`<i aria-hidden="true">${pre}</i>`:''}<input type="number" min="0" step="any" inputmode="decimal" id="ob_${k}" data-o="${k}" value="${num(ob.d[k])||''}" placeholder="${ph}"></span></label>`;
+const obBills=()=>ob.d.bmode==='one'?num(ob.d.total):BILLS.reduce((a,[k])=>a+num(ob.d['b_'+k]),0);
+const OB=[
+ {t:'Make this app yours',p:'',b:()=>`<ul class="ob-l"><li>Seven quick questions. Skip anything you don't know.</li><li>You get your own daily number, your hours, and your tax.</li><li>Your answers stay private. They save to your own Claude account, or only on this device if that isn't available. Whoever shared this app can't see them.</li></ul>${ob.first?'<button type="button" class="link" id="obDemo">Look around with a sample driver first</button>':'<p class="hint">Your earlier answers are filled in. Your log stays as it is.</p>'}`,next:'Start'},
+ {t:'Which apps do you drive for?',p:'Tap all that apply.',b:()=>`<div class="ob-chips">${APPS.map(a=>`<label><input type="checkbox" data-app="${a}"${ob.d.apps.includes(a)?' checked':''}><span>${a}</span></label>`).join('')}</div><label class="ob-w" for="ob_oapp">Another one?<input type="text" id="ob_oapp" data-o="oapp" maxlength="60" value="${esc(ob.d.oapp)}" placeholder="Name of the app"></label>`},
+ {t:'Who is on your tax return?',p:'This sets your brackets and credits.',b:()=>seg('status',[['single','Single'],['mfj','Married, filing together'],['hoh','Single and supporting a child or parent'],['mfs','Married, filing separately']])+fld('kids','Children under 17','With a Social Security number')+fld('odc','Other people you support','Kids 17 and up, a parent')},
+ {t:'Do you get VA disability?',p:"It's tax-free, and it counts toward your bills.",b:()=>seg('vet',[['0','No'],['1','Yes']])+(ob.d.vet==='1'?`<label class="ob-f" for="ob_vaRating"><span>Your rating</span><select id="ob_vaRating" data-o="vaRating">${[10,20,30,40,50,60,70,80,90,100].map(r=>`<option value="${r}"${+ob.d.vaRating===r?' selected':''}>${r}%</option>`).join('')}</select></label>${+ob.d.vaRating>=30?`<label class="ob-c"><input type="checkbox" id="ob_vaSpouse" data-o="vaSpouse"${ob.d.vaSpouse?' checked':''}><span>My spouse is on my award</span></label>${fld('vaKids','Children under 18 on your award')}${fld('vaSchool','Children 18 to 23 in school')}`:''}<p class="ob-r" id="obVa" role="status"></p>`:'')},
+ {t:'What do you drive?',p:'Its MPG sets your gas cost. Not sure? Skip it and an average is used.',b:()=>`<div class="ob-g">${[['year','Year'],['make','Make'],['model','Model'],['row','Version']].map(([k,l])=>`<label for="ob_${k}">${l}<select id="ob_${k}" data-car="${k}"></select></label>`).join('')}</div>${fld('gas','Gas price a gallon','','$','2.95')}<p class="ob-r" id="obCar" role="status"></p>`},
+ {t:'How do you work?',p:"Best guess is fine. Once you log 10 hours, your real pay per hour takes over.",b:()=>`<p class="ob-q">Days a week on the apps</p>${seg('days',[1,2,3,4,5,6,7].map(n=>[n,n])).replace('ob-seg"','ob-seg ob-n"')}${fld('hourly','What the apps pay you an hour','Before gas','$','22')}<p class="ob-q">Do you${ob.d.status==='mfj'?' or your spouse':''} also have a paycheck job?</p>${seg('job',[['0','No'],['1','Yes']])}${ob.d.job==='1'?fld('w2','Your wages this year','Before tax','$')+(ob.d.status==='mfj'?fld('w2sp',"Your spouse's wages this year",'','$'):'')+fld('with','Federal tax taken out this year','On the last pay stub','$')+fld('otherPay','Take-home from those jobs, a month','','$'):''}`},
+ {t:'What does life cost a month?',p:'Leave business gas out. The app works that out from your miles.',b:()=>seg('bmode',[['one','I know my total'],['list','Go bill by bill']])+(ob.d.bmode==='one'?fld('total','All my bills, a month','Rent, car, insurance, food, phone, everything','$'):BILLS.map(([k,l])=>fld('b_'+k,l,'','$')).join(''))+fld('save','Saving or investing, a month','Zero is fine','$')+'<p class="ob-r" id="obSum" role="status"></p>'},
+ {t:'What do you want to make?',p:'',b:()=>{obNeed();const n=ob.need;return `<p class="ob-big" id="obNeed">${n.G?`<span>You need the apps to pay about</span><b>${money(n.day)} a day</b><span>${money(n.G)} a year, ${ob.d.days} day${ob.d.days==1?'':'s'} a week</span>`:num(ob.d.save)+obBills()?'<b>Your bills are covered</b><span>Your other pay already does it. Anything from the apps is extra.</span>':'<b>No bills added yet</b><span>You can add them any time under Goal, What I need.</span>'}</p>`+(n.G?seg('gmode',[['need','Just what I need'],['want','I want more']]):'')+(ob.d.gmode==='want'&&!num(ob.d.goal)&&(ob.d.goal=Math.ceil(n.G*1.2/1000)*1000||30000),ob.d.gmode==='want'||!n.G?fld('goal','My goal for a year','What the apps pay you','$',n.G?Math.ceil(n.G*1.2/1000)*1000:'30000'):'')},next:'Finish'}];
+function obDraft(){const S=SY(),known=!!settings.budget&&!settings.demo||!!settings.setupV,b=known?B():BLANK,c=C(),apps=known||entries.length?String(S.apps||'').split(',').map(a=>a.trim()).filter(a=>a&&a!=='Other'):[],sum=BILLS.reduce((a,[k])=>a+num(b[k]),0),onlyOther=sum>0&&num(b.other)===sum;
+  return {apps:apps.filter(a=>APPS.includes(a)),oapp:apps.filter(a=>!APPS.includes(a)).join(', '),status:S.status==='qss'?'mfj':S.status||'single',kids:S.kids,odc:S.odc,vet:+S.vaRating?'1':'0',vaRating:+S.vaRating||10,vaSpouse:!!S.vaSpouse,vaKids:S.vaKids,vaSchool:S.vaSchool,
+    year:c.year??'',make:c.make??'',model:c.model??'',row:c.row??'',gas:settings.car?c.gas:'',days:Math.min(7,Math.max(1,Math.round(num(b.days)||5))),hourly:known&&num(b.hourly)!==22?b.hourly:'',job:num(S.w2)+num(S.w2sp)+num(b.otherPay)>0?'1':'0',w2:S.w2,w2sp:S.w2sp,with:S.with,otherPay:b.otherPay,
+    bmode:sum&&!onlyOther?'list':'one',total:onlyOther?b.other:'',...Object.fromEntries(BILLS.map(([k])=>['b_'+k,b[k]])),save:num(b.retire)+num(b.invest),gmode:num(settings.goal?.amt)?'want':'need',goal:num(settings.goal?.amt)?Math.round(goalCalc(lastC).want.G):''}}
+/* turn the answers into settings; used for the live preview and for the final save */
+function obApply(){const d=ob.d,old=B(),keep=!!settings.budget&&!settings.demo,one=d.bmode==='one',bud={...(keep?old:BLANK)},v=k=>Math.max(0,num(d[k]));
+  for(const [k] of BILLS)bud[k]=one?0:v('b_'+k);if(one)bud.other=v('total');
+  if(v('save')!==num(old.retire)+num(old.invest)||!keep){bud.retire=v('save');bud.invest=0}if(!keep)bud.efMonths=0;
+  bud.days=+d.days;bud.hourly=v('hourly')||22;bud.otherPay=d.job==='1'?v('otherPay'):0;
+  const n={...settings,setupV:1,welcomed:true,demo:false,fresh:true,budget:bud};
+  n.apps=[...d.apps,...String(d.oapp).split(',').map(a=>a.trim()).filter(Boolean)].join(', ');n.apps=n.apps?n.apps+', Other':DEFAULT_SET.apps;
+  const vet=d.vet==='1',rating=vet?+d.vaRating:0,same=rating===+settings.vaRating;n.vaRating=rating;n.vaSpouse=vet&&!!d.vaSpouse;n.vaKids=vet?v('vaKids'):0;n.vaSchool=vet?v('vaSchool'):0;if(!same||!vet)n.vaAuto=true;if(n.vaAuto)n.vaDis=vaMonthly(n);
+  if(d.row!==''||settings.car||v('gas'))n.car={...C(),year:d.year,make:d.make,model:d.model,row:d.row,gas:v('gas')||CDEF.gas};
+  const tax={status:settings.status==='qss'&&d.status==='mfj'?'qss':d.status,kids:v('kids'),odc:v('odc')};if(d.job==='1')Object.assign(tax,{w2:v('w2'),w2sp:d.status==='mfj'?v('w2sp'):0,with:v('with')});
+  const was=settings;settings=n;for(const [k,x] of Object.entries(tax))setSY(k,x);if(d.job==='1')setSY('on',{...(SY().on||{}),job:true});else if(ob.hadJob){setSY('on',{...(SY().on||{}),job:false})}
+  const out=settings;settings=was;return out}
+function obNeed(){const was=settings,wasE=was.demo;settings=obApply();const g={...settings.goal};delete g.amt;delete g.dow;settings.goal=g;try{const q=goalCalc(compute());ob.need={G:Math.round(q.need.G),day:q.need.G/(q.W*q.n)}}finally{settings=was}}
+function obOpen(first){obAuto=!!first;ob.first=!entries.length&&!settings.budget;ob.step=0;ob.d=obDraft();ob.hadJob=ob.d.job==='1';ob.need={G:0,day:0};if(!$('ob').open)$('ob').showModal();obDraw()}
+function obDraw(){const q=OB[ob.step];$('obT').textContent=q.t;$('obP').textContent=q.p;$('obP').hidden=!q.p;$('obB').innerHTML=q.b();$('obNext').textContent=q.next||'Next';$('obBack').style.visibility=ob.step?'':'hidden';$('obBar').firstElementChild.style.width=ob.step/7*100+'%';$('obBar').setAttribute('aria-valuenow',ob.step);if(ob.step===4){obCars();loadVehicles().then(()=>{if(ob.step===4)obCars()})}obLive()}
+function obGo(n){ob.step=n;obDraw();$('obF').scrollTop=0;$('obT').focus({preventScroll:true})}
+function obCars(){const d=ob.d;if(!VD){$('obCar').textContent='Loading the car list…';return}const rs=rowsOf(),ys=[...new Set(rs.map(r=>r[0]))].sort((a,b)=>b-a),nm=(i,k)=>[...new Set(rs.filter(k).map(r=>r[i]))].map(x=>[x,(i===1?VD.makes:VD.models)[x]]).sort((a,b)=>a[1].localeCompare(b[1]));
+  opt($('ob_year'),[['','Year'],...ys.map(y=>[y,y])],d.year);opt($('ob_make'),[['','Make'],...(d.year?nm(1,r=>r[0]===+d.year):[])],d.make);opt($('ob_model'),[['','Model'],...(d.make!==''?nm(2,r=>r[0]===+d.year&&r[1]===+d.make):[])],d.model);
+  const vs=d.model!==''?rs.map((r,i)=>[i,r]).filter(([i,r])=>r[0]===+d.year&&r[1]===+d.make&&r[2]===+d.model).map(([i,r])=>[i,`${r[3]} ${r[5]==='E'?'MPGe':'MPG'} · ${rowDesc(r)}`]):[];opt($('ob_row'),vs.length?vs:[['','Version']],d.row);if(vs.length&&!vs.some(x=>String(x[0])===String(d.row)))d.row=vs[0][0];
+  const r=d.row!==''&&rs[+d.row];$('obCar').textContent=r?`${r[0]} ${VD.makes[r[1]]} ${VD.models[r[2]]}: ${r[3]} ${r[5]==='E'?'MPGe':'MPG'}`:''}
+function obLive(){const d=ob.d;if($('obVa')){const m=vaMonthly({vaRating:d.vaRating,vaSpouse:d.vaSpouse,vaKids:d.vaKids,vaSchool:d.vaSchool});$('obVa').textContent=`About ${money(m,1)} a month, tax-free`}if($('obSum')){const t=obBills()+num(d.save);$('obSum').textContent=t?`${money(t)} a month in all`:''}}
+$('obB').addEventListener('input',e=>{const t=e.target,d=ob.d;
+  if(t.dataset.app){d.apps=t.checked?[...d.apps,t.dataset.app]:d.apps.filter(a=>a!==t.dataset.app);return}
+  if(t.dataset.car){const o=['year','make','model','row'],i=o.indexOf(t.dataset.car);d[o[i]]=t.value;for(const k of o.slice(i+1))d[k]='';obCars();return}
+  const k=t.dataset.o;if(!k)return;const y=$('obF').scrollTop;d[k]=t.type==='checkbox'?t.checked:t.value;
+  if(k==='vet'&&d.vet==='1'&&!+settings.vaRating){d.vaSpouse=d.status==='mfj'||d.status==='mfs';d.vaKids=d.vaKids||d.kids}
+  if(t.type==='radio'||t.id==='ob_vaRating'){if(['vet','job','bmode','gmode'].includes(k)||t.id==='ob_vaRating'){obDraw();$('obF').scrollTop=y;(t.id?$(t.id):$('obB').querySelector(`[name="ob_${k}"]:checked`))?.focus({preventScroll:true})}}
+  obLive()});
+$('obB').addEventListener('click',e=>{if(e.target.id!=='obDemo')return;settings.demo=true;$('ob').close();saveSettings()});
+$('obF').addEventListener('submit',e=>{e.preventDefault();$('obNext').click()});
+$('obNext').addEventListener('click',()=>{if(ob.step<7)return obGo(ob.step+1);obDone()});
+$('obBack').addEventListener('click',()=>ob.step&&obGo(ob.step-1));
+function obDone(){settings=obApply();const d=ob.d,g={...(settings.goal||{})};delete g.dow;const amt=num(d.goal);if((d.gmode==='want'||!ob.need.G)&&amt>0){g.amt=amt;g.unit='year';g.mode='gross';settings.pace='goal'}else if(d.gmode==='need'||!ob.need.G){g.amt=null;settings.pace='goal'}settings.goal=g;gMax=0;$('ob').close();fillSetup();fillApps();location.hash='#home';saveSettings();scrollTo(0,0)}
+/* finish later keeps what was typed so far */
+$('obSkip').addEventListener('click',()=>{if(ob.step)obDone();else obLater()});
+function obLater(){settings.setupV=1;settings.demo=false;if(!settings.budget)settings.fresh=true;$('ob').close();saveSettings()}
+$('ob').addEventListener('cancel',e=>{e.preventDefault();$('obSkip').click()});
 
 async function connect(){
   try{
@@ -1293,10 +1381,13 @@ async function connect(){
       clearTimeout(timer);
       const docs=snap.docs.map(d=>d.data());
       const remote=docs.filter(d=>d.kind!=='settings'&&d.t);
-      const set=docs.find(d=>d.kind==='settings');mergeShift(docs.find(d=>d.kind==='shift'),snap.metadata?.fromCache);
+      const set=docs.find(d=>d.kind==='settings');
+      if(set?.wiped&&set.wiped!==settings.wiped&&!wiping)clearLocal(set.wiped);
+     mergeShift(docs.find(d=>d.kind==='shift'),snap.metadata?.fromCache);
       if(first&&!snap.metadata?.fromCache&&!remote.length&&entries.length){for(const e of entries){setPend(e.id,true);pushEntry(e).catch(()=>{})}}
       else if(remote.length||!snap.metadata?.fromCache){const have=new Set(remote.map(d=>d.id));entries=[...remote.map(d=>({...d})),...entries.filter(e=>pend.has(e.id)&&!have.has(e.id))];if(first)pushPending()}
-      if(set){const {id:_,kind:__,...rest}=set;settings={...DEFAULT_SET,...rest};fillSetup()}
+      if(set&&dirty&&set.wiped===settings.wiped){if(first&&!snap.metadata?.fromCache)pushSettings()}
+      else if(set){const {id:_,kind:__,...rest}=set;settings={...DEFAULT_SET,...rest};fillSetup()}
       else if(first&&!snap.metadata?.fromCache&&localStorage.getItem(LS))col('settings').set({id:'settings',kind:'settings',...settings}).catch(()=>{});
       first=false;mode='db';setState();saveLocal();fillApps();render();
     },err=>{clearTimeout(timer);mode='local';setState()});
@@ -1487,7 +1578,7 @@ function renderSit(c){const S=SY(),T=taxS(),J=S.status==='mfj',R=c.R,bal=R.fed-c
   for(const t of TL){const d=$('t_'+t[0]),on=onT(S,t),b=d.querySelector('b');d.classList.toggle('on',on);if(t[2])d.querySelector('.si-g').hidden=!on;let m='';
     if(on&&(!t[3]||J)&&(!t[2]||t[2].some(f=>num(S[f[0]])))){const v=R.fed-compute(taxS(S,t[0]),g).R.fed;m=v<=-1?`saves ${money(-v)}`:v>=1?`adds ${money(v)}`:'no change'}b.textContent=m}
   $('siLbl').textContent=(sm?'Sample driver · ':'')+(bal>=0?`You owe for ${YEAR}`:`Your refund for ${YEAR}`);$('siBig').textContent=money(Math.abs(bal));
-  $('siSub').textContent=sm?'This uses a sample week of driving. Log your own trips and pay to see yours.':`From ${money(c.gross)} earned and ${g.miles.toLocaleString('en-US',{maximumFractionDigits:0})} business miles in your log.`;
+  $('siSub').textContent=sm?'These are a sample driver\'s numbers.':!c.gross&&!g.miles?'Your log is empty, so this only counts what you type below. It grows with every shift you log.':`From ${money(c.gross)} earned and ${g.miles.toLocaleString('en-US',{maximumFractionDigits:0})} business miles in your log.`;
   const L=[['Self-employment tax','Social Security and Medicare, on profit after miles and costs',R.se+R.addl],['Income tax',`After your ${R.useItm?'itemized':'standard'} deduction${R.tipsDed?', tips':''} and the 20% business deduction`,R.inc],['Investment tax','',R.niit],['Early withdrawal penalty','10%',R.pen],['Marketplace credit to pay back','More was paid in advance than you qualify for',Math.max(0,-R.ptcNet)],
     ['Child tax credit','',-(R.ctcN+R.actc)],['Earned income credit','',-R.eic],['Child care credit','',-R.care],['College credits','',-(R.edu+R.aotcR)],["Saver's credit",'',-R.saver],['Marketplace health credit','',-Math.max(0,R.ptcNet)],['Tax withheld','',-num(T.with)],['Estimated payments','',-num(T.est)]];
   $('siL').tBodies[0].innerHTML=L.filter(r=>Math.abs(r[2])>=.5).map(r=>`<tr><td>${esc(r[0])}${r[1]?`<br><span class="hint">${esc(r[1])}</span>`:''}</td><td class="n">${r[2]<0?'−':'+'}${esc(money(Math.abs(r[2])))}</td></tr>`).join('')+`<tr class="total"><td>${bal>=0?'You owe':'Refund'}</td><td class="n">${esc(money(Math.abs(bal)))}</td></tr>`;
@@ -1558,7 +1649,7 @@ $('fmAdd').addEventListener('click',()=>{const who=$('fmWho')?.value||'',v=[];
   setSY('on',on);if(v.some(x=>x[0]==='aotc')&&!num(SY().aotcN))setSY('aotcN',1);setSY('docs',[...(SY().docs||[]),{id:uid(),f:fm.F,v,sg:fm.sg}]);const F=fm.F;saveSettings();fillSit();$('fmD').close();$('fmMsg').textContent=`${F} added.`});
 $('siDocs').addEventListener('click',e=>{const id=e.target.dataset?.doc;if(!id)return;const d=(SY().docs||[]).find(x=>x.id===id);if(!d)return;for(const [k,n] of d.v)bump(k,-n);setSY('docs',SY().docs.filter(x=>x.id!==id));saveSettings();fillSit();$('fmMsg').textContent=`${d.f} removed.`});
 
-loadLocal();buildSit();fillSetup();fillApps();catUI();route();render();setState();connect();if(settings.car?.row!=null&&settings.car.row!==''||location.hash==='#car')loadVehicles();
+loadLocal();buildSit();fillSetup();fillApps();catUI();route();render();connect();if(settings.car?.row!=null&&settings.car.row!==''||location.hash==='#car')loadVehicles();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#v-add input,#v-add textarea,#v-add select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
