@@ -163,6 +163,13 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
 #crCv{display:block;width:100%;height:210px;cursor:pointer}.cr-tx{font:600 13px Inter,sans-serif;fill:var(--mute)}#crTry .key{margin-top:10px}
 .cr-t{text-align:end}.cr-t b{display:block;font:700 18px "Plus Jakarta Sans",Inter,sans-serif;font-variant-numeric:tabular-nums}.cr-t small{white-space:normal;max-width:9em}
 @media(max-width:600px){.cr-l li{grid-template-columns:minmax(0,1fr) auto}.cr-l .wo-a{grid-column:1/-1;justify-content:start}}
+.ah-seg{margin:0 0 16px}.ah-seg[hidden],.ah-z[hidden]{display:none}.ah-seg [aria-pressed=true]{background:var(--go);color:#fff;border-color:var(--go)}
+.ah-z{list-style:none;margin:16px 0 8px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.ah-z li{background:var(--panel);border-radius:10px;padding:10px;display:grid;align-content:start;gap:2px;font-size:14px;line-height:1.3}.ah-z b{font-size:15px}.ah-z span{color:var(--mute)}.ah-z em{font-style:normal;font-weight:700;margin-top:4px}.ah-z [aria-current]{background:var(--go);color:#fff}.ah-z [aria-current] span{color:#fff}
+.ah-m{list-style:none;margin:0;padding:0}.ah-m li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.ah-m small{display:block;color:var(--mute);font-size:14px;line-height:1.35}.ah-m strong{color:var(--ink)}
+.qa{margin:0 0 12px}.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:flex-end}.qa summary::-webkit-details-marker{display:none}.qa summary span{background:var(--band);border-radius:20px 6px 20px 20px;padding:14px 18px;font-size:18px;line-height:1.4;font-weight:600;max-width:34em;min-height:48px}.qa:not([open]) summary{justify-content:flex-start}.qa:not([open]) summary span{border-radius:20px;background:var(--panel)}
+.qa-a{max-width:66ch;padding:14px 2px 18px;font-size:17px;line-height:1.55}.qa-b{font-weight:700;font-size:20px;line-height:1.45;margin:0 0 12px}.qa-a h4{font:700 21px/1.25 "Plus Jakarta Sans",Inter,sans-serif;margin:20px 0 8px}.qa-a ul{margin:0;padding-inline-start:1.2em}.qa-a li{margin-bottom:8px}
+.h-best{display:grid;gap:4px;padding:18px;border-radius:18px;background:var(--panel);color:var(--ink);text-decoration:none}.h-best[hidden]{display:none}.h-best b{font:700 20px/1.25 "Plus Jakarta Sans",Inter,sans-serif}.h-best span:last-child{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){.ah-z{grid-template-columns:1fr 1fr}.h-best{order:3}}
 /* home */
 .home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.home .scan{grid-column:1}.h-tax{grid-column:2;grid-row:1/3}.home .readout .big{font-size:clamp(48px,7vw,76px)}
 .h-goal{display:grid;gap:8px;background:var(--panel);border-radius:20px;padding:18px;text-decoration:none}.hg-n b{font:700 32px/1 "Plus Jakarta Sans",Inter,sans-serif}.h-goal .meter{background:var(--line);height:14px;border-radius:999px;display:block}.h-goal .meter i{border-radius:999px}#hgSub{text-decoration:underline;text-underline-offset:3px;font-size:15px}
@@ -273,8 +280,25 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
       <a href="#sit" class="ro-a">See why, and answer for your situation</a>
     </div>
     <details class="more"><summary>The numbers behind it</summary><div class="strips" id="strips"></div></details></div>
+  <a class="h-best" href="#ahead" id="hBest" hidden></a>
   <a class="h-goal" href="#goal" aria-label="Your weekly goal: open the goal screen"><span class="hint" id="hgLbl">This week</span><span class="hg-n"><b id="hgBig">$0</b> <span id="hgOf"></span></span><span class="meter" aria-hidden="true"><i id="hgBar"></i></span><span id="hgSub"></span></a>
 </div>
+</section>
+
+<section id="v-ahead" hidden>
+  <h2>Ways to get ahead</h2>
+  <p class="se-lead" id="ahLead"></p>
+  <div class="row ah-seg" id="ahSeg" role="group" aria-label="Figure this on"><button type="button" data-ab="log">My log so far</button><button type="button" data-ab="goal">A year at my goal</button></div>
+  <div class="cols se">
+    <div>
+      <div class="readout"><span class="lbl" id="ahLbl"></span><span class="big" id="ahBig"></span><span id="ahSub"></span></div>
+      <ol class="ah-z" id="ahZ" aria-label="Earned income credit zones"></ol><p id="ahZt"></p>
+    </div>
+    <div><h3 style="margin-top:0">Moves for any driver, biggest first</h3><ol class="ah-m" id="ahM"></ol><h3 id="ahIh">Only if it's true for you</h3><ol class="ah-m" id="ahI"></ol><p class="hint" id="ahN"></p></div>
+  </div>
+  <h3>Straight answers, with your numbers</h3>
+  <div id="ahQ"></div>
+  <p class="hint">Every amount is worked out from your answers and log, for federal tax. Sources: <a href="https://www.irs.gov/publications/p596">IRS Publication 596, earned income credit</a>; <a href="https://www.irs.gov/instructions/i1040sc">IRS Schedule C instructions</a>.</p>
 </section>
 
 <section id="v-goal" hidden>
@@ -1138,7 +1162,7 @@ function needCalc(c){
   return {parts,otherPay,va,b,n,bills,essentials,efGap,efMonthly,saving,monthly,gap,G,P,perMile,runCpm,gasCpm,real,wk,days,hours:G/wk/Math.max(1,n('hourly'))}}
 /* ---------- credits ---------- */
 /* the year the credits are figured on: the log once there is pay in it, otherwise a year at the goal */
-function crBase(c){const plan=!c.gross&&!(c.R.wg>0),s=c.s;if(!plan)return {plan,s,x:c.x,p:c.profit};const g=goalCalc(c);return {plan,s,x:{...c.x,tips:0},p:Math.max(0,g.G-g.want.mi*.76)}}
+function crBase(c,force){const plan=force||!c.gross&&!(c.R.wg>0),s=c.s;if(!plan)return {plan,s,x:c.x,p:c.profit};const g=goalCalc(c);return {plan,s,x:{...c.x,tips:0},p:Math.max(0,g.G-g.want.mi*.76)}}
 const crTax=(b,p,o)=>tax(o?{...b.s,...o}:b.s,{...b.x,profit:p,tips:Math.min(b.x.tips,pos(p))},TY(),true);
 const kidCr=(b,p)=>{const r=crTax(b,p,{odc:0,ekOld:Math.max(cnt(b.s.ekOld),0)});return r.ctcN+r.actc};
 function renderKids(c){const k=cnt(c.s.kids),el=$('roCr');el.hidden=!k;if(!k)return;const b=crBase(c),r=crTax(b,b.p),v=kidCr(b,b.p)+r.eic;
@@ -1199,6 +1223,80 @@ new ResizeObserver(()=>{if(lastC&&!$('v-cr').hidden)renderCr(lastC)}).observe($(
 /* "Add" goes straight to that question in Refund or owe, switched on */
 document.addEventListener('click',e=>{const a=e.target.closest('[data-top]');if(!a)return;e.preventDefault();const id=a.dataset.top;location.hash='#sit';route();const d=$(id),x=d.querySelector('[data-t]');if(x&&!x.checked)x.click();setTimeout(()=>{const n=$(id),f=id==='siMe'?$('q_kids')||n:n.querySelector('.si-g input,.si-g select')||n;n.scrollIntoView({block:'center'});f.focus?.({preventScroll:true})},60)});
 
+/* ---------- ways to get ahead ---------- */
+let ahMode=null;
+const ahWhich=c=>!c.gross?'goal':ahMode||(today()<YEAR+'-10-01'?'goal':'log');
+/* where this driver sits: which part of the earned income credit, and what the next $100 does */
+function ahCalc(c){const b=crBase(c,ahWhich(c)==='goal'),p=Math.max(0,b.p),Y=TY(),s=b.s,J=s.status==='mfj',R=crTax(b,p),E=Y.eic[R.ek],start=J?E[5]:E[4],earned=R.wg+R.spP+p-R.half;
+  const age=v=>v==null||v===''||v==='25'||v==='50',elig=!s.itin&&s.status!=='mfs'&&!s.dep&&(R.ek>0||age(s.age)||J&&age(s.spAge));
+  const zone=!elig?'none':R.eic<1&&earned>start?'past':earned<E[0]?'up':Math.max(earned,R.agi)<=start?'flat':'down';
+  const d=(q,o)=>{const r=crTax(b,q,o),tot=R.fed-r.fed,se=R.se+R.addl-r.se-r.addl,eic=r.eic-R.eic;return {tot,se,eic,rest:tot-se-eic}};
+  const cut=p>=100?d(p-100):null,more=-d(p+100).tot;return {b,p,Y,s,J,R,E,start,earned,elig,zone,d,cut,more,keep:100-more}}
+const ahDue=()=>({dec:YEAR+'-12-31',apr:YR1()+'-04-15'}),ahLeft=x=>Math.round((new Date(x+'T12:00')-new Date(today()+'T12:00'))/864e5);
+function ahMoves(c,A){const {b,p,s,R,d}=A,no=settings.woNo||[],L=[],T=today(),D=ahDue(),std=c.used!=='actual';
+  const add=(n,h,v,when,to,btn,extra)=>{if(when==='dec'&&T>D.dec||when==='apr'&&T>D.apr)return;L.push({n,h,v,when,to,btn,extra})};
+  const cost=(x,o)=>p>x?d(p-x,o).tot:0,kids=cnt(s.kids);
+  if(A.keep>100)L.push({n:'Drive a little more',h:'Shown for the next $100 of profit, credits included',v:A.keep,when:'',to:'#goal',btn:'Goal'});
+  if(std)add('Log miles you missed','Shown for 500 miles. Check your app history and map timeline',cost(500*RATE(D.dec)),'',"#add",'Add');
+  if(s.status==='single'&&(kids||cnt(s.odc)))add('File as head of household','If you\'re unmarried and pay over half the cost of a home for a child or parent',d(p,{status:'hoh'}).tot,'',['siMe'],'Check','if');
+  if(!c.g.other)add('Write off your phone','Shown for half of an $80 plan, all year',cost(480),'','#off','Add');
+  add('Buy work gear you already need','Shown for $200 of bags, mounts or a cart',cost(200),'dec','#off','Add','spent');
+  if(!n0(s.home))add('Count a home office','Only a space used just for this work. Shown for 100 square feet',cost(500),'',['t_office'],'Add','if');
+  if(!n0(s.ira))add('Put money in a traditional IRA','Shown for $1,000, and the $1,000 is still yours',d(p,{ira:1000,ret:n0(s.ret)+1000}).tot,'apr',['t_ira'],'Add');
+  if(!n0(s.hsa))add('Put money in an HSA','If your health plan allows one. Shown for $1,000, still yours',d(p,{hsa:1000}).tot,'apr',['t_hsa'],'Add','if');
+  if(!b.x.tips&&s.tips&&p>1000)add('Split out your tips','Shown for $1,000 of customer tips you logged as pay',R.fed-tax(b.s,{...b.x,profit:p,tips:1000},TY(),true).fed,'','#log','Open');
+  if(!n0(s.char))add('Count cash gifts','Shown for $300 to a charity or church',d(p,{char:300}).tot,'dec',['t_give'],'Add','spent');
+  for(const [k,to,n,,f] of CRL){if(!f||no.includes('cr_'+k)||k==='ret'||{odc:cnt(s.odc),care:n0(s.care),school:n0(s.aotc)+n0(s.llc),kid17:cnt(s.ekOld)}[k]||k==='care'&&!kids)continue;
+    add(({odc:'Claim a parent or relative you support',care:'Claim child care',school:'Claim college or job classes',kid17:'Claim an older child at home'})[k],({odc:'Someone you pay most of the living costs for',care:`Shown for ${money(f(s).care)} you paid so you could work`,school:"Shown for $4,000 you paid in a degree's first four years",kid17:'17 or 18, a full-time student under 24, or disabled'})[k],d(p,f(s)).tot,'',[to],'Add','if')}
+  return L.sort((x,y)=>y.v-x.v)}
+const ahTo=(m,cls)=>Array.isArray(m.to)?`<a class="${cls}" href="#sit" data-top="${m.to[0]}" aria-label="${m.btn}: ${esc(m.n)}">${m.btn}</a>`:`<a class="${cls}" href="${m.to}" aria-label="${m.btn}: ${esc(m.n)}">${m.btn}</a>`;
+function renderBest(c){const el=$('hBest'),m=ahMoves(c,ahCalc(c)).find(m=>m.v>=1&&m.extra!=='if');el.hidden=!m;if(m)el.innerHTML=`<span class="hint">${isSample()?'Sample driver · ':''}Your best next move</span><b>${esc(m.n)}</b><span>Worth about ${money(m.v)}. See every way to get ahead</span>`}
+function renderAhead(c){const A=ahCalc(c),{p,Y,J,R,E,start,zone,cut,keep,d,b}=A,D=ahDue(),mode=ahWhich(c),sm=isSample(),M=ahMoves(c,A),good=M.filter(m=>m.v>=1),flat=M.filter(m=>m.v<1),L=ahLeft(D.dec),La=ahLeft(D.apr);
+  const c100=v=>money(Math.round(v)),kidsN=R.ek===3?'3 or more children':R.ek===2?'2 children':R.ek===1?'1 child':'no children',rate=Math.round(E[3]*100),up=Math.round(E[1]*100);
+  $('ahSeg').hidden=!c.gross;for(const x of $('ahSeg').children)x.setAttribute('aria-pressed',x.dataset.ab===mode);
+  $('ahLead').textContent=`Same work, more money kept. This is figured on ${money(p)} of profit after miles and costs${mode==='goal'?', a year at your goal':`, your ${YEAR} log so far`}.`;
+  $('ahLbl').textContent=(sm?'Sample driver · ':'')+'The next $100 you write off gets you back';$('ahBig').textContent=cut?c100(Math.max(0,cut.tot)):'$0';
+  $('ahSub').textContent=!cut?'Once you have profit, this shows what each write-off is worth.':cut.tot<.5?`Not a gain yet. The next $100 of profit is worth more: you'd end up ${c100(keep)} ahead.`:`And from the next $100 of profit, you keep ${c100(keep)} after federal tax and credits.`;
+  const Z=[['up','Growing',`under ${money(E[0])}`],['flat','Full credit',`${money(E[0])} to ${money(start)}`],['down','Shrinking',`above ${money(start)}`],['past','Gone','higher incomes']];
+  $('ahZ').hidden=zone==='none';$('ahZ').innerHTML=Z.map(([k,n,r])=>`<li${k===zone?' aria-current="true"':''}><b>${n}</b><span>${r}</span>${k===zone?'<em>You are here</em>':''}</li>`).join('');
+  $('ahZt').textContent={none:'You can\'t get the earned income credit with your current answers, so write-offs work on tax alone.',up:`With ${kidsN}, your earned income credit is still growing. Every extra $1 you earn adds about ${up} cents of credit.`,flat:`You're getting the full ${money(E[2])} earned income credit for ${kidsN}.`,down:`Your earned income credit is ${money(R.eic)} of a possible ${money(E[2])}. It shrinks about ${rate} cents for each extra $1 of income.`,past:'Your income is past the earned income credit. Write-offs still lower your other taxes.'}[zone];
+  const chip=m=>m.when==='dec'?`by Dec 31, ${L===0?'today':L===1?'1 day left':L+' days left'}`:m.when==='apr'?'by April 15':'';
+  const rows=x=>x.map(m=>`<li><div><b>${esc(m.n)}</b><small>${esc(m.h)}${chip(m)?`. <strong>${esc(chip(m)[0].toUpperCase()+chip(m).slice(1))}</strong>`:''}</small></div><span class="cr-t"><small>${m.extra==='spent'?'gets back':'worth'}</small><b>${money(m.v)}</b></span>${ahTo(m,'btn')}</li>`).join(''),ifs=good.filter(m=>m.extra==='if');$('ahIh').hidden=$('ahI').hidden=!ifs.length;$('ahI').innerHTML=rows(ifs);
+  $('ahM').innerHTML=rows(good.filter(m=>m.extra!=='if'))||`<li><div><b>Log your shifts and miles</b><small>Your profit drives everything here</small></div><span></span><a class="btn" href="#add">Add</a></li>`;
+  $('ahN').textContent=(good.length?'These overlap, so don\'t add them together.':'')+(flat.length?` At this income, these would not raise your refund: ${flat.map(m=>m.n[0].toLowerCase()+m.n.slice(1)).join(', ')}.${flat.some(m=>m.to==='#off'||m.to==='#add')?' Log your miles and real costs anyway: the IRS requires them, and they pay off as you earn more.':''}`:'');
+  /* questions: [question, straight answer, lead-in, [[step title, [[bold, text]]]]] */
+  const Q=[],pc=v=>Math.round(v)+(Math.round(v)===1?' cent':' cents');
+  if(cut){const se=Math.round(cut.se),ei=Math.round(cut.eic),tot=Math.round(cut.tot),rest=tot-se-ei,st=[];
+    st.push(['Self-employment tax goes down',[['The rule:','you pay 15.3% on 92.35% of your profit.'],['For you:',`$100 less profit means about ${money(se)} less tax.`]]]);
+    if(A.elig&&zone!=='past')st.push([zone==='down'?'Your earned income credit goes up':zone==='up'?'Your earned income credit goes down':'Your earned income credit stays the same',zone==='down'?[['The slope:',`above ${money(start)} of income, the credit shrinks about ${rate} cents per dollar. Lower profit gives that back.`],['For you:',`$100 less profit brings back about ${money(ei)} of credit.`]]:zone==='up'?[['The slope:',`below ${money(E[0])}, the credit grows with every dollar you earn, about ${up} cents each. Lower profit takes some away.`],['For you:',`$100 less profit costs about ${money(-ei)} of credit.`]]:[['The flat part:',`from ${money(E[0])} to ${money(start)} you get the full ${money(E[2])}, so a small change does nothing.`]]]);
+    if(Math.abs(rest)>=1)st.push(['Income tax and the child tax credit move too',[['For you:',rest>0?`another ${money(rest)} back.`:`about ${money(-rest)} less, because the refundable child tax credit also grows with what you earn.`]]]);
+    st.push(['What it adds up to',tot>=1?[['Back in your pocket:',`about ${money(tot)} for each $100 of real costs.`],['The catch:',`you still spent the other ${money(100-tot)}. Only buy what the work needs.`]]:[['Right now:','write-offs don\'t raise your refund.'],['Still report them:','the IRS wants all your real costs, and your miles prove your profit.'],['Better move:',`earn more. The next $100 of profit leaves you ${c100(keep)} ahead.`]]]);
+    Q.push(['Do write-offs really get me more money back?',tot>=1?(zone==='down'?'Yes. At your income, real business costs pay you twice: less self-employment tax and a bigger earned income credit.':`Yes. At your income, each $100 of real business costs gets you about ${money(tot)} back.`):'Not at your income yet. Right now your credits grow when you earn more, so more profit helps you more than more write-offs.','Here is why:',st])}
+  {const p5=p+5000,k5=5000+d(p5).tot;Q.push(['Should I stop driving so I don\'t lose my credits?',`No. If you make $5,000 more profit, you end up about ${money(k5)} ahead, even after federal tax and smaller credits.`,'Credits fade slowly:',[
+    ['It is a slope, not a cliff',[['The credit shrinks a little at a time:',`about ${rate} cents for each extra dollar, never the whole thing at once.`],['For you:',`the next $100 of profit leaves you with ${c100(keep)}.`]]],
+    ['Your best number is your own goal',[['Biggest credit is not biggest income:','you keep more money at a higher profit, even when the credit is smaller.'],['Know your floor:','What I need, under Goal, shows what your bills take.']]]]])}
+  {const v=d(p,{ira:1000,ret:n0(A.s.ret)+1000}),w=v.tot;Q.push(['Can saving for retirement raise my refund?',w>=1?`Yes. $1,000 in a traditional IRA would add about ${money(w)} to your refund, and the $1,000 is still yours.`:'Not at this income. An IRA lowers income tax, and yours is already zero.',w>=1?'Here is where it comes from:':'It can still be worth doing:',[
+    ['It works on income tax, not self-employment tax',[['Different from a work cost:','an IRA doesn\'t lower your self-employment tax.'],v.eic>=1?['Bonus for you:',`it also adds about ${money(v.eic)} of earned income credit.`]:['The credit:','it doesn\'t raise an earned income credit that is based on your earnings alone.']]],
+    w>=1?['You have extra time',[['Deadline:',`April 15, ${YR1()}, for ${YEAR}.`],['Only if you can leave it there:','taking it out early usually costs tax plus 10%.']]]:['Look at a Roth IRA instead',[['Why:','you skip a deduction worth nothing today, and take the money out tax-free in retirement.']]]]])}
+  if(c.used!=='actual'){const r=RATE(D.dec),v=p>100*r?d(p-100*r).tot:0,yr=p>2600*r?d(p-2600*r).tot:0;Q.push(['Is it worth logging every mile?',v>=1?`Yes. Every 100 miles you log is worth about ${money(v)} to you.`:'Yes, even though it doesn\'t raise your refund at this income. Your log is what proves your profit.','Small drives add up:',[
+    ['The miles people forget',[['Between orders:','driving to a busier area, to the store, and back to a hot spot while you work.'],['Not commuting:','the drive from home to your first stop usually doesn\'t count.']]],
+    ...(yr>=1?[['What forgetting costs',[['10 missed miles a day:',`5 days a week is 2,600 miles a year, about ${money(yr)} gone.`]]]]:[]),
+    ['Already missed some?',[['Rebuild them now:','use your app trip history and map timeline while you still have them. Note the date, miles and reason for each trip.']]]]])}
+  if(R.eic+R.actc>=1)Q.push(['How can I get money back if I owe nothing?',`Some credits are paid out in cash. Yours come to about ${money(R.eic+R.actc)}.`,'Two kinds of credits:',[
+    ['Paid even if your tax is zero',[...(R.eic>=1?[['Earned income credit:',`${money(R.eic)} for you.`]]:[]),...(R.actc>=1?[['Refundable child tax credit:',`${money(R.actc)} for you.`]]:[])]],
+    ['They pay your self-employment tax first',[['Your self-employment tax:',`${money(R.se)}. Credits cover it before anything is sent to you.`],['You must file:','nobody sends this money unless you file a return.']]]]]);
+  if(T0ok(c)){const est=Math.max(0,c.req-c.paid),nx=due().find(x=>x[1]>=today());Q.push([`What can I still do for ${YEAR}?`,L>=0?`Plenty. You have ${L===0?'until tonight':L===1?'1 day':L+' days'} for spending moves, and until April 15 for savings moves.`:`You still have ${La} days for savings moves, until April 15.`,'By deadline:',[
+    ...(L>=0?[['By December 31',[['Buy gear you already need:','bags, mounts and a cart count for the year you pay for them.'],['Pay for spring classes:','tuition for a term that starts by March can count this year.'],['Read your odometer:','a Dec 31 photo closes out your year.']]]]:[]),
+    ...(nx&&est>0?[[`By ${fmtDate(nx[1])}`,[['Quarterly estimate:',`${money(est)} keeps you clear of the underpayment penalty.`]]]]:[]),
+    [`By April 15, ${YR1()}`,[['IRA and HSA:','money you put in by then can still count for '+YEAR+'.'],['Missing costs and miles:','add any you can back up before you file.']]]]])}
+  Q.push(['Can I skip write-offs, or add some, to get a bigger credit?','No. Report all your real pay and all your real costs, even when a cost lowers your credit.','The line is simple:',[
+    ['What gets people in trouble',[['Made-up costs or income:','a careless wrong claim can block these credits for two years, and fraud for ten.'],['Leaving costs out:','your profit has to be your real profit.']]],
+    ['What is completely fine',[['Your choices:','miles or actual car costs, when you buy gear you need, saving in an IRA, and the right filing status.'],['Keep proof:','receipts, your mileage log, and school or doctor records for your children.']]]]]);
+  const open=new Set([...$('ahQ').querySelectorAll('details[open]')].map(x=>x.dataset.q)),first=!$('ahQ').children.length;
+  $('ahQ').innerHTML=Q.map(([q,a,l,st],i)=>`<details class="qa" data-q="${esc(q)}"${(first?i===0:open.has(q))?' open':''}><summary><span>${esc(q)}</span></summary><div class="qa-a"><p class="qa-b">${esc(a)}</p><p>${esc(l)}</p>${st.map(([t,bs],n)=>`<h4>${n+1}. ${esc(t)}</h4><ul>${bs.map(([k,v])=>`<li><b>${esc(k)}</b> ${esc(v)}</li>`).join('')}</ul>`).join('')}</div></details>`).join('')}
+const T0ok=()=>today()>=YEAR+'-01-01'&&today()<=YR1()+'-04-15';
+$('ahSeg').addEventListener('click',e=>{const t=e.target.closest('[data-ab]');if(t){ahMode=t.dataset.ab;renderAhead(lastC);renderBest(lastC)}});
+
 /* ---------- write-offs ---------- */
 /* key, hint while empty, line on the return, usually monthly */
 const WO={car:[['mi','Log every trip. This is the big one','Schedule C line 9'],['park','Tolls, garages and meters while working','Schedule C line 9'],['loan','The work share, on top of your miles','Schedule C lines 16b and 23']],
@@ -1212,7 +1310,7 @@ function renderOff(c){const plan=!c.gross,g=plan?goalCalc(c):null,gross=plan?g.G
   const w=v=>gross>0?Math.min(100,Math.max(0,v)/Math.max(gross,car+you)*100):0;
   $('ofLine').innerHTML=[[car,1],[you,2],[profit,4]].map(([v,n])=>w(v)>.4?`<i style="width:${w(v)}%;background:var(--c${n})"></i>`:'').join('');
   $('ofCar').textContent=money(car);$('ofYou').textContent=money(you);$('ofPr').textContent=money(Math.max(0,profit));
-  $('ofTip').hidden=!(per>=.5&&per<100);$('ofTip').innerHTML=`<b>The next $100 you write off saves you about ${money(per)}.</b> So a $100 bag you need really costs about ${money(100-per)}. Buying something you don't need still costs you money.`;
+  $('ofTip').hidden=!(per>=.5&&per<100);$('ofTip').innerHTML=`<b>The next $100 you write off saves you about ${money(per)}.</b> So a $100 bag you need really costs about ${money(100-per)}. Buying something you don't need still costs you money. <a href="#ahead">Why this number?</a>`;
   const by={};for(const e of live())if(e.t==='exp'&&e.date.startsWith(YEAR)){const k=CATS[e.cat]?e.cat:'oth';by[k]=(by[k]||0)+(CATS[k][1]==='pct'?e.amt*(e.pct??100)/100:e.amt)}
   const amt={...by,mi:act?0:c.g.mileDed,home:c.homeDed,loan:(by.loan||0)*(c.busPct||0)},no=settings.woNo||[],sm=isSample();
   const row=([k,h,,mo])=>{const v=amt[k]||0,wait=k==='loan'&&by.loan>0&&c.busPct==null;if(no.includes(k)&&!v&&!wait)return '';const n=woL(k);
@@ -1327,7 +1425,7 @@ $('g_hr').addEventListener('input',e=>setGoal({hr:e.target.value}));
 $('g_wk').addEventListener('input',e=>{if(!num(e.target.value))return;settings.budget={...(settings.budget||{}),weeks:Math.min(52,num(e.target.value))};saveSettings()});
 function renderHome(c){const g=goalCalc(c),tgt=g.G/g.W,ws=weekly().weeks,sm=isSample(),wk=sm?ws.filter(w=>w.earn>0).at(-1):ws.find(w=>w.k===weekOf(today())),e=wk?.earn||0,left=tgt-e;
   $('hgLbl').textContent=sm?'A sample week toward the goal':'This week toward your goal';$('hgBig').textContent=money(e);$('hgOf').textContent=`of ${money(tgt)}`;$('hgBar').style.width=Math.min(100,e/tgt*100)+'%';
-  $('hgSub').textContent=left>0?`${money(left)} to go, about ${Math.max(1,Math.round(left/g.hr))} hours. Change my goal`:`Goal met, ${money(-left)} over. Change my goal`}
+  $('hgSub').textContent=left>0?`${money(left)} to go, about ${Math.max(1,Math.round(left/g.hr))} ${String(Math.max(1,Math.round(left/g.hr)))==='1'?'hour':'hours'}. Change my goal`:`Goal met, ${money(-left)} over. Change my goal`}
 /* ---------- weekly tracker ---------- */
 const COLORS=['#6e56cf','#e93d82','#12a594','#ffb224','#3e63dd','#8e8c99'];
 const ink=()=>getComputedStyle(document.body).color;
@@ -1509,7 +1607,7 @@ function applyYear(){const y=YEARS.includes(String(settings.year))?String(settin
   for(const el of document.querySelectorAll('.yr'))el.textContent=YEAR;const sel=$('taxYear');if(document.activeElement!==sel)sel.value=YEAR;
   $('yrNote').hidden=YEAR!=='2027';$('yrNote').innerHTML=YEAR==='2027'?`<b>2027 estimate.</b> Brackets, standard deduction ($16,600 single, $33,200 married), the $2,300 child tax credit and the $192,300 Social Security wage base are the announced 2027 figures. ${RATE27_FINAL?'':'The IRS hasn\'t announced the 2027 mileage rate yet (it usually comes in late December): 76¢ a mile is used until it does. '}Every bracket and credit is from the IRS's 2027 tables (Rev. Proc. 2026-35). Quarterly payments for 2027: Apr 15, Jun 15 and Sep 15, 2027 and Jan 18, 2028.`:'';
   if(!VD&&settings.car&&settings.car.row!=null&&settings.car.row!=='')loadVehicles()}
-function render(){applyYear();renderScan();const c=compute();showWelcome();renderTop(c);renderTax(c);renderSit(c);renderLog();renderSe(c);renderOff(c);if(curV==='cr')renderCr(c);renderNeed(c);renderWeeks(c);renderHard(c);renderCar(c);lastC=c;renderGoal(c);renderKids(c);renderHome(c)}
+function render(){applyYear();renderScan();const c=compute();showWelcome();renderTop(c);renderTax(c);renderSit(c);renderLog();renderSe(c);renderOff(c);if(curV==='cr')renderCr(c);if(curV==='ahead')renderAhead(c);renderNeed(c);renderWeeks(c);renderHard(c);renderCar(c);lastC=c;renderGoal(c);renderKids(c);renderBest(c);renderHome(c)}
 
 /* ---------- storage ---------- */
 function showWelcome(){$('demoBar').hidden=!isSample();$('rsWhat').textContent=`Deletes ${entries.length?`your ${entries.length} log ${entries.length===1?'entry':'entries'}, `:''}your answers and your photos.`}
@@ -1728,14 +1826,14 @@ $('copyCsv').addEventListener('click',async()=>{try{await navigator.clipboard.wr
   $('dlCsv').addEventListener('click',()=>go(`mileage-log-${YEAR}.csv`,mileCsv()));$('dlAll').addEventListener('click',()=>go(`gig-tax-log-${YEAR}.csv`,allCsv()))}catch(e){}})();
 
 /* ---------- views ---------- */
-const TABS={home:[['home','Home']],log:[['add','Add entry'],['log','All entries'],['weeks','Weekly']],goal:[['goal','Goal'],['need','What I need'],['pace','By the day'],['car','My car']],tax:[['sit','Refund or owe'],['cr','Credits'],['off','Write-offs'],['se','Self-employment'],['tax','Tax details']],more:[['setup','My setup'],['guide','Tax guide']]};
+const TABS={home:[['home','Home'],['ahead','Get ahead']],log:[['add','Add entry'],['log','All entries'],['weeks','Weekly']],goal:[['goal','Goal'],['need','What I need'],['pace','By the day'],['car','My car']],tax:[['sit','Refund or owe'],['cr','Credits'],['off','Write-offs'],['se','Self-employment'],['tax','Tax details']],more:[['setup','My setup'],['guide','Tax guide']]};
 const VIEWS=Object.values(TABS).flat().map(v=>v[0]);let curV='';
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home',tab=Object.keys(TABS).find(t=>TABS[t].some(q=>q[0]===v)),moved=curV&&curV!==v;curV=v;
   for(const x of VIEWS)$('v-'+x).hidden=x!==v;
   for(const a of document.querySelectorAll('nav a'))a.dataset.tab===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   const list=TABS[tab];$('sub').hidden=list.length<2;$('sub').firstElementChild.innerHTML=list.map(([k,l])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${l}</a>`).join('');
   $('sub').querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});
-  if(moved)scrollTo(0,0);if(v==='goal'&&lastC)renderGoal(lastC);if(v==='cr'&&lastC)renderCr(lastC)}
+  if(moved)scrollTo(0,0);if(v==='goal'&&lastC)renderGoal(lastC);if(v==='cr'&&lastC)renderCr(lastC);if(v==='ahead'&&lastC)renderAhead(lastC)}
 addEventListener('hashchange',()=>{const was=curV;route();if(location.hash==='#car'&&was!=='car'){loadVehicles();render()}});
 const go=new ResizeObserver(()=>{if(lastC&&!$('v-goal').hidden)drawGoal(goalCalc(lastC))});go.observe($('gCv'));
 
